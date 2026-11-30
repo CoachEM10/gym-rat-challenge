@@ -1448,3 +1448,347 @@ premium = async function(season){
     }
   }
 };
+// GYM RAT - PODIO PREMIUM V3
+
+gymCreateStory = async function(){
+
+  const rows = (await gymRankingData()).slice(0,3);
+
+  if(!rows.length){
+    throw new Error('Nenhum atleta no ranking.');
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1920;
+
+  const ctx = canvas.getContext('2d');
+
+  // Fundo premium
+
+  const bg = ctx.createLinearGradient(0,0,1080,1920);
+  bg.addColorStop(0,'#050505');
+  bg.addColorStop(0.5,'#20130e');
+  bg.addColorStop(1,'#050505');
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,1080,1920);
+
+  // Iluminacao de arena
+
+  for(const x of [100,980]){
+
+    const light = ctx.createRadialGradient(
+      x,600,10,x,600,700
+    );
+
+    light.addColorStop(0,'#f04a2345');
+    light.addColorStop(1,'#f04a2300');
+
+    ctx.fillStyle = light;
+    ctx.fillRect(0,0,1080,1920);
+  }
+
+  // Textura diagonal
+
+  ctx.strokeStyle = '#ffffff08';
+  ctx.lineWidth = 2;
+
+  for(let i=-1920;i<1080;i+=60){
+    ctx.beginPath();
+    ctx.moveTo(i,0);
+    ctx.lineTo(i+1920,1920);
+    ctx.stroke();
+  }
+
+  // Particulas luminosas
+
+  for(let i=0;i<140;i++){
+    ctx.fillStyle = i%3===0 ?
+      '#ffad5060' : '#f04a2330';
+
+    ctx.beginPath();
+    ctx.arc(
+      Math.random()*1080,
+      Math.random()*1920,
+      1+Math.random()*3,
+      0,Math.PI*2
+    );
+    ctx.fill();
+  }
+
+  function txt(value,x,y,size,color,max=960){
+
+    ctx.font = '900 '+size+'px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = color;
+    ctx.fillText(value,x,y,max);
+  }
+
+  function polygon(points,color){
+
+    ctx.beginPath();
+
+    points.forEach(([x,y],i)=>{
+      if(i===0)ctx.moveTo(x,y);
+      else ctx.lineTo(x,y);
+    });
+
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  // Cabecalho
+
+  txt('GYM RAT',540,285,115,'#f04a23');
+  txt('CHALLENGE',540,370,75,'#ffffff');
+  txt('SEASON 01',540,445,34,'#aaaaaa');
+
+  ctx.fillStyle = '#f04a23';
+  ctx.fillRect(220,480,640,5);
+
+  txt(
+    'HALL OF CHAMPIONS',
+    540,555,46,'#ffffff'
+  );
+
+  const positions = rows.length===1 ?
+    [540] : rows.length===2 ?
+    [780,300] : [540,190,890];
+
+  for(let i=0;i<rows.length;i++){
+
+    const r = rows[i];
+    const x = positions[i];
+    const single = rows.length===1;
+
+    const colors = gymPodiumColors[r.pos] ||
+      gymPodiumColors[3];
+
+    const y = single ?
+      900 : i===0 ? 850 : 1010;
+
+    const radius = single ?
+      170 : i===0 ? 130 : 100;
+
+    // Coroa sem sobreposicao
+
+    if(r.pos===1){
+
+      ctx.save();
+      ctx.shadowColor = '#eab308';
+      ctx.shadowBlur = 20;
+
+      txt(
+        '♛',
+        x,y-radius-45,
+        90,colors[1]
+      );
+
+      ctx.restore();
+
+    }else{
+
+      txt(
+        r.pos===2?'🥈':'🥉',
+        x,y-radius-35,
+        65,colors[1]
+      );
+    }
+
+    // Halo luminoso
+
+    ctx.save();
+
+    ctx.shadowColor = colors[1];
+    ctx.shadowBlur = 45;
+
+    ctx.beginPath();
+    ctx.arc(x,y,radius+12,0,Math.PI*2);
+    ctx.fillStyle = colors[1];
+    ctx.fill();
+
+    ctx.restore();
+
+    // Foto do atleta
+
+    const img = await gymStoryImage(r.photo);
+
+    ctx.save();
+
+    ctx.beginPath();
+    ctx.arc(x,y,radius,0,Math.PI*2);
+    ctx.clip();
+
+    ctx.fillStyle = '#222222';
+
+    ctx.fillRect(
+      x-radius,y-radius,
+      radius*2,radius*2
+    );
+
+    if(img){
+
+      const scale = Math.max(
+        radius*2/img.width,
+        radius*2/img.height
+      );
+
+      const w = img.width*scale;
+      const h = img.height*scale;
+
+      ctx.drawImage(
+        img,x-w/2,y-h/2,w,h
+      );
+
+    }else{
+
+      txt('🐀',x,y+35,90,'#ffffff');
+    }
+
+    ctx.restore();
+
+    // Moldura por nivel de XP
+
+    ctx.beginPath();
+    ctx.arc(x,y,radius+5,0,Math.PI*2);
+
+    ctx.strokeStyle = r.level[1];
+    ctx.lineWidth = 9;
+    ctx.stroke();
+
+    // Nome e pontuacao
+
+    txt(
+      r.name.toUpperCase(),
+      x,y+radius+58,
+      single?48:30,
+      '#ffffff',
+      single?850:290
+    );
+
+    txt(
+      r.level[0],
+      x,y+radius+100,
+      29,r.level[1],290
+    );
+
+    txt(
+      r.xp.toFixed(1)+' XP',
+      x,y+radius+155,
+      single?58:36,
+      '#f04a23',290
+    );
+
+    // Podio tridimensional
+
+    const width = single?440:270;
+    const height = single?145:
+      i===0?210:i===1?120:95;
+
+    const bottom = 1500;
+    const top = bottom-height;
+
+    const left = x-width/2;
+    const right = x+width/2;
+    const depth = 24;
+
+    // Sombra no chao
+
+    ctx.save();
+
+    ctx.shadowColor = colors[1];
+    ctx.shadowBlur = 35;
+
+    ctx.fillStyle = '#111111';
+
+    ctx.fillRect(
+      left,bottom-10,width,15
+    );
+
+    ctx.restore();
+
+    // Face lateral
+
+    polygon([
+      [right,top],
+      [right+depth,top-depth],
+      [right+depth,bottom-depth],
+      [right,bottom]
+    ],colors[2]);
+
+    // Face superior
+
+    polygon([
+      [left,top],
+      [left+depth,top-depth],
+      [right+depth,top-depth],
+      [right,top]
+    ],colors[0]);
+
+    // Face frontal metalica
+
+    const metal = ctx.createLinearGradient(
+      left,top,right,bottom
+    );
+
+    metal.addColorStop(0,colors[2]);
+    metal.addColorStop(0.3,colors[0]);
+    metal.addColorStop(0.55,colors[1]);
+    metal.addColorStop(1,colors[2]);
+
+    ctx.fillStyle = metal;
+
+    ctx.fillRect(
+      left,top,width,height
+    );
+
+    ctx.fillStyle = colors[0];
+    ctx.fillRect(left,top,width,5);
+
+    // Classificacao unica
+
+    ctx.save();
+
+    ctx.shadowColor = '#000000';
+    ctx.shadowBlur = 8;
+
+    txt(
+      r.pos+'º',
+      x,top+height/2+25,
+      76,'#ffffff'
+    );
+
+    ctx.restore();
+  }
+
+  // Assinatura GYM RAT
+
+  ctx.fillStyle = '#f04a23';
+  ctx.fillRect(300,1560,480,3);
+
+  txt(
+    'DISCIPLINA CONSTRÓI',
+    540,1640,45,'#ffffff'
+  );
+
+  txt(
+    'LENDAS',
+    540,1720,85,'#f04a23'
+  );
+
+  const blob = await new Promise(resolve=>
+    canvas.toBlob(resolve,'image/png')
+  );
+
+  if(!blob){
+    throw new Error('Falha ao gerar imagem.');
+  }
+
+  return new File(
+    [blob],
+    'GYM-RAT-PREMIUM-V3.png',
+    {type:'image/png'}
+  );
+};
