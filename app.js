@@ -36,3 +36,63 @@ async function premium(season){
  }
  const pod=section('Pódio • modo Stories');const story=el('div',undefined,pod);story.className='story';el('h2','GYM RAT / LEADERBOARD',story);let pos=0,last=null;rows.slice(0,3).forEach((r,i)=>{if(r.xp!==last)pos=i+1;last=r.xp;el('h2',`${pos}º · ${r.name}`,story);el('p',`${Number(r.xp).toFixed(1)} XP`,story)});el('small','Capture a tela somente com autorização das atletas.',pod);
 }
+// GYM RAT V5 - Menu de navegação
+const gymNavigation = new MutationObserver(() => {
+  const sections = Array.from(root.children)
+    .filter(s => s.tagName === 'SECTION');
+
+  const items = sections.map(s => ({
+    section: s,
+    title: s.querySelector('h2')?.textContent
+  })).filter(s => s.title);
+
+  if (!items.some(s => s.title === 'Leaderboard')) return;
+
+  const signature = items.map(s => s.title).join('|');
+  let menu = document.getElementById('gym-navigation');
+
+  if (menu?.dataset.signature === signature) return;
+  if (menu) menu.remove();
+
+  menu = document.createElement('nav');
+  menu.id = 'gym-navigation';
+  menu.dataset.signature = signature;
+  menu.style.cssText = `
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px;
+    padding:12px;
+    background:#181818;
+    border:1px solid #f04a23;
+    border-radius:12px;
+    margin:12px 0;
+  `;
+
+  items.forEach(item => {
+    const button = document.createElement('button');
+    button.textContent = item.title;
+    button.style.flex = '1 1 auto';
+    button.onclick = () => {
+      item.section.scrollIntoView({
+        behavior:'smooth',
+        block:'start'
+      });
+    };
+    menu.appendChild(button);
+
+    if (
+      item.title === 'Validação' &&
+      item.section.children.length === 1
+    ) {
+      el('p','Nenhum treino pendente de aprovação.',
+        item.section);
+    }
+  });
+
+  root.insertBefore(menu, sections[0]);
+});
+
+gymNavigation.observe(root, {
+  childList:true,
+  subtree:true
+});
