@@ -2231,3 +2231,324 @@ premium = async function(season){
   }
 
 };
+// GYM RAT V5 - PERFORMANCE CHARTS
+
+const gymPremiumBeforeCharts = premium;
+
+premium = async function(season){
+
+  await gymPremiumBeforeCharts(season);
+
+  if(profile.coach) return;
+
+  const panel = Array.from(root.children)
+    .find(s=>s.querySelector('h2')?.textContent
+      ==='Minha evolução');
+
+  if(!panel) return;
+
+  const card = el('div',undefined,panel);
+
+  card.style.cssText = `
+    background:#141414;
+    border:1px solid #f04a23;
+    border-radius:16px;
+    padding:15px;
+    margin-top:15px;
+    color:white;
+  `;
+
+  el('h3','📈 EVOLUÇÃO DE DESEMPENHO',card)
+    .style.color='#f04a23';
+
+  if(!season.starts){
+    el('p','Aguardando início da temporada.',card);
+    return;
+  }
+
+  try {
+
+    const today = new Intl.DateTimeFormat(
+      'sv-SE',{
+        timeZone:'America/Sao_Paulo',
+        year:'numeric',
+        month:'2-digit',
+        day:'2-digit'
+      }
+    ).format(new Date());
+
+    const start = Date.parse(
+      season.starts+'T00:00:00Z'
+    );
+
+    const records = await run(
+      db.from('checkins')
+        .select('day,kind,status')
+        .eq('athlete',user.id)
+        .gte('day',season.starts)
+        .lte('day',today)
+    );
+
+    const dayNumber = date =>
+      Math.floor(
+        (Date.parse(date+'T00:00:00Z')-start)
+        /86400000
+      )+1;
+
+    const approved = records.filter(r=>
+      r.status==='approved' &&
+      dayNumber(r.day)>=1 &&
+      dayNumber(r.day)<=30
+    );
+
+    // GRAFICO POR FASE
+
+    el('h3','Atividades aprovadas por fase',card);
+
+    const counts = [0,0,0,0];
+
+    approved.forEach(r=>{
+      const phase = Math.min(
+        4,Math.ceil(dayNumber(r.day)/7)
+      );
+
+      counts[phase-1]++;
+    });
+
+    const chart = el('div',undefined,card);
+
+    chart.style.cssText = `
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:10px;
+      margin:20px 0;
+      text-align:center;
+    `;
+
+    const max = Math.max(1,...counts);
+
+    counts.forEach((value,i)=>{
+
+      const column = el('div',undefined,chart);
+
+      const area = el('div',undefined,column);
+
+      area.style.cssText = `
+        height:150px;
+        display:flex;
+        flex-direction:column;
+        justify-content:flex-end;
+        align-items:center;
+      `;
+
+      el('strong',String(value),area);
+
+      const bar = el('div',undefined,area);
+
+      bar.style.cssText = `
+        width:75%;
+        height:${value/max*120}px;
+        background:linear-gradient(0deg,#a92c12,#ff713d);
+        border-radius:6px 6px 0 0;
+        margin-top:5px;
+        box-shadow:0 0 10px #f04a2330;
+      `;
+
+      el('small','Fase '+(i+1),column);
+    });
+
+    // DISTRIBUICAO DAS ATIVIDADES
+
+    el('h3','Distribuição das atividades',card);
+
+    const colors = [
+      '#f04a23','#ff963d','#eab308',
+      '#22c55e','#38bdf8','#a855f7','#aaaaaa'
+    ];
+
+    const distribution = kinds.map((kind,i)=>({
+      kind,
+      count:approved.filter(r=>r.kind===kind).length,
+      color:colors[i]
+    })).filter(r=>r.count>0);
+
+    const total = distribution.reduce(
+      (sum,r)=>sum+r.count,0
+    );
+
+    let offset = 0;
+
+    const segments = distribution.map(r=>{
+
+      const from = offset;
+
+      offset += r.count/total*100;
+
+      return r.color+' '+from+'% '+offset+'%';
+    });
+
+    const ring = el('div',undefined,card);
+
+    ring.style.cssText = `
+      width:180px;
+      height:180px;
+      margin:20px auto;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      background:${total
+        ? 'conic-gradient('+segments.join(',')+')'
+        : '#333'};
+    `;
+
+    const center = el('div',undefined,ring);
+
+    center.style.cssText = `
+      width:135px;
+      height:135px;
+      background:#141414;
+      border-radius:50%;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+    `;
+
+    el('h2',String(total),center)
+      .style.color='#f04a23';
+
+    el('small','Atividades',center);
+
+    distribution.forEach(r=>{
+
+      const line = el('div',undefined,card);
+
+      line.style.cssText = `
+        display:flex;
+        align-items:center;
+        gap:8px;
+        margin:8px 0;
+      `;
+
+      const dot = el('span',undefined,line);
+
+      dot.style.cssText = `
+        width:10px;
+        height:10px;
+        border-radius:50%;
+        background:${r.color};
+        flex-shrink:0;
+      `;
+
+      el('span',r.kind,line)
+        .style.flex='1';
+
+      el('strong',
+        r.count+' · '+
+        Math.round(r.count/total*100)+'%',
+        line);
+    });
+
+    if(!total){
+      el('p','Nenhuma atividade aprovada ainda.',card);
+    }
+
+    // CALENDARIO DE CONSISTENCIA
+
+    el('h3','🔥 Consistência da temporada',card);
+
+    const calendar = el('div',undefined,card);
+
+    calendar.style.cssText = `
+      display:grid;
+      grid-template-columns:repeat(7,minmax(0,1fr));
+      gap:5px;
+      margin:15px 0;
+    `;
+
+    const approvedDays = new Set(
+      approved.map(r=>r.day)
+    );
+
+    const pendingDays = new Set(
+      records.filter(r=>r.status==='pending')
+        .map(r=>r.day)
+    );
+
+    for(let i=0;i<30;i++){
+
+      const date = new Date(
+        start+i*86400000
+      ).toISOString().slice(0,10);
+
+      const future = date>today;
+      const ok = approvedDays.has(date);
+      const pending = pendingDays.has(date);
+
+      const color = future?'#222':
+        ok?'#f04a23':
+        pending?'#80621d':'#444';
+
+      const cell = el('div',String(i+1),calendar);
+
+      cell.style.cssText = `
+        background:${color};
+        color:${future?'#777':'white'};
+        border-radius:6px;
+        text-align:center;
+        padding:10px 0;
+        font-weight:bold;
+        font-size:12px;
+      `;
+
+      cell.title = date;
+    }
+
+    for(const [label,color] of [
+      ['Atividade aprovada','#f04a23'],
+      ['Aguardando aprovação','#80621d'],
+      ['Sem atividade aprovada','#444'],
+      ['Dia futuro','#222']
+    ]){
+
+      const legend = el('p',undefined,card);
+
+      legend.style.cssText = `
+        display:flex;
+        align-items:center;
+        gap:8px;
+        font-size:12px;
+        margin:5px 0;
+      `;
+
+      const dot = el('span',undefined,legend);
+
+      dot.style.cssText = `
+        width:12px;
+        height:12px;
+        background:${color};
+        border-radius:3px;
+      `;
+
+      el('span',label,legend);
+    }
+
+    el('p',
+      'DISCIPLINA CONSTRÓI LENDAS',card)
+      .style.cssText=`
+        color:#f04a23;
+        font-weight:900;
+        text-align:center;
+        margin-top:20px;
+      `;
+
+  }catch(error){
+
+    el('p',
+      'Não foi possível carregar os gráficos.',
+      card);
+
+    console.warn(error);
+  }
+
+};
