@@ -5741,3 +5741,116 @@ premium = async function(season){
   });
 
 })();
+// GYM RAT V5.1 - CENTRAL DE APROVACAO
+
+(function(){
+
+  const originalAdmin = admin;
+
+  admin = async function(){
+
+    await originalAdmin();
+
+    if(!profile?.coach) return;
+
+    const panel = section('Cadastro de atletas');
+
+    const requests = await run(
+      db.from('registration_requests')
+        .select('*')
+        .order('created_at',{ascending:false})
+    );
+
+    const pending = requests.filter(
+      r=>r.status === 'pending'
+    );
+
+    el('p',pending.length+' solicitacoes pendentes',panel);
+
+    if(!pending.length){
+      el('p','Nenhuma nova solicitacao.',panel);
+    }
+
+    for(const request of pending){
+
+      const card = el('div',undefined,panel);
+
+      card.style.cssText = `
+        background:#080808;
+        border:1px solid #ff681f;
+        border-radius:14px;
+        padding:16px;
+        margin:12px 0;
+      `;
+
+      el('h3',request.name,card);
+      el('p',request.email,card);
+      el('p','WhatsApp: '+(request.whatsapp || 'Nao informado'),card);
+
+      el('small','AGUARDANDO APROVACAO',card);
+
+      const actions = el('div',undefined,card);
+
+      const approve = btn(
+        actions,
+        'APROVAR ATLETA',
+        async()=>{
+
+          if(!confirm('Aprovar '+request.name+'?')) return;
+
+          await run(db.rpc('gym_review_registration',{
+            p_id:request.id,
+            p_approve:true
+          }));
+
+          alert('Atleta aprovada com sucesso!');
+
+          await home();
+
+        }
+      );
+
+      approve.style.background = '#167744';
+
+      const reject = btn(
+        actions,
+        'RECUSAR',
+        async()=>{
+
+          if(!confirm('Recusar '+request.name+'?')) return;
+
+          await run(db.rpc('gym_review_registration',{
+            p_id:request.id,
+            p_approve:false
+          }));
+
+          await home();
+
+        }
+      );
+
+      reject.style.background = '#912b2b';
+
+    }
+
+    const history = el('details',undefined,panel);
+
+    el('summary','Historico de cadastros',history);
+
+    for(const request of requests.filter(
+      r=>r.status !== 'pending'
+    )){
+
+      el('p',
+        request.name+' - '+
+        (request.status === 'approved'
+          ? 'APROVADA'
+          : 'RECUSADA'),
+        history
+      );
+
+    }
+
+  };
+
+})();
