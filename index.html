@@ -1,1 +1,235 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gym Rat V5</title><style>body{background:#101010;color:#eee;font:16px system-ui;max-width:700px;margin:auto;padding:18px}h1,h2,strong{color:#f04a23}h1{font-style:italic}section{background:#202020;padding:16px;border-radius:14px;margin:12px 0}input,button,select,textarea{font:inherit;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #555;background:#292929;color:white;max-width:100%;box-sizing:border-box}button{background:#b9381d;cursor:pointer;margin:4px}input,textarea{width:100%}small{color:#bbb}progress{width:100%;accent-color:#f04a23}img{max-width:100%}.story{aspect-ratio:9/16;max-width:330px;margin:auto;background:linear-gradient(145deg,#101010,#382018);border:2px solid #f04a23;padding:20px;box-sizing:border-box;text-align:center;display:flex;flex-direction:column;justify-content:center}.story h2{animation:rise .45s ease-out}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.certificate{display:none}@media print{body>*{display:none!important}body>.certificate{display:block!important;color:#111;background:white;border:5px solid #f04a23;padding:40px;text-align:center;max-width:none} }@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style><h1>GYM RAT / S01</h1><small>ELITE EXPERIENCE • V5</small><div id="app"></div><script type="module" src="app.js"></script></html>
+ <!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gym Rat V5</title>
+
+<style>
+body{background:#101010;color:#eee;font:16px system-ui;max-width:700px;margin:auto;padding:18px}
+h1,h2,strong{color:#f04a23}
+h1{font-style:italic}
+section{background:#202020;padding:16px;border-radius:14px;margin:12px 0}
+input,button,select,textarea{font:inherit;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #555;background:#292929;color:white;max-width:100%;box-sizing:border-box}
+button{background:#b9381d;cursor:pointer;margin:4px}
+input,textarea{width:100%}
+small{color:#bbb}
+progress{width:100%;accent-color:#f04a23}
+img{max-width:100%}
+.story{aspect-ratio:9/16;max-width:330px;margin:auto;background:linear-gradient(145deg,#101010,#382018);border:2px solid #f04a23;padding:20px;box-sizing:border-box;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.story h2{animation:rise .45s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.certificate{display:none}
+
+@media print{
+body>*{display:none!important}
+body>.certificate{display:block!important;color:#111;background:white;border:5px solid #f04a23;padding:40px;text-align:center;max-width:none}
+}
+
+#gym-splash{
+position:fixed;
+inset:0;
+z-index:999999;
+background:#000;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+overflow:hidden;
+transition:opacity .4s ease;
+}
+
+#gym-splash.gym-splash-exit{
+opacity:0;
+pointer-events:none;
+}
+
+.gym-splash-glow{
+position:absolute;
+width:340px;
+height:340px;
+max-width:95vw;
+border-radius:50%;
+background:radial-gradient(circle,#ff681f18,transparent 70%);
+animation:gymSplashGlow 2s ease-in-out infinite;
+}
+
+.gym-splash-logo{
+position:relative;
+width:80%;
+max-width:320px;
+object-fit:contain;
+animation:gymSplashLogo .65s ease-out both;
+}
+
+.gym-splash-subtitle{
+color:#999;
+font-size:10px;
+letter-spacing:5px;
+margin-top:18px;
+}
+
+.gym-splash-track{
+position:relative;
+width:55%;
+max-width:220px;
+height:3px;
+background:#252525;
+border-radius:10px;
+overflow:hidden;
+margin-top:45px;
+}
+
+.gym-splash-bar{
+width:40%;
+height:100%;
+background:#ff681f;
+box-shadow:0 0 15px #ff681f;
+border-radius:10px;
+animation:gymSplashLoading 1.4s ease-in-out infinite;
+}
+
+.gym-splash-status{
+color:#777;
+font-size:9px;
+letter-spacing:3px;
+margin-top:15px;
+}
+
+.gym-splash-footer{
+position:absolute;
+bottom:calc(35px + env(safe-area-inset-bottom));
+text-align:center;
+color:#777;
+font-size:9px;
+letter-spacing:2px;
+line-height:2.5;
+}
+
+@keyframes gymSplashLogo{
+from{opacity:0;transform:scale(.88)}
+to{opacity:1;transform:scale(1)}
+}
+
+@keyframes gymSplashGlow{
+0%,100%{opacity:.5}
+50%{opacity:1}
+}
+
+@keyframes gymSplashLoading{
+from{transform:translateX(-100%)}
+to{transform:translateX(350%)}
+}
+
+@media(prefers-reduced-motion:reduce){
+*{animation:none!important}
+#gym-splash{transition:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<h1>GYM RAT / S01</h1>
+<small>ELITE EXPERIENCE • V5</small>
+
+<div id="app"></div>
+
+<div id="gym-splash" role="status" aria-label="Inicializando Gym Rat">
+
+<div class="gym-splash-glow"></div>
+
+<img class="gym-splash-logo"
+src="./file_000000005f24820ebc071ce7e66d8894.png"
+alt="GYM RAT V5">
+
+<div class="gym-splash-subtitle">
+ELITE EXPERIENCE
+</div>
+
+<div class="gym-splash-track">
+<div class="gym-splash-bar"></div>
+</div>
+
+<div class="gym-splash-status">
+INICIALIZANDO...
+</div>
+
+<div class="gym-splash-footer">
+DISCIPLINA CONSTRÓI LENDAS
+<div style="color:#555">
+SEASON 01 • V5.0
+</div>
+</div>
+
+</div>
+
+<script>
+(function(){
+
+const splash = document.getElementById('gym-splash');
+const app = document.getElementById('app');
+const started = Date.now();
+
+let finished = false;
+let observer;
+
+function finishSplash(){
+
+if(finished) return;
+
+finished = true;
+observer?.disconnect();
+
+const delay = Math.max(0,900-(Date.now()-started));
+
+setTimeout(()=>{
+
+splash.classList.add('gym-splash-exit');
+
+setTimeout(()=>{
+splash.remove();
+},450);
+
+},delay);
+
+}
+
+function checkReady(){
+
+const login = app.querySelector('input[type="password"]');
+
+const headings = Array.from(app.querySelectorAll('h2'));
+
+const dashboard = headings.some(h=>
+/central de notifica/i.test(h.textContent)
+);
+
+const error = Array.from(app.querySelectorAll('p')).some(p=>
+/configuração necessária/i.test(p.textContent)
+);
+
+if(login || dashboard || error){
+finishSplash();
+}
+
+}
+
+observer = new MutationObserver(checkReady);
+
+observer.observe(app,{
+childList:true,
+subtree:true
+});
+
+setTimeout(finishSplash,10000);
+
+checkReady();
+
+})();
+</script>
+
+<script type="module" src="app.js"></script>
+
+</body>
+</html>
