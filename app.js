@@ -2552,3 +2552,188 @@ premium = async function(season){
   }
 
 };
+// GYM RAT V5 - COLLAPSIBLE SECTIONS
+
+(function(){
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+    .gym-collapse-header {
+      display:flex !important;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .gym-collapse-button {
+      background:#f04a2315 !important;
+      color:#f04a23 !important;
+      border:1px solid #f04a2350 !important;
+      border-radius:10px !important;
+      width:36px;
+      height:36px;
+      padding:0 !important;
+      flex-shrink:0;
+      font-size:22px;
+      cursor:pointer;
+      transition:transform .25s ease;
+    }
+
+    .gym-collapsed > :not(.gym-collapse-header) {
+      display:none !important;
+    }
+
+    .gym-collapsed .gym-collapse-button {
+      transform:rotate(180deg);
+    }
+
+    .gym-collapsed {
+      min-height:0 !important;
+    }
+
+    .gym-collapse-header {
+      margin-bottom:12px;
+    }
+
+    .gym-collapsed .gym-collapse-header {
+      margin-bottom:0 !important;
+    }
+
+    @keyframes gymSectionOpen {
+      from {opacity:0;transform:translateY(-5px);}
+      to {opacity:1;transform:translateY(0);}
+    }
+
+    .gym-section-open > :not(.gym-collapse-header) {
+      animation:gymSectionOpen .25s ease;
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  function gymEnableCollapse(){
+
+    if(!root || !user) return;
+
+    Array.from(root.children).forEach(panel=>{
+
+      const heading = Array.from(panel.children)
+        .find(child=>child.tagName==='H2');
+
+      if(!heading) return;
+
+      if(heading.dataset.gymCollapseReady) return;
+
+      const title = heading.textContent.trim();
+
+      if(!title) return;
+
+      heading.dataset.gymCollapseReady='true';
+
+      heading.classList.add('gym-collapse-header');
+
+      const key =
+        'gym-rat-collapse:'+user.id+':'+title;
+
+      const button = document.createElement('button');
+
+      button.type='button';
+
+      button.className='gym-collapse-button';
+
+      button.innerHTML=`
+        <svg width="22" height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M6 15l6-6 6 6"/>
+        </svg>
+      `;
+
+      function apply(collapsed){
+
+        panel.classList.toggle(
+          'gym-collapsed',collapsed
+        );
+
+        panel.classList.toggle(
+          'gym-section-open',!collapsed
+        );
+
+        button.setAttribute(
+          'aria-expanded',String(!collapsed)
+        );
+
+        button.setAttribute(
+          'aria-label',
+          (collapsed?'Expandir ':'Minimizar ')+title
+        );
+
+        button.title =
+          collapsed?'Expandir':'Minimizar';
+      }
+
+      let collapsed=false;
+
+      try {
+        collapsed=localStorage.getItem(key)==='1';
+      }catch(e){}
+
+      apply(collapsed);
+
+      button.addEventListener('click',event=>{
+
+        event.preventDefault();
+
+        event.stopPropagation();
+
+        collapsed=!panel.classList.contains(
+          'gym-collapsed'
+        );
+
+        apply(collapsed);
+
+        try {
+          localStorage.setItem(
+            key,collapsed?'1':'0'
+          );
+        }catch(e){}
+
+      });
+
+      heading.appendChild(button);
+
+    });
+
+  }
+
+  let scheduled=false;
+
+  const observer=new MutationObserver(()=>{
+
+    if(scheduled) return;
+
+    scheduled=true;
+
+    requestAnimationFrame(()=>{
+
+      scheduled=false;
+
+      gymEnableCollapse();
+
+    });
+
+  });
+
+  observer.observe(root,{
+    childList:true,
+    subtree:true
+  });
+
+  gymEnableCollapse();
+
+})();
