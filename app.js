@@ -4385,3 +4385,470 @@ premium = async function(season){
   syncHeader();
 
 })();
+// GYM RAT V5 - SMART NOTIFICATIONS
+(function(){
+
+  const css = document.createElement('style');
+
+  css.textContent = `
+    .gym-notification-card {
+      display:flex !important;
+      align-items:center;
+      gap:12px;
+      background:#090909 !important;
+      border:1px solid #303030;
+      border-radius:12px;
+      padding:13px !important;
+      margin:8px 0 !important;
+      font-size:12px !important;
+      line-height:1.5;
+    }
+
+    .gym-notification-card.unread {
+      border-color:#ff681f55;
+    }
+
+    .gym-notification-icon {
+      flex-shrink:0;
+      width:32px;
+      height:32px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:9px;
+      background:#161616;
+    }
+
+    .gym-notification-icon svg {
+      width:19px;
+      height:19px;
+    }
+
+    .gym-notification-content {
+      flex:1;
+      min-width:0;
+      overflow-wrap:anywhere;
+    }
+
+    .gym-notification-title {
+      display:block;
+      color:#eee !important;
+      font-size:12px;
+      margin-bottom:3px;
+    }
+
+    .gym-notification-description {
+      color:#aaa;
+      font-size:11px;
+    }
+
+    .gym-notification-dot {
+      width:7px;
+      height:7px;
+      flex-shrink:0;
+      border-radius:50%;
+      background:#ff681f;
+      box-shadow:0 0 7px #ff681f66;
+    }
+
+    .gym-notification-badge {
+      position:absolute;
+      top:-4px;
+      right:-4px;
+      min-width:18px;
+      height:18px;
+      padding:0 4px;
+      box-sizing:border-box;
+      border-radius:20px;
+      background:#ff681f;
+      color:white;
+      font-size:10px;
+      font-weight:700;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border:2px solid #000;
+      pointer-events:none;
+    }
+
+    .gym-notification-badge[hidden] {
+      display:none !important;
+    }
+
+    .gym-read-all {
+      display:block;
+      width:100%;
+      color:#ff681f !important;
+      background:transparent !important;
+      border:1px solid #ff681f44 !important;
+      font-size:11px !important;
+      margin:12px 0 0 !important;
+    }
+  `;
+
+  document.head.appendChild(css);
+
+  const icons = {
+
+    announcement:`<path d="m3 9 18-5v16L3 15Z"/>
+      <path d="m7 16 2 5h4l-2-4"/>`,
+
+    approved:`<circle cx="12" cy="12" r="9"/>
+      <path d="m8 12 3 3 5-6"/>`,
+
+    returned:`<circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v6M12 17h.01"/>`,
+
+    pending:`<circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v5l3 2"/>`,
+
+    season:`<path d="m13 2-9 12h7l-1 8 10-12h-7Z"/>`
+
+  };
+
+  function getPanel(){
+
+    return Array.from(root.children).find(p=>{
+
+      const h = p.querySelector(
+        ':scope > h2, :scope > .gym-collapse-header'
+      );
+
+      return h &&
+        /central de notifica/i.test(h.textContent);
+
+    });
+
+  }
+
+  function storageKey(){
+
+    return 'gym-notifications-read:' + user.id;
+
+  }
+
+  function getRead(){
+
+    try{
+
+      return new Set(
+        JSON.parse(
+          localStorage.getItem(storageKey()) || '[]'
+        )
+      );
+
+    }catch{
+
+      return new Set();
+
+    }
+
+  }
+
+  function saveRead(read){
+
+    try{
+
+      localStorage.setItem(
+        storageKey(),
+        JSON.stringify(Array.from(read).slice(-500))
+      );
+
+    }catch(error){
+
+      console.warn(error);
+
+    }
+
+  }
+
+  function classify(text){
+
+    if(/📣/.test(text)) return {
+      title:'Comunicado do treinador',
+      icon:'announcement',
+      color:'#ff681f'
+    };
+
+    if(/aprovado/i.test(text)) return {
+      title:'Check-in aprovado',
+      icon:'approved',
+      color:'#46c98a'
+    };
+
+    if(/devolvido/i.test(text)) return {
+      title:'Check-in devolvido',
+      icon:'returned',
+      color:'#ff5656'
+    };
+
+    if(/pendente/i.test(text)) return {
+      title:'Aguardando validação',
+      icon:'pending',
+      color:'#ffb34d'
+    };
+
+    if(/registre/i.test(text)) return {
+      title:'Lembrete diário',
+      icon:'pending',
+      color:'#ffb34d'
+    };
+
+    return {
+      title:'Temporada',
+      icon:'season',
+      color:'#ff681f'
+    };
+
+  }
+
+  function notificationId(text){
+
+    const daily = /registre/i.test(text);
+
+    const date = daily
+      ? new Intl.DateTimeFormat('en-CA',{
+          timeZone:'America/Sao_Paulo',
+          year:'numeric',
+          month:'2-digit',
+          day:'2-digit'
+        }).format(new Date())
+      : '';
+
+    return date + ':' + text;
+
+  }
+
+  function updateBadge(count){
+
+    const bell = document.querySelector(
+      '#gym-premium-header button[aria-label="Abrir notificações"]'
+    );
+
+    if(!bell) return;
+
+    let badge = bell.querySelector(
+      '.gym-notification-badge'
+    );
+
+    if(!badge){
+
+      badge = document.createElement('span');
+
+      badge.className =
+        'gym-notification-badge';
+
+      bell.appendChild(badge);
+
+    }
+
+    const value = count > 99
+      ? '99+'
+      : String(count);
+
+    if(badge.textContent !== value){
+      badge.textContent = value;
+    }
+
+    badge.hidden = count === 0;
+
+  }
+
+  function decorateNotifications(){
+
+    if(!user){
+
+      updateBadge(0);
+      return;
+
+    }
+
+    const panel = getPanel();
+
+    if(!panel){
+
+      updateBadge(0);
+      return;
+
+    }
+
+    const read = getRead();
+
+    const messages = Array.from(
+      panel.querySelectorAll(':scope > p')
+    );
+
+    messages.forEach(p=>{
+
+      if(p.dataset.gymNotification) return;
+
+      const text = p.textContent.trim();
+
+      if(!text) return;
+
+      const info = classify(text);
+
+      p.dataset.gymNotification =
+        notificationId(text);
+
+      p.classList.add(
+        'gym-notification-card'
+      );
+
+      p.replaceChildren();
+
+      const icon = document.createElement('span');
+
+      icon.className =
+        'gym-notification-icon';
+
+      icon.style.color = info.color;
+
+      icon.innerHTML = `
+        <svg viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+          ${icons[info.icon]}
+        </svg>
+      `;
+
+      const content = document.createElement('span');
+
+      content.className =
+        'gym-notification-content';
+
+      const title = document.createElement('strong');
+
+      title.className =
+        'gym-notification-title';
+
+      title.textContent = info.title;
+
+      const description =
+        document.createElement('span');
+
+      description.className =
+        'gym-notification-description';
+
+      description.textContent = text;
+
+      content.append(title,description);
+
+      p.append(icon,content);
+
+    });
+
+    let count = 0;
+
+    messages.forEach(p=>{
+
+      const id = p.dataset.gymNotification;
+
+      if(!id) return;
+
+      const unread = !read.has(id);
+
+      p.classList.toggle('unread',unread);
+
+      let dot = p.querySelector(
+        '.gym-notification-dot'
+      );
+
+      if(unread){
+
+        count++;
+
+        if(!dot){
+
+          dot = document.createElement('span');
+
+          dot.className =
+            'gym-notification-dot';
+
+          p.appendChild(dot);
+
+        }
+
+      }else{
+
+        dot?.remove();
+
+      }
+
+    });
+
+    let mark = panel.querySelector(
+      '.gym-read-all'
+    );
+
+    if(!mark){
+
+      mark = document.createElement('button');
+
+      mark.type = 'button';
+      mark.className = 'gym-read-all';
+
+      mark.textContent =
+        'Marcar todas como lidas';
+
+      mark.onclick = ()=>{
+
+        const currentRead = getRead();
+
+        panel.querySelectorAll(
+          '[data-gym-notification]'
+        ).forEach(p=>{
+
+          currentRead.add(
+            p.dataset.gymNotification
+          );
+
+        });
+
+        saveRead(currentRead);
+
+        decorateNotifications();
+
+      };
+
+      panel.appendChild(mark);
+
+    }
+
+    mark.disabled = count === 0;
+
+    updateBadge(count);
+
+  }
+
+  let scheduled = false;
+
+  new MutationObserver(()=>{
+
+    if(scheduled) return;
+
+    scheduled = true;
+
+    requestAnimationFrame(()=>{
+
+      scheduled = false;
+
+      decorateNotifications();
+
+    });
+
+  }).observe(root,{
+    childList:true,
+    subtree:true
+  });
+
+  window.addEventListener(
+    'focus',decorateNotifications
+  );
+
+  decorateNotifications();
+
+})();
