@@ -5854,3 +5854,193 @@ premium = async function(season){
   };
 
 })();
+// GYM RAT V5.2 - SMART LOGIN
+
+(function(){
+
+  const css = document.createElement('style');
+
+  css.textContent = `
+    .gym-auth-tabs {
+      display:flex;
+      gap:5px;
+      padding:4px;
+      background:#101010;
+      border:1px solid #292929;
+      border-radius:14px;
+      margin-bottom:20px;
+    }
+
+    .gym-auth-tabs button {
+      flex:1;
+      width:50% !important;
+      margin:0 !important;
+      padding:13px 5px !important;
+      border:0 !important;
+      border-radius:10px !important;
+      background:transparent !important;
+      color:#888 !important;
+      box-shadow:none !important;
+      font-size:13px !important;
+      font-weight:700 !important;
+    }
+
+    .gym-auth-tabs button.active {
+      background:#ff681f !important;
+      color:#fff !important;
+    }
+
+    .gym-auth-recovery {
+      background:transparent !important;
+      border:0 !important;
+      color:#ff681f !important;
+      box-shadow:none !important;
+      font-size:12px !important;
+      text-align:right !important;
+    }
+
+    #gym-registration-form {
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    #gym-registration-form h2 {
+      font-size:20px;
+      text-align:center;
+    }
+  `;
+
+  document.head.appendChild(css);
+
+  function smartLogin(){
+
+    if(user) return;
+
+    const panel = root.querySelector('section');
+
+    if(!panel) return;
+
+    const registration = panel.querySelector(
+      '#gym-registration-form'
+    );
+
+    const buttons = Array.from(
+      panel.querySelectorAll('button')
+    );
+
+    const register = buttons.find(b=>
+      b.textContent.trim() === 'AINDA NAO TENHO CONTA'
+    );
+
+    const back = buttons.find(b=>
+      b.textContent.trim() === 'VOLTAR AO LOGIN'
+    );
+
+    if(!registration && !register) return;
+
+    if(panel.querySelector('.gym-auth-tabs')) return;
+
+    const tabs = document.createElement('div');
+
+    tabs.className = 'gym-auth-tabs';
+
+    const loginTab = document.createElement('button');
+
+    loginTab.textContent = 'Entrar';
+    loginTab.type = 'button';
+
+    const registerTab = document.createElement('button');
+
+    registerTab.textContent = 'Criar conta';
+    registerTab.type = 'button';
+
+    tabs.append(loginTab,registerTab);
+
+    panel.prepend(tabs);
+
+    if(registration){
+
+      registerTab.classList.add('active');
+
+      loginTab.onclick = ()=>back?.click();
+
+      if(back) back.style.display = 'none';
+
+      const heading = registration.querySelector('h2');
+
+      if(heading){
+        heading.textContent = 'Crie sua conta';
+        heading.dataset.neonReady = '1';
+      }
+
+      const passwords = registration.querySelectorAll(
+        'input[type="password"]'
+      );
+
+      if(passwords[0]){
+        passwords[0].placeholder = 'Criar senha';
+        passwords[0].autocomplete = 'new-password';
+      }
+
+      if(passwords[1]){
+        passwords[1].placeholder = 'Confirmar senha';
+        passwords[1].autocomplete = 'new-password';
+      }
+
+    }else{
+
+      loginTab.classList.add('active');
+
+      registerTab.onclick = ()=>register.click();
+
+      register.style.display = 'none';
+
+      const recovery = buttons.find(b=>
+        /recuperar senha/i.test(b.textContent)
+      );
+
+      const enter = buttons.find(b=>
+        /^(entrar|entrar no desafio)$/i.test(
+          b.textContent.trim()
+        )
+      );
+
+      if(recovery){
+
+        recovery.textContent = 'Esqueci minha senha';
+
+        recovery.classList.add('gym-auth-recovery');
+
+        if(enter) enter.before(recovery);
+
+      }
+
+    }
+
+  }
+
+  let scheduled = false;
+
+  new MutationObserver(()=>{
+
+    if(scheduled) return;
+
+    scheduled = true;
+
+    requestAnimationFrame(()=>{
+
+      scheduled = false;
+
+      smartLogin();
+
+    });
+
+  }).observe(root,{
+    childList:true,
+    subtree:true
+  });
+
+  smartLogin();
+
+})();
