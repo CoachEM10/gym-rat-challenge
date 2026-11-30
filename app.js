@@ -331,7 +331,7 @@ premium = async function(season) {
 
 function gymCropPhoto(file) {
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
+    const url = window.URL.createObjectURL(file)
     const img = new Image();
 
     img.onerror = () => {
