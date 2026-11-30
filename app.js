@@ -3307,3 +3307,302 @@ premium = async function(season){
   gymSignatureDashboard();
 
 })();
+// GYM RAT V5 - BLACK NEON EDITION
+(function(){
+
+  const style=document.createElement('style');
+
+  style.textContent=`
+    body {
+      background:#000 !important;
+      font-family:'Inter',system-ui,sans-serif !important;
+      color:#f5f5f5;
+    }
+
+    .gym-black-logo {
+      display:block;
+      width:100%;
+      max-width:340px;
+      height:auto;
+      margin:20px auto 26px;
+    }
+
+    body.gym-login-mode .gym-black-logo {
+      max-width:290px;
+      margin:45px auto 30px;
+    }
+
+    body.gym-login-mode #app {
+      max-width:290px !important;
+      margin:0 auto !important;
+    }
+
+    .gym-neon-login {
+      background:#000 !important;
+      border:1px solid #ff681f !important;
+      border-radius:18px !important;
+      padding:20px 16px !important;
+      box-shadow:0 0 12px #ff550025 !important;
+      position:relative;
+    }
+
+    .gym-neon-login::before,
+    .gym-neon-login::after {
+      content:'';
+      position:absolute;
+      left:25%;
+      width:50%;
+      height:1px;
+      background:linear-gradient(
+        90deg,transparent,#ffb46b,transparent
+      );
+      box-shadow:0 0 8px #ff6200;
+      pointer-events:none;
+    }
+
+    .gym-neon-login::before {top:0}
+    .gym-neon-login::after {bottom:0}
+
+    .gym-neon-login h2 {
+      font-size:19px !important;
+      font-weight:600 !important;
+      text-align:center;
+      margin:0 0 8px !important;
+    }
+
+    .gym-login-subtitle {
+      font-size:12px !important;
+      color:#aaa;
+      text-align:center;
+      margin:0 0 20px;
+    }
+
+    .gym-neon-login input {
+      box-sizing:border-box;
+      width:100% !important;
+      background:#050505 !important;
+      color:#fff !important;
+      border:1px solid #444 !important;
+      border-radius:10px !important;
+      font-size:14px !important;
+      padding:12px !important;
+      min-height:44px;
+      margin:6px 0 !important;
+    }
+
+    .gym-neon-login input:focus {
+      outline:none;
+      border-color:#ff681f !important;
+      box-shadow:0 0 8px #ff550025;
+    }
+
+    .gym-neon-login button {
+      font-size:12px !important;
+      border-radius:10px !important;
+      min-height:42px;
+    }
+
+    .gym-neon-enter {
+      width:100% !important;
+      background:linear-gradient(
+        180deg,#ff681f,#b52b00
+      ) !important;
+      border:1px solid #ff914d !important;
+      box-shadow:0 0 10px #ff550045 !important;
+      color:#fff !important;
+      font-weight:600 !important;
+      margin-top:12px !important;
+    }
+
+    #app > .gym-premium-panel {
+      background:#050505 !important;
+      border:1px solid #343434 !important;
+      border-radius:13px !important;
+      padding:12px !important;
+      box-shadow:none !important;
+    }
+
+    #app > .gym-premium-panel:not(.gym-collapsed) {
+      border:1px solid #ff681f !important;
+      box-shadow:0 0 10px #ff550025 !important;
+    }
+
+    .gym-collapse-header {
+      font-size:14px !important;
+      font-weight:600 !important;
+      min-height:38px !important;
+    }
+
+    .gym-signature-label::after {
+      font-size:11px !important;
+      color:#aaa !important;
+    }
+
+    .gym-collapse-header .gym-premium-icon {
+      background:transparent !important;
+      border:none !important;
+      box-shadow:none !important;
+      width:34px !important;
+      height:34px !important;
+      color:#ff681f !important;
+    }
+
+    .gym-collapse-header .gym-premium-icon svg {
+      width:25px;
+      height:25px;
+    }
+
+    .gym-elite-footer {
+      text-align:center;
+      font-size:9px;
+      letter-spacing:2px;
+      color:#ccc;
+      margin:32px auto;
+    }
+
+    .gym-elite-footer span {
+      color:#ff681f;
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const brand=document.querySelector('body > h1');
+
+  const logo=document.createElement('img');
+
+  logo.src='./gym-rat-logo.png';
+
+  logo.className='gym-black-logo';
+
+  logo.alt='Gym Rat V5';
+
+  if(brand){
+
+    brand.before(logo);
+
+    logo.onload=()=>{
+
+      brand.style.display='none';
+
+      const tagline=document.querySelector(
+        'body > small'
+      );
+
+      if(tagline) tagline.style.display='none';
+
+    };
+
+    logo.onerror=()=>{
+
+      logo.style.display='none';
+
+      brand.style.display='';
+
+    };
+
+  }
+
+  const footer=document.createElement('div');
+
+  footer.className='gym-elite-footer';
+
+  footer.innerHTML=
+    'ELITE EXPERIENCE <span>•</span> SEASON 01';
+
+  root.after(footer);
+
+  function applyBlackNeon(){
+
+    const loginMode=!user;
+
+    document.body.classList.toggle(
+      'gym-login-mode',loginMode
+    );
+
+    if(!loginMode) return;
+
+    const panels=Array.from(root.children);
+
+    panels.forEach(panel=>{
+
+      const email=panel.querySelector(
+        'input[type="email"]'
+      );
+
+      const password=panel.querySelector(
+        'input[type="password"]'
+      );
+
+      if(!email || !password) return;
+
+      panel.classList.add('gym-neon-login');
+
+      panel.classList.remove('gym-collapsed');
+
+      const heading=panel.querySelector('h2');
+
+      if(heading && !heading.dataset.neonReady){
+
+        heading.dataset.neonReady='1';
+
+        heading.textContent='Bem-vinda, atleta!';
+
+        const subtitle=document.createElement('p');
+
+        subtitle.className='gym-login-subtitle';
+
+        subtitle.textContent=
+          'Sua evolução começa aqui.';
+
+        heading.after(subtitle);
+
+      }
+
+      email.placeholder='E-mail';
+
+      password.placeholder='Senha';
+
+      panel.querySelectorAll('button')
+        .forEach(button=>{
+
+          if(/^(entrar|login|acessar)$/i.test(
+            button.textContent.trim()
+          )){
+
+            button.classList.add('gym-neon-enter');
+
+            button.textContent='ENTRAR NO DESAFIO';
+
+          }
+
+        });
+
+    });
+
+  }
+
+  let scheduled=false;
+
+  new MutationObserver(()=>{
+
+    if(scheduled) return;
+
+    scheduled=true;
+
+    requestAnimationFrame(()=>{
+
+      scheduled=false;
+
+      applyBlackNeon();
+
+    });
+
+  }).observe(root,{
+    childList:true,
+    subtree:true
+  });
+
+  applyBlackNeon();
+
+})();
