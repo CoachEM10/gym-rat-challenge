@@ -571,12 +571,4 @@ premium = async function(season) {
     }
   };
 };
-// GYM RAT V5 - Correção do editor de fotos
-const gymCropOriginal = gymCropPhoto;
 
-gymCropPhoto = function(file) {
-  const correctedCrop = function(file, URL) {
-    return gymCropOriginalFixed(file);
-  };
-  return correctedCrop(file, window.URL);
-};
