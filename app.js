@@ -3471,7 +3471,7 @@ premium = async function(season){
 
   const logo=document.createElement('img');
 
-  logo.src='./gym-rat-logo.png';
+  logo.src='./file_000000005f24820ebc071ce7e66d8894.png';
 
   logo.className='gym-black-logo';
 
