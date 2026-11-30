@@ -479,8 +479,8 @@ function gymCropPhoto(file) {
       });
 
       function close() {
-        modal.remove();
-        URL.revokeObjectURL(url);
+  modal.remove();
+  window.URL.revokeObjectURL(url);
       }
 
       const save = btn(panel,'SALVAR FOTO',async()=>{
