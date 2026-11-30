@@ -1079,3 +1079,372 @@ premium = async function(season) {
     border-radius:10px;
   `;
 };
+// GYM RAT - PODIO PREMIUM V2
+
+const gymPodiumColors = {
+  1: ['#fff1a0','#eab308','#795000'],
+  2: ['#ffffff','#bfc7d5','#505965'],
+  3: ['#ffcc98','#cd7f32','#713a19']
+};
+
+gymCreateStory = async function() {
+
+  const rows = (await gymRankingData()).slice(0,3);
+
+  if (!rows.length) {
+    throw new Error('Nenhum atleta no ranking.');
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1920;
+
+  const ctx = canvas.getContext('2d');
+
+  const bg = ctx.createLinearGradient(0,0,1080,1920);
+  bg.addColorStop(0,'#050505');
+  bg.addColorStop(0.5,'#191919');
+  bg.addColorStop(1,'#050505');
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,1080,1920);
+
+  const glow = ctx.createRadialGradient(
+    540,850,20,540,850,700
+  );
+
+  glow.addColorStop(0,'#f04a2338');
+  glow.addColorStop(1,'#f04a2300');
+
+  ctx.fillStyle = glow;
+  ctx.fillRect(0,0,1080,1920);
+
+  // Textura esportiva
+
+  ctx.strokeStyle = '#ffffff09';
+  ctx.lineWidth = 2;
+
+  for(let i=-1920;i<1080;i+=55){
+    ctx.beginPath();
+    ctx.moveTo(i,0);
+    ctx.lineTo(i+1920,1920);
+    ctx.stroke();
+  }
+
+  // Particulas
+
+  for(let i=0;i<180;i++){
+    ctx.fillStyle = i%3===0 ?
+      '#ff9b4670' : '#f04a2330';
+
+    ctx.beginPath();
+    ctx.arc(
+      Math.random()*1080,
+      Math.random()*1920,
+      1+Math.random()*3,
+      0,Math.PI*2
+    );
+    ctx.fill();
+  }
+
+  function txt(value,x,y,size,color,max=960){
+    ctx.font = '900 '+size+'px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = color;
+    ctx.fillText(value,x,y,max);
+  }
+
+  function metal(x,y,w,h,colors){
+    const g = ctx.createLinearGradient(
+      x,y,x+w,y+h
+    );
+
+    g.addColorStop(0,colors[2]);
+    g.addColorStop(0.3,colors[0]);
+    g.addColorStop(0.55,colors[1]);
+    g.addColorStop(1,colors[2]);
+
+    ctx.fillStyle = g;
+    ctx.fillRect(x,y,w,h);
+  }
+
+  // Identidade visual
+
+  ctx.fillStyle = '#f04a23';
+  ctx.fillRect(65,220,12,190);
+  ctx.fillRect(1003,220,12,190);
+
+  txt('GYM RAT',540,310,115,'#f04a23');
+  txt('CHALLENGE',540,395,75,'#ffffff');
+
+  txt('SEASON 01',540,475,34,'#aaaaaa');
+
+  ctx.fillStyle = '#f04a23';
+  ctx.fillRect(230,510,620,5);
+
+  txt('HALL OF CHAMPIONS',540,590,48,'#ffffff');
+
+  const positions = rows.length===1 ?
+    [540] : rows.length===2 ?
+    [720,360] : [540,190,890];
+
+  for(let i=0;i<rows.length;i++){
+
+    const r = rows[i];
+    const x = positions[i];
+    const champion = r.pos===1;
+
+    const colors = gymPodiumColors[r.pos] ||
+      gymPodiumColors[3];
+
+    const y = rows.length===1 ?
+      880 : i===0 ? 830 : 1010;
+
+    const radius = rows.length===1 ?
+      185 : i===0 ? 145 : 105;
+
+    const img = await gymStoryImage(r.photo);
+
+    // Brilho da foto
+
+    ctx.save();
+    ctx.shadowColor = colors[1];
+    ctx.shadowBlur = 35;
+
+    ctx.beginPath();
+    ctx.arc(x,y,radius+12,0,Math.PI*2);
+    ctx.fillStyle = colors[1];
+    ctx.fill();
+    ctx.restore();
+
+    // Foto circular
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x,y,radius,0,Math.PI*2);
+    ctx.clip();
+
+    ctx.fillStyle = '#242424';
+    ctx.fillRect(
+      x-radius,y-radius,radius*2,radius*2
+    );
+
+    if(img){
+      const scale = Math.max(
+        radius*2/img.width,
+        radius*2/img.height
+      );
+
+      const w = img.width*scale;
+      const h = img.height*scale;
+
+      ctx.drawImage(img,x-w/2,y-h/2,w,h);
+
+    }else{
+      txt('🐀',x,y+40,100,'#ffffff');
+    }
+
+    ctx.restore();
+
+    // Moldura evolutiva por XP
+
+    ctx.beginPath();
+    ctx.arc(x,y,radius+5,0,Math.PI*2);
+    ctx.strokeStyle = r.level[1];
+    ctx.lineWidth = 10;
+    ctx.stroke();
+
+    // Medalha metalica
+
+    const my = y-radius-58;
+
+    ctx.save();
+    ctx.shadowColor = colors[1];
+    ctx.shadowBlur = 18;
+
+    const medal = ctx.createLinearGradient(
+      x-40,my-40,x+40,my+40
+    );
+
+    medal.addColorStop(0,colors[0]);
+    medal.addColorStop(0.5,colors[1]);
+    medal.addColorStop(1,colors[2]);
+
+    ctx.beginPath();
+    ctx.arc(x,my,43,0,Math.PI*2);
+    ctx.fillStyle = medal;
+    ctx.fill();
+    ctx.restore();
+
+    txt(r.pos+'º',x,my+15,42,'#111111');
+
+    // Coroa do campeao
+
+    if(champion){
+      txt('♛',x,my-52,78,colors[1]);
+    }
+
+    // Dados do atleta
+
+    txt(
+      r.name.toUpperCase(),
+      x,y+radius+65,
+      rows.length===1?48:30,
+      '#ffffff',
+      rows.length===1?850:290
+    );
+
+    txt(
+      r.level[0],
+      x,y+radius+110,
+      30,r.level[1],290
+    );
+
+    txt(
+      r.xp.toFixed(1)+' XP',
+      x,y+radius+165,
+      rows.length===1?60:36,
+      '#f04a23',290
+    );
+
+    // Base metalica do podio
+
+    const width = rows.length===1?450:290;
+
+    const height = rows.length===1?
+      160 : i===0?180:i===1?125:90;
+
+    const baseY = 1540;
+
+    metal(
+      x-width/2,
+      baseY-height,
+      width,height,colors
+    );
+
+    ctx.fillStyle = colors[0];
+    ctx.fillRect(
+      x-width/2,
+      baseY-height,width,7
+    );
+
+    txt(
+      r.pos+'º',
+      x,baseY-height/2+24,
+      70,'#ffffff'
+    );
+
+  }
+
+  txt(
+    'DISCIPLINA CONSTRÓI',
+    540,1630,45,'#ffffff'
+  );
+
+  txt('LENDAS',540,1710,85,'#f04a23');
+
+  const blob = await new Promise(resolve=>
+    canvas.toBlob(resolve,'image/png')
+  );
+
+  if(!blob){
+    throw new Error('Falha ao gerar imagem.');
+  }
+
+  return new File(
+    [blob],
+    'GYM-RAT-PREMIUM-V2.png',
+    {type:'image/png'}
+  );
+};
+
+// Aprimoramento visual dentro do aplicativo
+
+const gymPremiumV2 = premium;
+
+premium = async function(season){
+
+  await gymPremiumV2(season);
+
+  const panel = Array.from(root.children)
+    .find(s=>
+      s.querySelector('h2')?.textContent===
+      'Pódio • modo Stories'
+    );
+
+  if(!panel)return;
+
+  const story = panel.querySelector('.story');
+
+  if(!story)return;
+
+  story.style.background = `
+    radial-gradient(
+      ellipse at center,
+      #512014 0%,
+      #171717 50%,
+      #050505 100%
+    )
+  `;
+
+  story.style.border = '2px solid #f04a23';
+  story.style.boxShadow = '0 0 20px #f04a2340';
+  story.style.borderRadius = '18px';
+  story.style.padding = '25px 10px';
+
+  const title = story.querySelector('h2');
+
+  if(title){
+    title.style.fontWeight = '900';
+    title.style.letterSpacing = '2px';
+    title.style.textShadow = '0 0 15px #f04a2380';
+  }
+
+  const subtitles = story.querySelectorAll('p');
+
+  if(subtitles[0]){
+    subtitles[0].textContent =
+      '🏆 HALL OF CHAMPIONS';
+  }
+
+  const podium = Array.from(story.children)
+    .find(e=>e.style.alignItems==='flex-end');
+
+  if(podium){
+
+    for(const item of podium.children){
+
+      const base = item.lastElementChild;
+      if(!base)continue;
+
+      const pos = parseInt(base.textContent);
+
+      const colors = gymPodiumColors[pos] ||
+        gymPodiumColors[3];
+
+      base.style.background = `
+        linear-gradient(
+          135deg,
+          ${colors[2]},
+          ${colors[0]},
+          ${colors[1]},
+          ${colors[2]}
+        )
+      `;
+
+      base.style.boxShadow =
+        '0 0 18px '+colors[1]+'55';
+
+      base.style.textShadow =
+        '0 2px 5px #000000';
+
+      base.style.borderTop =
+        '4px solid '+colors[0];
+
+      if(pos===1){
+        const medal = item.querySelector('h2');
+        if(medal)medal.textContent='👑';
+      }
+    }
+  }
+};
