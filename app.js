@@ -842,3 +842,240 @@ premium = async function(season) {
     'Compartilhe somente com autorização dos atletas.',
     panel);
 };
+// GYM RAT V5 - Exportar Podio para Stories
+
+async function gymStoryImage(src) {
+  return new Promise(resolve => {
+    if (!src) return resolve(null);
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+async function gymCreateStory() {
+  const rows = (await gymRankingData()).slice(0,3);
+
+  if (!rows.length) {
+    throw new Error('Nenhum atleta no ranking.');
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1920;
+
+  const ctx = canvas.getContext('2d');
+
+  const gradient = ctx.createLinearGradient(
+    0,0,1080,1920
+  );
+
+  gradient.addColorStop(0,'#080808');
+  gradient.addColorStop(0.5,'#242424');
+  gradient.addColorStop(1,'#080808');
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0,0,1080,1920);
+
+  ctx.strokeStyle = '#f04a23';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(45,45,990,1830);
+
+  function text(value,x,y,size,color) {
+    ctx.fillStyle = color;
+    ctx.font = 'bold '+size+'px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(value,x,y,960);
+  }
+
+  text('GYM RAT',540,220,110,'#f04a23');
+  text('CHALLENGE',540,310,75,'#ffffff');
+  text('SEASON 01',540,410,38,'#aaaaaa');
+  text('TOP 3 • LEADERBOARD',540,530,48,'#ffffff');
+
+  const positions = [540,200,880];
+
+  for (let i=0;i<rows.length;i++) {
+    const r = rows[i];
+    const x = positions[i];
+    const y = i===0 ? 780 : 960;
+    const radius = i===0 ? 145 : 115;
+
+    const color = r.pos===1 ? '#eab308' :
+      r.pos===2 ? '#c0c0c0' : '#cd7f32';
+
+    const img = await gymStoryImage(r.photo);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x,y,radius,0,Math.PI*2);
+    ctx.clip();
+
+    ctx.fillStyle = '#303030';
+    ctx.fillRect(
+      x-radius,y-radius,radius*2,radius*2
+    );
+
+    if (img) {
+      const scale = Math.max(
+        radius*2/img.width,
+        radius*2/img.height
+      );
+
+      const w = img.width*scale;
+      const h = img.height*scale;
+
+      ctx.drawImage(img,x-w/2,y-h/2,w,h);
+    } else {
+      text('🐀',x,y+40,100,'#ffffff');
+    }
+
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(x,y,radius+7,0,Math.PI*2);
+    ctx.strokeStyle = r.level[1];
+    ctx.lineWidth = 12;
+    ctx.stroke();
+
+    text(r.pos+'º',x,y-radius-40,65,color);
+
+    ctx.font = 'bold 30px Arial';
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+
+    ctx.fillText(
+      r.name.toUpperCase(),
+      x,y+radius+65,290
+    );
+
+    text(r.level[0],x,y+radius+115,
+      28,r.level[1]);
+
+    text(r.xp.toFixed(1)+' XP',
+      x,y+radius+170,35,'#f04a23');
+
+    const baseY = 1510;
+    const height = i===0 ? 180 :
+      i===1 ? 130 : 90;
+
+    const base = ctx.createLinearGradient(
+      x,baseY-height,x,baseY
+    );
+
+    base.addColorStop(0,color);
+    base.addColorStop(1,'#161616');
+
+    ctx.fillStyle = base;
+    ctx.fillRect(x-145,baseY-height,290,height);
+
+    text(r.pos+'º',x,
+      baseY-height/2+20,65,'#ffffff');
+  }
+
+  text('DISCIPLINA CONSTRÓI',540,1680,
+    48,'#ffffff');
+
+  text('LENDAS',540,1760,75,'#f04a23');
+
+  const blob = await new Promise(resolve =>
+    canvas.toBlob(resolve,'image/png')
+  );
+
+  if (!blob) {
+    throw new Error('Falha ao gerar imagem.');
+  }
+
+  return new File(
+    [blob],
+    'GYM-RAT-PODIO.png',
+    {type:'image/png'}
+  );
+}
+
+function gymDownloadStory(file) {
+  const url = window.URL.createObjectURL(file);
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(()=>{
+    window.URL.revokeObjectURL(url);
+  },60000);
+}
+
+const gymPremiumStory = premium;
+
+premium = async function(season) {
+  await gymPremiumStory(season);
+
+  const panel = Array.from(root.children)
+    .find(s =>
+      s.querySelector('h2')?.textContent ===
+      'Pódio • modo Stories'
+    );
+
+  if (!panel) return;
+
+  const generate = btn(
+    panel,'🏆 Gerar imagem para Stories',
+    async()=>{
+
+      if (!confirm(
+        'Você possui autorização dos atletas '+
+        'para compartilhar suas fotos e resultados?'
+      )) return;
+
+      const file = await gymCreateStory();
+
+      const old = panel.querySelector(
+        '.gym-story-export'
+      );
+
+      if (old) old.remove();
+
+      const area = el('div',undefined,panel);
+      area.className = 'gym-story-export';
+
+      el('p','Imagem pronta! 1080 × 1920',area);
+
+      btn(area,'⬇ Baixar imagem',()=>{
+        gymDownloadStory(file);
+      });
+
+      btn(area,'📲 Compartilhar imagem',async()=>{
+        const data = {files:[file]};
+
+        if (navigator.canShare?.(data)) {
+          try {
+            await navigator.share(data);
+          } catch(error) {
+            if (error.name !== 'AbortError') {
+              alert('Use a opção Baixar imagem.');
+            }
+          }
+        } else {
+          gymDownloadStory(file);
+        }
+      });
+    }
+  );
+
+  generate.style.cssText = `
+    background:#f04a23;
+    color:white;
+    font-weight:bold;
+    width:100%;
+    padding:15px;
+    margin-top:15px;
+    border-radius:10px;
+  `;
+};
