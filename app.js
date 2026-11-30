@@ -571,4 +571,274 @@ premium = async function(season) {
     }
   };
 };
+// GYM RAT V5 - Ranking e Podio Premium
 
+function gymRankLevel(xp) {
+  return xp >= 3600 ? ['LEGEND','#eab308'] :
+    xp >= 3000 ? ['ELITE','#a855f7'] :
+    xp >= 2000 ? ['WARRIOR','#f04a23'] :
+    xp >= 1000 ? ['IRON','#c0c0c0'] :
+    ['ROOKIE','#929292'];
+}
+
+async function gymRankingData() {
+  const rows = await run(db.rpc('ranking'));
+
+  const people = await run(
+    db.from('profiles')
+      .select('id,name,avatar_url')
+  );
+
+  let last = null;
+  let position = 0;
+
+  return Promise.all(rows.map(async (r,i) => {
+    const xp = Number(r.xp);
+
+    if (xp !== last) position = i+1;
+    last = xp;
+
+    const pos = position;
+    const person = people.find(p => p.id === r.id);
+
+    let photo = null;
+
+    if (person?.avatar_url) {
+      const {data} = await db.storage
+        .from('avatars')
+        .createSignedUrl(person.avatar_url,3600);
+
+      photo = data?.signedUrl || null;
+    }
+
+    return {
+      ...r,
+      xp,
+      pos,
+      photo,
+      level:gymRankLevel(xp)
+    };
+  }));
+}
+
+function gymRankAvatar(parent,r,size) {
+  const avatar = el('div',undefined,parent);
+
+  avatar.style.cssText = `
+    width:${size}px;
+    height:${size}px;
+    min-width:${size}px;
+    border:3px solid ${r.level[1]};
+    border-radius:50%;
+    overflow:hidden;
+    background:#252525;
+    display:grid;
+    place-items:center;
+    font-size:${size/2}px;
+    box-shadow:0 0 10px ${r.level[1]}55;
+    box-sizing:border-box;
+  `;
+
+  avatar.textContent = '🐀';
+
+  if (r.photo) {
+    avatar.textContent = '';
+    const img = el('img',undefined,avatar);
+
+    img.src = r.photo;
+    img.alt = 'Foto de '+r.name;
+
+    img.style.cssText =
+      'width:100%;height:100%;object-fit:cover';
+
+    img.onerror = () => {
+      avatar.textContent = '🐀';
+    };
+  }
+
+  return avatar;
+}
+
+const gymPreviousRanking = ranking;
+
+ranking = async function() {
+  await gymPreviousRanking();
+
+  const panel = Array.from(root.children)
+    .find(s =>
+      s.querySelector('h2')?.textContent ===
+      'Leaderboard'
+    );
+
+  if (!panel) return;
+
+  let rows;
+
+  try {
+    rows = await gymRankingData();
+  } catch(error) {
+    console.warn(error);
+    return;
+  }
+
+  const heading = panel.querySelector('h2');
+  panel.replaceChildren(heading);
+
+  el('p','🔥 DISCIPLINA • FOCO • EVOLUÇÃO',panel);
+
+  for (const r of rows) {
+    const card = el('div',undefined,panel);
+
+    card.style.cssText = `
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:12px 8px;
+      margin:8px 0;
+      background:#191919;
+      border:1px solid #333;
+      border-radius:12px;
+    `;
+
+    const position = el('strong',r.pos+'º',card);
+    position.style.color = '#f04a23';
+
+    gymRankAvatar(card,r,52);
+
+    const info = el('div',undefined,card);
+    info.style.cssText = 'flex:1;min-width:0';
+
+    el('strong',r.name,info);
+
+    const level = el('div',r.level[0],info);
+    level.style.cssText =
+      'font-size:11px;color:'+r.level[1];
+
+    const progress = el('progress',undefined,info);
+    progress.max = 4000;
+    progress.value = r.xp;
+    progress.style.width = '100%';
+
+    const score = el('strong',
+      r.xp.toFixed(1)+' XP',card);
+
+    score.style.cssText =
+      'color:#f04a23;font-size:13px;white-space:nowrap';
+  }
+};
+
+const gymPreviousPremium = premium;
+
+premium = async function(season) {
+  await gymPreviousPremium(season);
+
+  const panel = Array.from(root.children)
+    .find(s =>
+      s.querySelector('h2')?.textContent ===
+      'Pódio • modo Stories'
+    );
+
+  if (!panel) return;
+
+  let rows;
+
+  try {
+    rows = await gymRankingData();
+  } catch(error) {
+    console.warn(error);
+    return;
+  }
+
+  const heading = panel.querySelector('h2');
+  panel.replaceChildren(heading);
+
+  const story = el('div',undefined,panel);
+  story.className = 'story';
+
+  story.style.cssText = `
+    background:linear-gradient(160deg,#080808,#242424);
+    border:1px solid #f04a23;
+    border-radius:16px;
+    padding:20px 8px;
+    text-align:center;
+    color:white;
+  `;
+
+  const title = el('h2','GYM RAT CHALLENGE',story);
+  title.style.color = '#f04a23';
+
+  el('p','🏆 TOP 3 • SEASON 01',story);
+
+  const podium = el('div',undefined,story);
+
+  podium.style.cssText = `
+    display:flex;
+    justify-content:center;
+    align-items:flex-end;
+    gap:6px;
+    margin:25px 0;
+  `;
+
+  const top = rows.slice(0,3);
+  const order = [1,0,2];
+
+  for (const index of order) {
+    const r = top[index];
+    if (!r) continue;
+
+    const color = r.pos === 1 ? '#eab308' :
+      r.pos === 2 ? '#c0c0c0' : '#cd7f32';
+
+    const medal = r.pos === 1 ? '🥇' :
+      r.pos === 2 ? '🥈' : '🥉';
+
+    const item = el('div',undefined,podium);
+
+    item.style.cssText = `
+      flex:1;
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:7px;
+    `;
+
+    el('h2',medal,item);
+
+    gymRankAvatar(item,r,r.pos===1?78:60);
+
+    const name = el('strong',r.name,item);
+    name.style.cssText =
+      'font-size:12px;overflow-wrap:anywhere';
+
+    const level = el('small',r.level[0],item);
+    level.style.color = r.level[1];
+
+    const xp = el('strong',
+      r.xp.toFixed(1)+' XP',item);
+
+    xp.style.cssText =
+      'color:#f04a23;font-size:12px';
+
+    const base = el('div',r.pos+'º',item);
+
+    base.style.cssText = `
+      width:100%;
+      height:${r.pos===1?100:r.pos===2?75:55}px;
+      background:linear-gradient(0deg,#111,${color});
+      border:1px solid ${color};
+      border-radius:8px 8px 0 0;
+      display:grid;
+      place-items:center;
+      font-size:26px;
+      font-weight:bold;
+      color:white;
+    `;
+  }
+
+  el('p','DISCIPLINA CONSTRÓI LENDAS',story);
+
+  el('small',
+    'Compartilhe somente com autorização dos atletas.',
+    panel);
+};
