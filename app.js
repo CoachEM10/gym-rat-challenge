@@ -335,7 +335,7 @@ function gymCropPhoto(file) {
     const img = new Image();
 
     img.onerror = () => {
-      URL.revokeObjectURL(url);
+      window.URL.revokeObjectURL(url)
       reject(new Error('Imagem inválida.'));
     };
 
