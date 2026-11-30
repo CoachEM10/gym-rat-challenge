@@ -3763,3 +3763,288 @@ premium = async function(season){
   premiumLogin();
 
 })();
+// GYM RAT V5 - BLACK NEON NAVIGATION
+(function(){
+
+  if(document.getElementById('gym-bottom-nav')) return;
+
+  const css = document.createElement('style');
+
+  css.textContent = `
+    body.gym-nav-active {
+      padding-bottom:100px !important;
+    }
+
+    #gym-bottom-nav {
+      position:fixed;
+      bottom:0;
+      left:50%;
+      transform:translateX(-50%);
+      width:100%;
+      max-width:736px;
+      box-sizing:border-box;
+      display:flex;
+      align-items:center;
+      justify-content:space-around;
+      background:#050505f5;
+      backdrop-filter:blur(18px);
+      border-top:1px solid #353535;
+      padding:8px 4px calc(10px + env(safe-area-inset-bottom));
+      z-index:9999;
+      box-shadow:0 -5px 25px #0008;
+    }
+
+    #gym-bottom-nav[hidden] {
+      display:none !important;
+    }
+
+    #gym-bottom-nav button {
+      position:relative;
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:5px;
+      min-height:49px;
+      background:transparent !important;
+      border:none !important;
+      box-shadow:none !important;
+      color:#888 !important;
+      margin:0 !important;
+      padding:7px 0 !important;
+      font-size:10px !important;
+      font-weight:500;
+      transition:color .2s,transform .2s;
+    }
+
+    #gym-bottom-nav button svg {
+      width:23px;
+      height:23px;
+    }
+
+    #gym-bottom-nav button.active {
+      color:#ff681f !important;
+    }
+
+    #gym-bottom-nav button.active::before {
+      content:'';
+      position:absolute;
+      top:-8px;
+      width:28px;
+      height:2px;
+      border-radius:4px;
+      background:#ff681f;
+      box-shadow:0 0 10px #ff681f;
+    }
+
+    #gym-bottom-nav button.active svg {
+      filter:drop-shadow(0 0 5px #ff681f55);
+    }
+
+    #gym-bottom-nav button:active {
+      transform:scale(.92);
+    }
+
+    #gym-bottom-nav button:disabled {
+      opacity:.3;
+    }
+
+    #app > section {
+      scroll-margin-top:20px;
+      scroll-margin-bottom:100px;
+    }
+  `;
+
+  document.head.appendChild(css);
+
+  const icons = {
+
+    home:`<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M9 21v-8h6v8"/>`,
+
+    workout:`<path d="m6 7 11 11M4 9l5-5M15 20l5-5M2 7l5-5M17 22l5-5"/>`,
+
+    trophy:`<path d="M8 3h8v7a4 4 0 0 1-8 0Z"/><path d="M8 5H4v3a4 4 0 0 0 4 4M16 5h4v3a4 4 0 0 1-4 4M12 14v6M8 21h8"/>`,
+
+    chart:`<path d="M3 3v18h18M7 15l5-5 4 3 5-7M16 6h5v5"/>`,
+
+    profile:`<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>`
+
+  };
+
+  const items = [
+    {id:'home',label:'Início'},
+    {id:'workout',label:'Check-in',
+      match:/check.in de hoje|prescrição individual/i},
+    {id:'trophy',label:'Ranking',
+      match:/leaderboard|ranking/i},
+    {id:'chart',label:'Evolução',
+      match:/minha evolução|centro de performance/i},
+    {id:'profile',label:'Perfil',
+      match:/perfil e conquistas|meu perfil|perfil premium/i}
+  ];
+
+  const nav = document.createElement('nav');
+
+  nav.id = 'gym-bottom-nav';
+  nav.hidden = true;
+
+  nav.setAttribute(
+    'aria-label','Navegação principal'
+  );
+
+  document.body.appendChild(nav);
+
+  function findPanel(item){
+
+    if(!item.match) return null;
+
+    return Array.from(root.children).find(panel=>{
+
+      const heading = panel.querySelector(
+        ':scope > h2, :scope > .gym-collapse-header'
+      );
+
+      return heading &&
+        item.match.test(heading.textContent);
+
+    });
+
+  }
+
+  function selectTab(id){
+
+    nav.querySelectorAll('button').forEach(b=>{
+
+      const active = b.dataset.tab === id;
+
+      b.classList.toggle('active',active);
+
+      if(active){
+        b.setAttribute('aria-current','location');
+      }else{
+        b.removeAttribute('aria-current');
+      }
+
+    });
+
+  }
+
+  items.forEach(item=>{
+
+    const b = document.createElement('button');
+
+    b.type = 'button';
+    b.dataset.tab = item.id;
+
+    b.innerHTML = `
+      <svg viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+        ${icons[item.id]}
+      </svg>
+      <span>${item.label}</span>
+    `;
+
+    b.onclick = ()=>{
+
+      if(item.id === 'home'){
+
+        selectTab(item.id);
+
+        window.scrollTo({
+          top:0,
+          behavior:'smooth'
+        });
+
+        return;
+      }
+
+      const panel = findPanel(item);
+
+      if(!panel) return;
+
+      if(panel.classList.contains('gym-collapsed')){
+
+        const toggle = panel.querySelector(
+          '.gym-collapse-button'
+        );
+
+        if(toggle) toggle.click();
+
+      }
+
+      selectTab(item.id);
+
+      requestAnimationFrame(()=>{
+
+        panel.scrollIntoView({
+          behavior:'smooth',
+          block:'start'
+        });
+
+      });
+
+    };
+
+    nav.appendChild(b);
+
+  });
+
+  selectTab('home');
+
+  function syncNav(){
+
+    const recovery = Array.from(
+      root.querySelectorAll('h2')
+    ).some(h=>/definir senha/i.test(h.textContent));
+
+    const visible = Boolean(user) && !recovery;
+
+    nav.hidden = !visible;
+
+    document.body.classList.toggle(
+      'gym-nav-active',visible
+    );
+
+    items.forEach(item=>{
+
+      const button = nav.querySelector(
+        `[data-tab="${item.id}"]`
+      );
+
+      button.disabled = item.id !== 'home' &&
+        !findPanel(item);
+
+    });
+
+    if(!visible) selectTab('home');
+
+  }
+
+  let scheduled = false;
+
+  new MutationObserver(()=>{
+
+    if(scheduled) return;
+
+    scheduled = true;
+
+    requestAnimationFrame(()=>{
+
+      scheduled = false;
+      syncNav();
+
+    });
+
+  }).observe(root,{
+    childList:true,
+    subtree:true
+  });
+
+  syncNav();
+
+})();
