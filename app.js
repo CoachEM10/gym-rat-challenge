@@ -5213,3 +5213,268 @@ premium = async function(season){
   animateBadge();
 
 })();
+// GYM RAT V5 - MOBILE EXPERIENCE
+(function(){
+
+  if(document.getElementById('gym-mobile-style')) return;
+
+  let viewport = document.querySelector(
+    'meta[name="viewport"]'
+  );
+
+  if(!viewport){
+
+    viewport = document.createElement('meta');
+    viewport.name = 'viewport';
+    document.head.appendChild(viewport);
+
+  }
+
+  viewport.content =
+    'width=device-width, initial-scale=1, viewport-fit=cover';
+
+  const css = document.createElement('style');
+
+  css.id = 'gym-mobile-style';
+
+  css.textContent = `
+
+    html {
+      width:100%;
+      -webkit-text-size-adjust:100%;
+      scroll-padding-top:16px;
+      scroll-padding-bottom:100px;
+    }
+
+    body {
+      box-sizing:border-box;
+      width:100%;
+      margin-left:auto !important;
+      margin-right:auto !important;
+    }
+
+    #app {
+      width:100%;
+      min-width:0;
+      box-sizing:border-box;
+    }
+
+    #app > section {
+      min-width:0;
+      max-width:100%;
+      box-sizing:border-box;
+      overflow-wrap:anywhere;
+    }
+
+    #app img,
+    #app video {
+      max-width:100%;
+    }
+
+    #app canvas {
+      max-width:100%;
+    }
+
+    #app input,
+    #app select,
+    #app textarea {
+      max-width:100%;
+      min-width:0;
+      box-sizing:border-box;
+    }
+
+    #app progress {
+      max-width:100%;
+    }
+
+    #app table {
+      display:block;
+      max-width:100%;
+      overflow-x:auto;
+    }
+
+    #app button {
+      touch-action:manipulation;
+    }
+
+    @media(max-width:600px){
+
+      body {
+        padding-left:12px !important;
+        padding-right:12px !important;
+        padding-top:max(
+          12px,env(safe-area-inset-top)
+        ) !important;
+      }
+
+      body.gym-nav-active {
+        padding-bottom:calc(
+          90px + env(safe-area-inset-bottom)
+        ) !important;
+      }
+
+      #app > section {
+        margin-top:10px !important;
+        margin-bottom:10px !important;
+      }
+
+      #app > .gym-premium-panel {
+        border-radius:14px !important;
+      }
+
+      #app .gym-collapse-header {
+        min-height:48px;
+        box-sizing:border-box;
+        gap:9px;
+      }
+
+      #app .gym-collapse-button {
+        min-width:36px;
+        min-height:44px;
+        flex-shrink:0;
+      }
+
+      #app input:not([type="checkbox"])
+      :not([type="radio"]) {
+        font-size:16px;
+      }
+
+      #app input:not([type="checkbox"]):not([type="radio"]),
+      #app select,
+      #app textarea {
+        font-size:16px !important;
+        min-height:46px;
+      }
+
+      #app textarea {
+        min-height:90px;
+        resize:vertical;
+      }
+
+      #app button:not(.gym-collapse-button) {
+        min-height:44px;
+      }
+
+      #app p {
+        line-height:1.5;
+      }
+
+      #gym-bottom-nav {
+        padding-left:max(
+          4px,env(safe-area-inset-left)
+        );
+
+        padding-right:max(
+          4px,env(safe-area-inset-right)
+        );
+      }
+
+      #gym-bottom-nav button {
+        min-width:0;
+        min-height:50px;
+      }
+
+      #gym-premium-header {
+        margin-top:4px;
+        margin-bottom:14px;
+      }
+
+      .gym-notification-card {
+        padding:11px !important;
+        gap:9px;
+      }
+
+    }
+
+    @media(max-width:360px){
+
+      body {
+        padding-left:9px !important;
+        padding-right:9px !important;
+      }
+
+      #gym-bottom-nav button {
+        font-size:9px !important;
+      }
+
+      #gym-bottom-nav button svg {
+        width:21px;
+        height:21px;
+      }
+
+      #app .gym-collapse-header {
+        font-size:14px !important;
+      }
+
+    }
+
+    body.gym-keyboard-open #gym-bottom-nav {
+      display:none !important;
+    }
+
+    body.gym-keyboard-open {
+      padding-bottom:24px !important;
+    }
+
+  `;
+
+  document.head.appendChild(css);
+
+  function keyboardCheck(){
+
+    const active = document.activeElement;
+
+    const editing = active && (
+      active.matches(
+        'textarea,input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"])'
+      )
+      || active.isContentEditable
+    );
+
+    const vv = window.visualViewport;
+
+    const keyboardVisible = vv
+      ? window.innerHeight - vv.height > 130
+      : Boolean(editing);
+
+    const mobile = window.innerWidth <= 768;
+
+    document.body.classList.toggle(
+      'gym-keyboard-open',
+      Boolean(editing && keyboardVisible && mobile)
+    );
+
+  }
+
+  document.addEventListener(
+    'focusin',()=>{
+
+      setTimeout(keyboardCheck,250);
+      setTimeout(keyboardCheck,500);
+
+    }
+  );
+
+  document.addEventListener(
+    'focusout',()=>{
+
+      setTimeout(keyboardCheck,250);
+
+    }
+  );
+
+  if(window.visualViewport){
+
+    window.visualViewport.addEventListener(
+      'resize',keyboardCheck
+    );
+
+  }
+
+  window.addEventListener(
+    'resize',keyboardCheck
+  );
+
+  keyboardCheck();
+
+})();
