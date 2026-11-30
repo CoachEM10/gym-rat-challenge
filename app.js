@@ -3606,3 +3606,160 @@ premium = async function(season){
   applyBlackNeon();
 
 })();
+
+// GYM RAT V5 - PREMIUM LOGIN ICONS
+(function(){
+
+  const css = document.createElement('style');
+
+  css.textContent = `
+    .gym-input-wrap {
+      position:relative;
+      width:100%;
+      display:flex;
+      align-items:center;
+    }
+
+    .gym-input-wrap input {
+      padding-left:40px !important;
+      padding-right:40px !important;
+    }
+
+    .gym-field-icon {
+      position:absolute;
+      left:12px;
+      color:#ff681f;
+      width:18px;
+      height:18px;
+      pointer-events:none;
+    }
+
+    .gym-password-eye {
+      position:absolute;
+      right:8px;
+      background:transparent !important;
+      border:none !important;
+      box-shadow:none !important;
+      color:#999 !important;
+      padding:5px !important;
+      margin:0 !important;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .gym-password-eye.active {
+      color:#ff681f !important;
+    }
+
+    .gym-password-eye svg {
+      width:19px;
+      height:19px;
+    }
+  `;
+
+  document.head.appendChild(css);
+
+  const icons = {
+    email:`<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>`,
+
+    lock:`<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>`,
+
+    eye:`<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>`,
+
+    eyeOff:`<path d="m3 3 18 18M10 5c7-1 12 7 12 7a20 20 0 0 1-4 4M6 6a20 20 0 0 0-4 6s4 7 10 7c2 0 4-1 5-2"/>`
+  };
+
+  function svg(icon){
+    return `<svg viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      stroke-linejoin="round">
+      ${icons[icon]}
+    </svg>`;
+  }
+
+  function decorate(input, type){
+
+    if(input.dataset.gymIcon) return;
+
+    input.dataset.gymIcon = '1';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'gym-input-wrap';
+
+    input.before(wrap);
+    wrap.appendChild(input);
+
+    const icon = document.createElement('span');
+    icon.className = 'gym-field-icon';
+    icon.innerHTML = svg(type);
+
+    wrap.appendChild(icon);
+
+    if(type === 'lock'){
+
+      const eye = document.createElement('button');
+
+      eye.type = 'button';
+      eye.className = 'gym-password-eye';
+      eye.innerHTML = svg('eye');
+
+      eye.setAttribute(
+        'aria-label','Mostrar senha'
+      );
+
+      eye.onclick = function(){
+
+        const visible = input.type === 'password';
+
+        input.type = visible ? 'text' : 'password';
+
+        eye.innerHTML = svg(
+          visible ? 'eyeOff' : 'eye'
+        );
+
+        eye.classList.toggle('active',visible);
+
+        eye.setAttribute(
+          'aria-label',
+          visible ? 'Ocultar senha' : 'Mostrar senha'
+        );
+
+      };
+
+      wrap.appendChild(eye);
+
+    }
+
+  }
+
+  function premiumLogin(){
+
+    if(user) return;
+
+    const email = root.querySelector(
+      'input[type="email"]'
+    );
+
+    const password = root.querySelector(
+      'input[type="password"]'
+    );
+
+    if(email) decorate(email,'email');
+
+    if(password) decorate(password,'lock');
+
+  }
+
+  new MutationObserver(premiumLogin)
+    .observe(root,{
+      childList:true,
+      subtree:true
+    });
+
+  premiumLogin();
+
+})();
