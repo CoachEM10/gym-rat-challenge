@@ -96,3 +96,88 @@ gymNavigation.observe(root, {
   childList:true,
   subtree:true
 });
+// GYM RAT V5 - Check-in inteligente
+const originalAthlete = athlete;
+
+athlete = async function () {
+  await originalAthlete();
+
+  const sections = Array.from(root.children);
+  const panel = sections.find(s =>
+    s.querySelector('h2')?.textContent ===
+    'Check-in de hoje'
+  );
+
+  if (!panel) return;
+
+  const menu = panel.querySelector('select');
+  const send = panel.querySelector('button');
+
+  if (!menu || !send) return;
+
+  send.disabled = true;
+
+  try {
+    const season = await run(
+      db.from('season').select('*').single()
+    );
+
+    const today = new Intl.DateTimeFormat(
+      'en-CA', {
+        timeZone: 'America/Sao_Paulo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }
+    ).format(new Date());
+
+    const day = season.starts
+      ? Math.round(
+          (Date.parse(today) -
+          Date.parse(season.starts)) / 86400000
+        ) + 1
+      : 0;
+
+    const phase = Math.min(4, Math.ceil(day / 7));
+
+    const goals = await run(
+      db.from('goals')
+        .select('*')
+        .eq('athlete', user.id)
+        .eq('phase', phase)
+    );
+
+    menu.replaceChildren();
+
+    const allowed = day >= 1 && day <= 30
+      ? goals.filter(g => g.target > 0)
+      : [];
+
+    allowed.forEach(g => {
+      const option = document.createElement('option');
+      option.value = g.kind;
+      option.textContent = g.kind;
+      menu.appendChild(option);
+    });
+
+    menu.disabled = allowed.length === 0;
+    send.disabled = allowed.length === 0;
+
+    const notice = el('p',
+      allowed.length
+        ? 'Fase ' + phase +
+          ' - Atividades prescritas pelo treinador.'
+        : 'Nenhuma atividade disponível nesta fase.',
+      panel
+    );
+
+    notice.style.color = '#f04a23';
+
+  } catch (error) {
+    send.disabled = true;
+    el('p',
+      'Não foi possível consultar suas metas.',
+      panel
+    );
+  }
+};
