@@ -4048,3 +4048,340 @@ premium = async function(season){
   syncNav();
 
 })();
+// GYM RAT V5 - PREMIUM HEADER
+(function(){
+
+  if(document.getElementById('gym-premium-header')) return;
+
+  const css = document.createElement('style');
+
+  css.textContent = `
+    #gym-premium-header {
+      display:grid;
+      grid-template-columns:44px minmax(0,1fr) 44px;
+      align-items:center;
+      gap:10px;
+      width:100%;
+      max-width:700px;
+      margin:8px auto 18px;
+      padding:8px 0 14px;
+      border-bottom:1px solid #292929;
+      box-sizing:border-box;
+    }
+
+    #gym-premium-header[hidden] {
+      display:none !important;
+    }
+
+    body.gym-header-active > .gym-black-logo {
+      display:none !important;
+    }
+
+    #gym-premium-header .gym-header-logo {
+      display:block;
+      width:100%;
+      max-width:220px;
+      margin:auto;
+      object-fit:contain;
+    }
+
+    #gym-premium-header button {
+      width:44px;
+      height:44px;
+      padding:0 !important;
+      margin:0 !important;
+      background:#080808 !important;
+      border:1px solid #343434 !important;
+      color:#ff681f !important;
+      border-radius:50% !important;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      box-shadow:none !important;
+      transition:transform .2s;
+    }
+
+    #gym-premium-header button:active {
+      transform:scale(.90);
+    }
+
+    #gym-premium-header .gym-header-avatar {
+      border:1px solid #ff681f !important;
+      box-shadow:0 0 10px #ff681f25 !important;
+      overflow:hidden;
+    }
+
+    .gym-header-avatar img {
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      border-radius:50%;
+    }
+
+    #gym-premium-header svg {
+      width:22px;
+      height:22px;
+    }
+
+    #gym-premium-header button:disabled {
+      opacity:.4;
+    }
+
+    @media(max-width:380px){
+      #gym-premium-header {
+        grid-template-columns:40px minmax(0,1fr) 40px;
+        gap:7px;
+      }
+
+      #gym-premium-header button {
+        width:40px;
+        height:40px;
+      }
+    }
+  `;
+
+  document.head.appendChild(css);
+
+  const header = document.createElement('header');
+
+  header.id = 'gym-premium-header';
+  header.hidden = true;
+
+  const avatar = document.createElement('button');
+
+  avatar.type = 'button';
+  avatar.className = 'gym-header-avatar';
+
+  avatar.setAttribute(
+    'aria-label','Abrir meu perfil'
+  );
+
+  const avatarIcon = `
+    <svg viewBox="0 0 24 24"
+      fill="none" stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+    </svg>
+  `;
+
+  avatar.innerHTML = avatarIcon;
+
+  const logo = document.createElement('img');
+
+  logo.className = 'gym-header-logo';
+
+  logo.src =
+    './file_000000005f24820ebc071ce7e66d8894.png';
+
+  logo.alt = 'GYM RAT V5';
+
+  const bell = document.createElement('button');
+
+  bell.type = 'button';
+
+  bell.setAttribute(
+    'aria-label','Abrir notificações'
+  );
+
+  bell.innerHTML = `
+    <svg viewBox="0 0 24 24"
+      fill="none" stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      stroke-linejoin="round">
+      <path d="M18 8a6 6 0 0 0-12 0
+        c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+      <path d="M10 21h4"/>
+    </svg>
+  `;
+
+  header.append(avatar,logo,bell);
+
+  root.before(header);
+
+  function findHeaderPanel(pattern){
+
+    return Array.from(root.children).find(panel=>{
+
+      const h = panel.querySelector(
+        ':scope > h2, :scope > .gym-collapse-header'
+      );
+
+      return h && pattern.test(h.textContent);
+
+    });
+
+  }
+
+  const profilePattern =
+    /perfil e conquistas|meu perfil|perfil premium/i;
+
+  const notificationPattern =
+    /central de notifica/i;
+
+  function openHeaderPanel(pattern){
+
+    const panel = findHeaderPanel(pattern);
+
+    if(!panel) return;
+
+    if(panel.classList.contains('gym-collapsed')){
+
+      panel.querySelector(
+        '.gym-collapse-button'
+      )?.click();
+
+    }
+
+    requestAnimationFrame(()=>{
+
+      panel.scrollIntoView({
+        behavior:'smooth',
+        block:'start'
+      });
+
+    });
+
+  }
+
+  avatar.onclick = ()=>{
+    openHeaderPanel(profilePattern);
+  };
+
+  bell.onclick = ()=>{
+    openHeaderPanel(notificationPattern);
+  };
+
+  let avatarKey = null;
+  let avatarExpires = 0;
+  let avatarRequest = 0;
+
+  async function updateHeaderAvatar(){
+
+    const path = profile?.avatar_url;
+
+    const key = user
+      ? user.id + ':' + (path || '')
+      : '';
+
+    if(
+      key === avatarKey &&
+      Date.now() < avatarExpires
+    ) return;
+
+    avatarKey = key;
+    avatarExpires = Date.now() + 3000000;
+
+    const request = ++avatarRequest;
+
+    avatar.innerHTML = avatarIcon;
+
+    if(!user || !path) return;
+
+    try{
+
+      const {data,error} = await db.storage
+        .from('avatars')
+        .createSignedUrl(path,3600);
+
+      if(request !== avatarRequest) return;
+
+      if(error || !data?.signedUrl){
+        avatarExpires = 0;
+        return;
+      }
+
+      const img = document.createElement('img');
+
+      img.alt = 'Foto do perfil';
+
+      img.onload = ()=>{
+
+        if(request !== avatarRequest) return;
+
+        avatar.replaceChildren(img);
+
+      };
+
+      img.onerror = ()=>{
+
+        if(request !== avatarRequest) return;
+
+        avatar.innerHTML = avatarIcon;
+        avatarExpires = 0;
+
+      };
+
+      img.src = data.signedUrl;
+
+    }catch(error){
+
+      console.warn('Avatar:',error);
+      avatarExpires = 0;
+
+    }
+
+  }
+
+  function syncHeader(){
+
+    const recovery = Array.from(
+      root.querySelectorAll('h2')
+    ).some(h=>/definir senha/i.test(h.textContent));
+
+    const visible = Boolean(user) && !recovery;
+
+    header.hidden = !visible;
+
+    document.body.classList.toggle(
+      'gym-header-active',visible
+    );
+
+    avatar.disabled =
+      !findHeaderPanel(profilePattern);
+
+    bell.disabled =
+      !findHeaderPanel(notificationPattern);
+
+    if(!visible){
+
+      avatarRequest++;
+      avatarKey = null;
+      avatar.innerHTML = avatarIcon;
+
+      return;
+
+    }
+
+    updateHeaderAvatar();
+
+  }
+
+  let scheduled = false;
+
+  new MutationObserver(()=>{
+
+    if(scheduled) return;
+
+    scheduled = true;
+
+    requestAnimationFrame(()=>{
+
+      scheduled = false;
+      syncHeader();
+
+    });
+
+  }).observe(root,{
+    childList:true,
+    subtree:true
+  });
+
+  window.addEventListener('focus',syncHeader);
+
+  syncHeader();
+
+})();
