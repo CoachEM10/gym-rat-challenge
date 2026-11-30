@@ -2983,3 +2983,327 @@ premium = async function(season){
   applyPremiumDesign();
 
 })();
+// GYM RAT V5 - SIGNATURE DASHBOARD
+
+(function(){
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+
+    #gym-navigation {
+      display:none !important;
+    }
+
+    body {
+      background:#0d0d0d !important;
+      padding:16px !important;
+      font-family:'Inter',system-ui,sans-serif !important;
+    }
+
+    body > h1 {
+      font-size:clamp(28px,8vw,48px);
+      font-weight:800;
+      font-style:italic;
+      letter-spacing:-1.5px;
+      text-align:center;
+      margin:24px 0 8px;
+      color:#f5f5f5;
+    }
+
+    .gym-brand-version {
+      color:#f04a23;
+    }
+
+    body > small {
+      display:block;
+      text-align:center;
+      font-size:10px;
+      font-weight:500;
+      letter-spacing:2px;
+      color:#b9b9b9;
+      margin-bottom:24px;
+    }
+
+    #app > .gym-premium-panel {
+      background:linear-gradient(
+        135deg,#1d1d1d,#141414
+      ) !important;
+      border:1px solid #393939 !important;
+      border-radius:16px !important;
+      padding:14px !important;
+      margin:10px 0 !important;
+      transition:border-color .25s,
+        box-shadow .25s;
+    }
+
+    #app > .gym-premium-panel:not(.gym-collapsed) {
+      border-color:#f04a23 !important;
+      box-shadow:0 0 16px #f04a2320 !important;
+    }
+
+    #app > .gym-premium-panel.gym-collapsed:hover {
+      border-color:#f04a2370 !important;
+    }
+
+    #app > .gym-premium-panel > .gym-collapse-header {
+      gap:12px !important;
+      font-size:16px !important;
+      font-weight:700 !important;
+      line-height:1.3 !important;
+      letter-spacing:-0.35px !important;
+      min-height:48px;
+      margin:0 !important;
+    }
+
+    #app > .gym-premium-panel:not(.gym-collapsed)
+    > .gym-collapse-header {
+      margin-bottom:14px !important;
+      padding-bottom:14px !important;
+    }
+
+    .gym-collapse-header .gym-premium-icon {
+      width:46px !important;
+      height:46px !important;
+      border-radius:13px;
+      background:linear-gradient(
+        145deg,#492417,#241713
+      );
+      border:1px solid #a64120;
+      box-sizing:border-box;
+      box-shadow:inset 0 0 10px #f04a2315;
+      color:#ff632c;
+    }
+
+    .gym-collapse-header .gym-premium-icon svg {
+      width:25px;
+      height:25px;
+    }
+
+    .gym-signature-label {
+      flex:1;
+      min-width:0;
+      overflow-wrap:anywhere;
+      color:#f5f5f5;
+    }
+
+    .gym-signature-label::after {
+      content:attr(data-description);
+      display:block;
+      color:#b9b9b9;
+      font-size:12px;
+      font-weight:400;
+      line-height:1.45;
+      letter-spacing:0;
+      margin-top:4px;
+    }
+
+    .gym-collapse-header .gym-collapse-button {
+      width:32px !important;
+      height:44px !important;
+      flex-shrink:0;
+      margin:0 !important;
+      color:#ff632c !important;
+    }
+
+    .gym-collapse-header .gym-collapse-button svg {
+      width:21px;
+      height:21px;
+    }
+
+    @media(prefers-reduced-motion:reduce){
+      .gym-collapse-button {
+        transition:none !important;
+      }
+    }
+
+  `;
+
+  document.head.appendChild(style);
+
+  // IDENTIDADE VISUAL
+
+  const brand = document.querySelector('body > h1');
+
+  if(brand){
+
+    brand.textContent='GYM RAT ';
+
+    const version=document.createElement('span');
+
+    version.className='gym-brand-version';
+
+    version.textContent='V5';
+
+    brand.appendChild(version);
+
+  }
+
+  const tagline=document.querySelector('body > small');
+
+  if(tagline){
+
+    tagline.textContent=
+      'DISCIPLINA CONSTRÓI LENDAS';
+
+  }
+
+  // DESCRICOES DOS CARTOES
+
+  const descriptions={
+
+    'Temporada':
+      'Veja os detalhes do desafio',
+
+    'Minhas metas':
+      'Veja seus objetivos da temporada',
+
+    'Check-in de hoje':
+      'Registre suas atividades',
+
+    'Histórico':
+      'Consulte seus registros',
+
+    'Prescrição individual':
+      'Gerencie as metas das atletas',
+
+    'Validação':
+      'Revise as atividades enviadas',
+
+    'Leaderboard':
+      'Confira sua posição no desafio',
+
+    'Ranking':
+      'Confira sua posição no desafio',
+
+    'Comunidade':
+      'Veja as atividades da equipe',
+
+    'Central de notificações':
+      'Acompanhe suas atualizações',
+
+    'Perfil e conquistas':
+      'Seus dados e suas conquistas',
+
+    'Certificado de conclusão':
+      'Acompanhe sua certificação',
+
+    'Pódio • modo Stories':
+      'Compartilhe o pódio do desafio',
+
+    'Minha evolução':
+      'Acompanhe seu desempenho'
+
+  };
+
+  function gymSignatureDashboard(){
+
+    if(!user || !profile) return;
+
+    root.querySelectorAll(
+      '.gym-collapse-header'
+    ).forEach(header=>{
+
+      if(header.querySelector(
+        '.gym-signature-label'
+      )) return;
+
+      if(!header.querySelector(
+        '.gym-premium-icon'
+      )) return;
+
+      const nodes=Array.from(
+        header.childNodes
+      ).filter(node=>
+        node.nodeType===3 &&
+        node.textContent.trim()
+      );
+
+      if(!nodes.length) return;
+
+      const title=nodes.map(
+        node=>node.textContent
+      ).join('').trim();
+
+      const label=document.createElement('span');
+
+      label.className='gym-signature-label';
+
+      label.dataset.description=
+        descriptions[title]||
+        'Toque para visualizar';
+
+      header.insertBefore(label,nodes[0]);
+
+      nodes.forEach(node=>label.appendChild(node));
+
+      const button=header.querySelector(
+        '.gym-collapse-button'
+      );
+
+      if(!button) return;
+
+      const key=
+        'gym-rat-collapse:'+user.id+':'+title;
+
+      const accessPanel=
+        /^(Acesso individual|Definir senha)$/
+        .test(title);
+
+      if(accessPanel){
+
+        if(header.parentElement.classList.contains(
+          'gym-collapsed'
+        )) button.click();
+
+        button.style.display='none';
+
+        return;
+
+      }
+
+      try{
+
+        if(
+          localStorage.getItem(key)===null &&
+          !header.parentElement.classList.contains(
+            'gym-collapsed'
+          )
+        ){
+
+          button.click();
+
+        }
+
+      }catch(error){}
+
+    });
+
+  }
+
+  let scheduled=false;
+
+  const observer=new MutationObserver(()=>{
+
+    if(scheduled) return;
+
+    scheduled=true;
+
+    requestAnimationFrame(()=>{
+
+      scheduled=false;
+
+      gymSignatureDashboard();
+
+    });
+
+  });
+
+  observer.observe(root,{
+    childList:true,
+    subtree:true
+  });
+
+  gymSignatureDashboard();
+
+})();
