@@ -327,3 +327,247 @@ premium = async function(season) {
 
   panel.insertBefore(area,panel.children[1]);
 };
+// GYM RAT V5 - Editor de foto de perfil
+
+function gymCropPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Imagem inválida.'));
+    };
+
+    img.onload = () => {
+      let zoom = 1, angle = 0, x = 0, y = 0;
+      let drag = null;
+
+      const modal = document.createElement('div');
+
+      modal.style.cssText = `
+        position:fixed;
+        inset:0;
+        z-index:99999;
+        background:#090909f5;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:15px;
+        overflow:auto;
+      `;
+
+      const panel = el('div',undefined,modal);
+
+      panel.style.cssText = `
+        width:100%;
+        max-width:380px;
+        max-height:95vh;
+        overflow:auto;
+        padding:20px;
+        background:#181818;
+        border:1px solid #f04a23;
+        border-radius:18px;
+        text-align:center;
+        color:white;
+        box-sizing:border-box;
+      `;
+
+      const title = el('h2',
+        'AJUSTAR FOTO DE PERFIL',panel);
+      title.style.color = '#f04a23';
+
+      const canvas = el('canvas',undefined,panel);
+      canvas.width = 512;
+      canvas.height = 512;
+
+      canvas.style.cssText = `
+        width:100%;
+        max-width:260px;
+        aspect-ratio:1;
+        border-radius:50%;
+        border:3px solid #f04a23;
+        touch-action:none;
+        cursor:grab;
+        background:#111;
+      `;
+
+      const ctx = canvas.getContext('2d');
+
+      function draw() {
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(0,0,512,512);
+
+        const base = Math.max(
+          512/img.naturalWidth,
+          512/img.naturalHeight
+        );
+
+        ctx.save();
+        ctx.translate(256+x,256+y);
+        ctx.rotate(angle*Math.PI/180);
+        ctx.scale(base*zoom,base*zoom);
+
+        ctx.drawImage(
+          img,
+          -img.naturalWidth/2,
+          -img.naturalHeight/2
+        );
+
+        ctx.restore();
+      }
+
+      el('p','Arraste para centralizar a foto',panel);
+
+      const label = el('p','Zoom: 100%',panel);
+
+      const range = el('input',undefined,panel);
+      range.type = 'range';
+      range.min = '0.5';
+      range.max = '3';
+      range.step = '0.01';
+      range.value = '1';
+      range.style.cssText =
+        'width:100%;accent-color:#f04a23';
+
+      range.oninput = () => {
+        zoom = Number(range.value);
+        label.textContent =
+          'Zoom: '+Math.round(zoom*100)+'%';
+        draw();
+      };
+
+      canvas.onpointerdown = e => {
+        drag = {
+          x:e.clientX,
+          y:e.clientY,
+          oldX:x,
+          oldY:y
+        };
+
+        canvas.setPointerCapture(e.pointerId);
+      };
+
+      canvas.onpointermove = e => {
+        if (!drag) return;
+
+        const ratio =
+          512/canvas.getBoundingClientRect().width;
+
+        x = drag.oldX+(e.clientX-drag.x)*ratio;
+        y = drag.oldY+(e.clientY-drag.y)*ratio;
+
+        draw();
+      };
+
+      canvas.onpointerup = () => drag = null;
+      canvas.onpointercancel = () => drag = null;
+
+      btn(panel,'↶ Girar foto',()=>{
+        angle -= 90;
+        draw();
+      });
+
+      btn(panel,'Restaurar enquadramento',()=>{
+        zoom = 1;
+        angle = 0;
+        x = 0;
+        y = 0;
+        range.value = '1';
+        label.textContent = 'Zoom: 100%';
+        draw();
+      });
+
+      function close() {
+        modal.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      const save = btn(panel,'SALVAR FOTO',async()=>{
+        const blob = await new Promise(r =>
+          canvas.toBlob(r,'image/jpeg',0.92)
+        );
+
+        if (!blob) {
+          alert('Não foi possível gerar a foto.');
+          return;
+        }
+
+        const result = new File(
+          [blob],
+          'avatar.jpg',
+          {type:'image/jpeg'}
+        );
+
+        close();
+        resolve(result);
+      });
+
+      save.style.cssText = `
+        background:#f04a23;
+        color:white;
+        width:100%;
+        padding:14px;
+        font-weight:bold;
+        margin-top:12px;
+      `;
+
+      btn(panel,'Cancelar',()=>{
+        close();
+        resolve(null);
+      });
+
+      document.body.appendChild(modal);
+      draw();
+    };
+
+    img.src = url;
+  });
+}
+
+const gymPremiumWithPhoto = premium;
+
+premium = async function(season) {
+  await gymPremiumWithPhoto(season);
+
+  if (profile.coach) return;
+
+  const panel = Array.from(root.children).find(s =>
+    s.querySelector('h2')?.textContent ===
+    'Perfil e conquistas'
+  );
+
+  if (!panel) return;
+
+  const input = panel.querySelector(
+    'input[type="file"]'
+  );
+
+  if (!input) return;
+
+  const originalUpload = input.onchange;
+
+  input.onchange = async () => {
+    const file = input.files[0];
+
+    if (!file) return;
+
+    try {
+      const edited = await gymCropPhoto(file);
+
+      if (!edited) {
+        input.value = '';
+        return;
+      }
+
+      const transfer = new DataTransfer();
+      transfer.items.add(edited);
+      input.files = transfer.files;
+
+      await originalUpload.call(input);
+
+    } catch(error) {
+      alert(error.message);
+    }
+  };
+};
