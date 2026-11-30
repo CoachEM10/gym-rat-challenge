@@ -2737,3 +2737,249 @@ premium = async function(season){
   gymEnableCollapse();
 
 })();
+// GYM RAT V5 - PREMIUM UI DESIGN
+
+(function(){
+
+  const style = document.createElement('style');
+
+  style.textContent = `
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    body, button, input, select, textarea {
+      font-family:'Inter',system-ui,sans-serif !important;
+    }
+
+    body {
+      background:#101010 !important;
+      color:#f5f5f5;
+      font-size:14px;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    .gym-premium-panel {
+      background:#1b1b1b !important;
+      border:1px solid #393939 !important;
+      border-radius:16px !important;
+      padding:16px !important;
+      margin-bottom:10px !important;
+      box-shadow:none !important;
+    }
+
+    .gym-collapse-header {
+      display:flex !important;
+      align-items:center !important;
+      justify-content:flex-start !important;
+      gap:12px !important;
+      font-family:'Inter',system-ui,sans-serif !important;
+      font-size:16px !important;
+      font-weight:500 !important;
+      line-height:24px !important;
+      letter-spacing:-0.3px !important;
+      color:#f5f5f5 !important;
+      cursor:pointer;
+      min-height:28px;
+      margin-top:0 !important;
+    }
+
+    .gym-collapse-button {
+      background:transparent !important;
+      border:0 !important;
+      box-shadow:none !important;
+      color:#f04a23 !important;
+      width:28px !important;
+      height:28px !important;
+      margin-left:auto !important;
+      display:grid !important;
+      place-items:center;
+    }
+
+    .gym-collapse-button svg {
+      width:18px;
+      height:18px;
+    }
+
+    .gym-premium-icon {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      color:#f04a23;
+      width:22px;
+      height:22px;
+      flex-shrink:0;
+    }
+
+    .gym-premium-panel h3 {
+      font-size:15px !important;
+      font-weight:600 !important;
+      letter-spacing:-0.3px;
+    }
+
+    .gym-premium-panel small {
+      font-size:12px !important;
+      color:#a3a3a3;
+    }
+
+    .gym-premium-panel p {
+      font-size:13px;
+      line-height:1.6;
+    }
+
+    .gym-premium-panel button {
+      font-family:'Inter',system-ui,sans-serif;
+    }
+
+    .gym-premium-panel.gym-collapsed {
+      padding:14px 16px !important;
+    }
+
+    .gym-premium-panel:not(.gym-collapsed)
+    > .gym-collapse-header {
+      padding-bottom:14px;
+      border-bottom:1px solid #393939;
+    }
+
+  `;
+
+  document.head.appendChild(style);
+
+  const icons = {
+
+    profile:
+      '<circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',
+
+    target:
+      '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+
+    check:
+      '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="m8 12 3 3 5-6"/>',
+
+    trophy:
+      '<path d="M8 3h8v8a4 4 0 0 1-8 0zM8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 15v5M8 21h8"/>',
+
+    chart:
+      '<path d="M3 3v18h18M7 15l5-5 4 3 5-7"/>',
+
+    activity:
+      '<path d="M2 12h5l3-8 4 16 3-8h5"/>',
+
+    settings:
+      '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',
+
+    default:
+      '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 14h8"/>'
+
+  };
+
+  function chooseIcon(title){
+
+    title = title.toLowerCase();
+
+    if(/perfil|avatar/.test(title))
+      return icons.profile;
+
+    if(/meta|objetivo|prescri/.test(title))
+      return icons.target;
+
+    if(/check|registro|aprova/.test(title))
+      return icons.check;
+
+    if(/ranking|pódio|podio|conquista/.test(title))
+      return icons.trophy;
+
+    if(/evolução|desempenho|performance/.test(title))
+      return icons.chart;
+
+    if(/feed|atividade|treino/.test(title))
+      return icons.activity;
+
+    if(/config|temporada|admin/.test(title))
+      return icons.settings;
+
+    return icons.default;
+
+  }
+
+  function applyPremiumDesign(){
+
+    document.querySelectorAll(
+      '.gym-collapse-header'
+    ).forEach(header=>{
+
+      if(header.dataset.gymPremiumDesign)
+        return;
+
+      const button = header.querySelector(
+        '.gym-collapse-button'
+      );
+
+      if(!button) return;
+
+      const title = header.textContent.trim();
+
+      header.dataset.gymPremiumDesign='true';
+
+      header.parentElement.classList.add(
+        'gym-premium-panel'
+      );
+
+      const icon = document.createElement('span');
+
+      icon.className='gym-premium-icon';
+
+      icon.setAttribute('aria-hidden','true');
+
+      icon.innerHTML=`
+        <svg width="22" height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+          ${chooseIcon(title)}
+        </svg>
+      `;
+
+      header.prepend(icon);
+
+      header.addEventListener('click',event=>{
+
+        if(event.target.closest('button,a,input,select'))
+          return;
+
+        button.click();
+
+      });
+
+    });
+
+  }
+
+  let scheduled=false;
+
+  const observer=new MutationObserver(()=>{
+
+    if(scheduled) return;
+
+    scheduled=true;
+
+    requestAnimationFrame(()=>{
+
+      scheduled=false;
+
+      applyPremiumDesign();
+
+    });
+
+  });
+
+  observer.observe(root,{
+    childList:true,
+    subtree:true
+  });
+
+  applyPremiumDesign();
+
+})();
