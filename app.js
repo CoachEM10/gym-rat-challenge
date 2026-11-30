@@ -4852,3 +4852,364 @@ premium = async function(season){
   decorateNotifications();
 
 })();
+// GYM RAT V5 - MOTION EXPERIENCE
+(function(){
+
+  if(document.getElementById('gym-motion-style')) return;
+
+  const css = document.createElement('style');
+
+  css.id = 'gym-motion-style';
+
+  css.textContent = `
+
+    @keyframes gymMotionRise {
+      from {
+        opacity:0;
+        transform:translateY(10px);
+      }
+      to {
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    @keyframes gymMotionLogo {
+      from {
+        opacity:0;
+        transform:scale(.96);
+      }
+      to {
+        opacity:1;
+        transform:scale(1);
+      }
+    }
+
+    @keyframes gymMotionBadge {
+      0% {transform:scale(.65)}
+      65% {transform:scale(1.15)}
+      100% {transform:scale(1)}
+    }
+
+    @keyframes gymMotionLoading {
+      0%,100% {opacity:.65}
+      50% {opacity:1}
+    }
+
+    .gym-motion-enter {
+      animation:gymMotionRise .32s ease-out both;
+    }
+
+    .gym-black-logo,
+    .gym-header-logo {
+      animation:gymMotionLogo .45s ease-out both;
+    }
+
+    #app > section {
+      transition:
+        border-color .25s ease,
+        box-shadow .25s ease,
+        background-color .25s ease !important;
+    }
+
+    #app button,
+    #gym-bottom-nav button,
+    #gym-premium-header button {
+      transition:
+        transform .15s ease,
+        background-color .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease,
+        color .2s ease !important;
+
+      -webkit-tap-highlight-color:transparent;
+      touch-action:manipulation;
+    }
+
+    #app button:active:not(:disabled),
+    #gym-bottom-nav button:active:not(:disabled),
+    #gym-premium-header button:active:not(:disabled) {
+      transform:scale(.96);
+    }
+
+    #app button:disabled {
+      cursor:not-allowed;
+    }
+
+    #app button.gym-motion-busy:disabled {
+      animation:gymMotionLoading 1s ease-in-out infinite;
+    }
+
+    #app input,
+    #app textarea,
+    #app select {
+      transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
+    }
+
+    #app input:focus,
+    #app textarea:focus,
+    #app select:focus {
+      border-color:#ff681f !important;
+      box-shadow:0 0 9px #ff681f22;
+    }
+
+    .gym-collapse-button svg {
+      transition:transform .25s ease;
+    }
+
+    .gym-motion-content {
+      animation:gymMotionRise .25s ease-out both;
+    }
+
+    .gym-motion-badge {
+      animation:gymMotionBadge .3s ease-out;
+    }
+
+    #gym-bottom-nav button.active svg {
+      filter:drop-shadow(0 0 6px #ff681f66);
+    }
+
+    @media(hover:hover){
+
+      #app button:hover:not(:disabled) {
+        border-color:#ff681f !important;
+        filter:brightness(1.1);
+      }
+
+      #gym-premium-header button:hover {
+        border-color:#ff681f !important;
+      }
+
+    }
+
+    @media(prefers-reduced-motion:reduce){
+
+      .gym-motion-enter,
+      .gym-motion-content,
+      .gym-motion-badge,
+      .gym-black-logo,
+      .gym-header-logo,
+      .gym-motion-busy {
+        animation:none !important;
+      }
+
+      #app *,
+      #gym-bottom-nav *,
+      #gym-premium-header * {
+        transition:none !important;
+      }
+
+    }
+
+  `;
+
+  document.head.appendChild(css);
+
+  const animated = new WeakSet();
+
+  function animatePanels(){
+
+    const panels = Array.from(root.children)
+      .filter(p=>p.tagName === 'SECTION');
+
+    panels.forEach((panel,index)=>{
+
+      if(animated.has(panel)) return;
+
+      animated.add(panel);
+
+      panel.style.animationDelay =
+        Math.min(index * 35,180) + 'ms';
+
+      panel.classList.add('gym-motion-enter');
+
+      setTimeout(()=>{
+
+        panel.classList.remove('gym-motion-enter');
+        panel.style.animationDelay = '';
+
+      },600);
+
+    });
+
+  }
+
+  const panelStates = new WeakMap();
+
+  function animateExpansion(panel){
+
+    const collapsed = panel.classList.contains(
+      'gym-collapsed'
+    );
+
+    const previous = panelStates.get(panel);
+
+    panelStates.set(panel,collapsed);
+
+    if(previous !== true || collapsed) return;
+
+    Array.from(panel.children)
+      .filter(child=>
+        !child.classList.contains(
+          'gym-collapse-header'
+        )
+      )
+      .forEach(child=>{
+
+        child.classList.add('gym-motion-content');
+
+        setTimeout(()=>{
+
+          child.classList.remove(
+            'gym-motion-content'
+          );
+
+        },300);
+
+      });
+
+  }
+
+  const observer = new MutationObserver(records=>{
+
+    let refresh = false;
+
+    records.forEach(record=>{
+
+      if(record.type === 'childList'){
+        refresh = true;
+      }
+
+      if(
+        record.type === 'attributes' &&
+        record.attributeName === 'class' &&
+        record.target.tagName === 'SECTION'
+      ){
+
+        animateExpansion(record.target);
+
+      }
+
+      if(
+        record.type === 'attributes' &&
+        record.attributeName === 'disabled' &&
+        record.target.tagName === 'BUTTON'
+      ){
+
+        const b = record.target;
+
+        if(b.disabled && b.dataset.gymPressed){
+
+          b.classList.add('gym-motion-busy');
+
+        }else{
+
+          b.classList.remove('gym-motion-busy');
+
+        }
+
+      }
+
+    });
+
+    if(refresh){
+
+      animatePanels();
+
+      Array.from(root.children)
+        .filter(p=>p.tagName === 'SECTION')
+        .forEach(p=>{
+
+          if(!panelStates.has(p)){
+
+            panelStates.set(
+              p,p.classList.contains('gym-collapsed')
+            );
+
+          }
+
+        });
+
+    }
+
+  });
+
+  observer.observe(root,{
+    childList:true,
+    subtree:true,
+    attributes:true,
+    attributeFilter:['class','disabled']
+  });
+
+  root.addEventListener('click',event=>{
+
+    const button = event.target.closest('button');
+
+    if(!button) return;
+
+    button.dataset.gymPressed = '1';
+
+    setTimeout(()=>{
+
+      delete button.dataset.gymPressed;
+
+      button.classList.remove('gym-motion-busy');
+
+    },15000);
+
+  },true);
+
+  let lastBadge = '';
+
+  function animateBadge(){
+
+    const badge = document.querySelector(
+      '.gym-notification-badge'
+    );
+
+    if(!badge) return;
+
+    const value = badge.textContent;
+
+    if(value === lastBadge) return;
+
+    lastBadge = value;
+
+    if(badge.hidden) return;
+
+    badge.classList.remove('gym-motion-badge');
+
+    void badge.offsetWidth;
+
+    badge.classList.add('gym-motion-badge');
+
+  }
+
+  const header = document.getElementById(
+    'gym-premium-header'
+  );
+
+  if(header){
+
+    new MutationObserver(animateBadge)
+      .observe(header,{
+        childList:true,
+        subtree:true,
+        characterData:true
+      });
+
+  }
+
+  animatePanels();
+
+  Array.from(root.children)
+    .filter(p=>p.tagName === 'SECTION')
+    .forEach(p=>panelStates.set(
+      p,p.classList.contains('gym-collapsed')
+    ));
+
+  animateBadge();
+
+})();
