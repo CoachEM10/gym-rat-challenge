@@ -5548,3 +5548,196 @@ premium = async function(season){
   });
 
 })();
+// GYM RAT V5.1 - CADASTRO INTELIGENTE
+
+(function(){
+
+  const originalStart = start;
+
+  function registrationForm(panel, logged){
+
+    const form = el('div',undefined,panel);
+
+    form.id = 'gym-registration-form';
+
+    el('h2','TORNE-SE UMA ATLETA',form);
+
+    const name = field(form,'text','Nome completo');
+    const phone = field(form,'tel','WhatsApp');
+
+    name.maxLength = 120;
+    phone.maxLength = 30;
+
+    if(logged){
+
+      btn(form,'SOLICITAR CADASTRO',async()=>{
+
+        await run(db.rpc('gym_request_registration',{
+          p_name:name.value,
+          p_whatsapp:phone.value
+        }));
+
+        await start();
+
+      });
+
+      return;
+
+    }
+
+    const email = field(form,'email','E-mail');
+    const password = field(form,'password','Criar senha');
+    const confirm = field(form,'password','Confirmar senha');
+
+    btn(form,'CRIAR MINHA CONTA',async()=>{
+
+      if(name.value.trim().length < 3){
+        throw Error('Informe seu nome completo');
+      }
+
+      if(!email.value.trim()){
+        throw Error('Informe seu e-mail');
+      }
+
+      if(password.value.length < 8){
+        throw Error('Use pelo menos 8 caracteres na senha');
+      }
+
+      if(password.value !== confirm.value){
+        throw Error('As senhas nao coincidem');
+      }
+
+      const data = await run(db.auth.signUp({
+        email:email.value.trim(),
+        password:password.value,
+        options:{
+          emailRedirectTo:location.origin,
+          data:{
+            gym_name:name.value.trim(),
+            gym_whatsapp:phone.value.trim()
+          }
+        }
+      }));
+
+      if(data.session){
+        await start();
+      }else{
+        alert('Confira seu e-mail para confirmar a conta. Depois entre no aplicativo.');
+        await start();
+      }
+
+    });
+
+    btn(form,'VOLTAR AO LOGIN',async()=>{
+      await start();
+    });
+
+  }
+
+  start = async function(){
+
+    await originalStart();
+
+    if(!user){
+
+      const panel = root.querySelector('section');
+
+      if(!panel) return;
+
+      const register = btn(
+        panel,
+        'AINDA NAO TENHO CONTA',
+        async()=>{
+
+          panel.replaceChildren();
+
+          registrationForm(panel,false);
+
+        }
+      );
+
+      register.style.cssText = `
+        width:100%;
+        background:transparent;
+        color:#ff681f;
+        border:1px solid #ff681f;
+        border-radius:12px;
+        padding:14px;
+        font-weight:700;
+      `;
+
+      return;
+
+    }
+
+    if(profile) return;
+
+    let request = await run(
+      db.from('registration_requests')
+        .select('*')
+        .eq('id',user.id)
+        .maybeSingle()
+    );
+
+    const metadata = user.user_metadata || {};
+
+    if(!request && metadata.gym_name && user.email_confirmed_at){
+
+      await run(db.rpc('gym_request_registration',{
+        p_name:metadata.gym_name,
+        p_whatsapp:metadata.gym_whatsapp || ''
+      }));
+
+      request = await run(
+        db.from('registration_requests')
+          .select('*')
+          .eq('id',user.id)
+          .maybeSingle()
+      );
+
+    }
+
+    root.replaceChildren();
+
+    const panel = section('CADASTRO GYM RAT V5');
+
+    if(!request){
+
+      registrationForm(panel,true);
+
+    }else if(request.status === 'pending'){
+
+      el('h2','CADASTRO EM ANALISE',panel);
+
+      el('p','Ola, '+request.name+'!',panel);
+
+      el('p','Sua solicitacao foi recebida. Aguarde a aprovacao do treinador.',panel);
+
+      btn(panel,'VERIFICAR APROVACAO',start);
+
+    }else if(request.status === 'rejected'){
+
+      el('h2','CADASTRO NAO APROVADO',panel);
+
+      el('p','Entre em contato com seu treinador.',panel);
+
+    }else{
+
+      el('p','Atualize para acessar seu perfil.',panel);
+
+      btn(panel,'ATUALIZAR',start);
+
+    }
+
+    btn(panel,'SAIR',async()=>{
+      await db.auth.signOut();
+      await start();
+    });
+
+  };
+
+  start().catch(error=>{
+    el('p',error.message);
+  });
+
+})();
