@@ -181,3 +181,149 @@ athlete = async function () {
     );
   }
 };
+// GYM RAT V5 - Perfil Premium
+const originalPremium = premium;
+
+premium = async function(season) {
+  await originalPremium(season);
+
+  if (profile.coach) return;
+
+  const panel = Array.from(root.children).find(s =>
+    s.querySelector('h2')?.textContent ===
+    'Perfil e conquistas'
+  );
+
+  if (!panel) return;
+
+  const oldAvatar = panel.querySelector('select');
+  if (oldAvatar) oldAvatar.remove();
+
+  const rows = await run(db.rpc('ranking'));
+  const me = rows.find(r => r.id === user.id);
+  const xp = Number(me?.xp || 0);
+
+  const level =
+    xp >= 3600 ? ['LEGEND','#eab308'] :
+    xp >= 3000 ? ['ELITE','#a855f7'] :
+    xp >= 2000 ? ['WARRIOR','#f04a23'] :
+    xp >= 1000 ? ['IRON','#c0c0c0'] :
+    ['ROOKIE','#929292'];
+
+  const area = document.createElement('div');
+  area.style.cssText =
+    'text-align:center;padding:20px 0';
+
+  const avatar = el('div',undefined,area);
+
+  avatar.style.cssText = `
+    width:110px;
+    height:110px;
+    margin:10px auto;
+    border:4px solid ${level[1]};
+    border-radius:50%;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    background:#111;
+    font-size:45px;
+    box-shadow:0 0 15px ${level[1]}66;
+  `;
+
+  avatar.textContent = '🐀';
+
+  if (profile.avatar_url) {
+    const {data} = await db.storage
+      .from('avatars')
+      .createSignedUrl(profile.avatar_url,3600);
+
+    if (data?.signedUrl) {
+      avatar.textContent = '';
+      const img = el('img',undefined,avatar);
+      img.src = data.signedUrl;
+      img.style.cssText =
+        'width:100%;height:100%;object-fit:cover';
+    }
+  }
+
+  el('h2',profile.name,area);
+
+  const rank = el('strong',level[0],area);
+  rank.style.color = level[1];
+
+  const photo = field(area,'file');
+  photo.accept = 'image/jpeg,image/png,image/webp';
+  photo.style.display = 'none';
+
+  btn(area,'📷 Alterar foto de perfil',()=>{
+    photo.click();
+  });
+
+  photo.onchange = async () => {
+    const file = photo.files[0];
+    if (!file) return;
+
+    if (file.size > 5242880) {
+      alert('A foto deve ter até 5 MB.');
+      return;
+    }
+
+    if (!['image/jpeg','image/png','image/webp']
+      .includes(file.type)) {
+      alert('Formato de imagem inválido.');
+      return;
+    }
+
+    const path = user.id+'/'+crypto.randomUUID();
+    const previous = profile.avatar_url;
+
+    try {
+      await run(db.storage.from('avatars')
+        .upload(path,file,{contentType:file.type}));
+
+      try {
+        await run(db.rpc('set_avatar',{
+          p_path:path
+        }));
+      } catch(error) {
+        await db.storage.from('avatars')
+          .remove([path]);
+        throw error;
+      }
+
+      profile.avatar_url = path;
+
+      if (previous) {
+        await db.storage.from('avatars')
+          .remove([previous]);
+      }
+
+      alert('Foto atualizada com sucesso!');
+      await home();
+
+    } catch(error) {
+      alert(error.message);
+    }
+  };
+
+  btn(area,'Remover foto',async()=>{
+    if (!profile.avatar_url) return;
+
+    if (!confirm('Deseja remover sua foto?')) return;
+
+    const previous = profile.avatar_url;
+
+    await run(db.rpc('set_avatar',{
+      p_path:null
+    }));
+
+    profile.avatar_url = null;
+
+    await db.storage.from('avatars')
+      .remove([previous]);
+
+    await home();
+  });
+
+  panel.insertBefore(area,panel.children[1]);
+};
