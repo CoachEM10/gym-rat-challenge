@@ -1792,3 +1792,161 @@ gymCreateStory = async function(){
     {type:'image/png'}
   );
 };
+// GYM RAT V5 - Consistencia Premium
+
+function gymStreakStats(start, today, records) {
+  const first = Date.parse(start+'T00:00:00Z');
+  const now = Date.parse(today+'T00:00:00Z');
+  const step = 86400000;
+
+  const count = Math.max(0, Math.min(30,
+    Math.floor((now-first)/step)+1));
+
+  const approved = new Set(
+    records.filter(c=>c.status==='approved')
+    .map(c=>c.day)
+  );
+
+  const pending = new Set(
+    records.filter(c=>c.status==='pending')
+    .map(c=>c.day)
+  );
+
+  const days = Array.from({length:count},
+    (_,i)=>new Date(first+i*step)
+    .toISOString().slice(0,10));
+
+  let best=0, current=0;
+
+  for(const day of days){
+    if(approved.has(day)) current++;
+    else if(day!==today) current=0;
+
+    best=Math.max(best,current);
+  }
+
+  return {days,approved,pending,current,best};
+}
+
+const gymPremiumBeforeStreak = premium;
+
+premium = async function(season){
+
+  await gymPremiumBeforeStreak(season);
+
+  if(profile.coach) return;
+
+  const panel=Array.from(root.children)
+    .find(s=>s.querySelector('h2')?.textContent
+      ==='Perfil e conquistas');
+
+  if(!panel) return;
+
+  const card=el('div',undefined,panel);
+
+  card.style.cssText=`
+    background:#181818;
+    border:1px solid #f04a23;
+    border-radius:16px;
+    padding:14px;
+    margin:15px 0;
+    color:white;
+  `;
+
+  el('h3','🔥 GYM RAT STREAK',card)
+    .style.color='#f04a23';
+
+  if(!season.starts){
+    el('p','Aguardando início da temporada.',card);
+    return;
+  }
+
+  try {
+
+    const parts=new Intl.DateTimeFormat('en-CA',{
+      timeZone:'America/Sao_Paulo',
+      year:'numeric',
+      month:'2-digit',
+      day:'2-digit'
+    }).formatToParts(new Date());
+
+    const part=k=>parts.find(p=>p.type===k).value;
+
+    const today=part('year')+'-'+
+      part('month')+'-'+part('day');
+
+    const records=await run(
+      db.from('checkins')
+        .select('day,status')
+        .eq('athlete',user.id)
+        .gte('day',season.starts)
+        .lte('day',today)
+    );
+
+    const s=gymStreakStats(
+      season.starts,today,records
+    );
+
+    el('h2',s.current+' dias consecutivos',card)
+      .style.color='#f04a23';
+
+    el('p','🏅 Recorde pessoal na temporada: '+
+      s.best+' dias',card);
+
+    const grid=el('div',undefined,card);
+
+    grid.style.cssText=`
+      display:grid;
+      grid-template-columns:repeat(7,minmax(0,1fr));
+      gap:5px;
+      text-align:center;
+    `;
+
+    for(const day of s.days.slice(-7)){
+
+      const ok=s.approved.has(day);
+      const wait=s.pending.has(day);
+
+      const cell=el('div',undefined,grid);
+
+      el('small',
+        day.slice(8)+'/'+day.slice(5,7),cell);
+
+      const mark=el('div',
+        ok?'✓':wait?'…':'–',cell);
+
+      mark.style.cssText=`
+        padding:8px 0;
+        border-radius:8px;
+        background:${ok?'#f04a23':wait?'#665020':'#333'};
+      `;
+    }
+
+    el('small',
+      '✓ Aprovado · … Pendente · – Sem aprovação',
+      card);
+
+    for(const n of [7,14,30]){
+      el('p',(s.best>=n?'🏅':'🔒')+
+        ' STREAK '+n+' DIAS',card);
+    }
+
+    el('small',
+      'Uma atividade aprovada por dia é suficiente. Respeite seu descanso e a prescrição do treinador.',
+      card);
+
+    if(!s.days.length){
+      el('p','A temporada ainda não começou.',card);
+    }else if(today>s.days[s.days.length-1]){
+      el('p','Temporada encerrada. Resultado final.',card);
+    }
+
+  }catch(error){
+
+    el('p',
+      'Não foi possível consultar a consistência. Tente atualizar.',
+      card);
+
+    console.warn(error);
+  }
+};
