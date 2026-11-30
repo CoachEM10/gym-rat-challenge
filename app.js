@@ -5478,3 +5478,73 @@ premium = async function(season){
   keyboardCheck();
 
 })();
+// GYM RAT V5 - PWA INSTALLATION
+(function(){
+
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker
+      .register('/sw.js')
+      .catch(error=>console.warn('PWA:',error));
+  }
+
+  let deferredPrompt = null;
+
+  window.addEventListener('beforeinstallprompt',event=>{
+
+    event.preventDefault();
+    deferredPrompt = event;
+
+    if(document.getElementById('gym-install')) return;
+
+    const button = document.createElement('button');
+
+    button.id = 'gym-install';
+    button.textContent = 'INSTALAR GYM RAT V5';
+
+    button.style.cssText = `
+      position:fixed;
+      bottom:100px;
+      left:50%;
+      transform:translateX(-50%);
+      width:85%;
+      max-width:320px;
+      background:#ff681f;
+      color:white;
+      border:1px solid #ff681f;
+      border-radius:12px;
+      padding:15px;
+      font-size:12px;
+      font-weight:700;
+      box-shadow:0 0 20px #ff681f44;
+      z-index:99999;
+    `;
+
+    button.onclick = async()=>{
+
+      if(!deferredPrompt) return;
+
+      const prompt = deferredPrompt;
+      deferredPrompt = null;
+      button.disabled = true;
+
+      try{
+        await prompt.prompt();
+        await prompt.userChoice;
+      }finally{
+        button.remove();
+      }
+
+    };
+
+    document.body.appendChild(button);
+
+  });
+
+  window.addEventListener('appinstalled',()=>{
+
+    deferredPrompt = null;
+    document.getElementById('gym-install')?.remove();
+
+  });
+
+})();
