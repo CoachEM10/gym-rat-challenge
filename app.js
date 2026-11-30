@@ -1950,3 +1950,284 @@ premium = async function(season){
     console.warn(error);
   }
 };
+// GYM RAT V5 - PERFORMANCE CENTER
+
+const gymPremiumBeforePerformance = premium;
+
+premium = async function(season){
+
+  await gymPremiumBeforePerformance(season);
+
+  if(profile.coach) return;
+
+  const panel = section('Minha evolução');
+
+  const card = el('div',undefined,panel);
+
+  card.style.cssText = `
+    background:linear-gradient(145deg,#101010,#242424);
+    border:1px solid #f04a23;
+    border-radius:16px;
+    padding:15px;
+    color:white;
+  `;
+
+  const title = el('h3','PERFORMANCE CENTER',card);
+  title.style.cssText = `
+    color:#f04a23;
+    font-weight:900;
+    letter-spacing:2px;
+    text-align:center;
+  `;
+
+  try {
+
+    const rows = await run(db.rpc('ranking'));
+
+    const me = rows.find(r=>r.id===user.id);
+
+    const xp = Number(me?.xp||0);
+
+    const position = me
+      ? rows.filter(r=>Number(r.xp)>xp).length+1
+      : null;
+
+    const goals = await run(
+      db.from('goals')
+        .select('*')
+        .eq('athlete',user.id)
+    );
+
+    const records = await run(
+      db.from('checkins')
+        .select('*')
+        .eq('athlete',user.id)
+    );
+
+    const today = new Intl.DateTimeFormat(
+      'sv-SE',{
+        timeZone:'America/Sao_Paulo',
+        year:'numeric',
+        month:'2-digit',
+        day:'2-digit'
+      }
+    ).format(new Date());
+
+    const start = season.starts
+      ? Date.parse(season.starts+'T00:00:00Z')
+      : NaN;
+
+    const now = Date.parse(today+'T00:00:00Z');
+
+    const day = Math.floor(
+      (now-start)/86400000
+    )+1;
+
+    const phase = day>=1
+      ? Math.min(4,Math.ceil(day/7))
+      : 0;
+
+    const seasonRecords = records.filter(r=>{
+      const d = Math.floor(
+        (Date.parse(r.day+'T00:00:00Z')-start)
+        /86400000
+      )+1;
+
+      return d>=1 && d<=30 && r.day<=today;
+    });
+
+    const approved = seasonRecords.filter(
+      r=>r.status==='approved'
+    );
+
+    const pending = seasonRecords.filter(
+      r=>r.status==='pending'
+    );
+
+    const returned = seasonRecords.filter(
+      r=>r.status==='returned'
+    );
+
+    const activeGoals = goals.filter(g=>
+      Number(g.phase)===phase &&
+      Number(g.target)>0
+    );
+
+    const progress = activeGoals.map(g=>{
+
+      const completed = approved.filter(r=>{
+
+        const d = Math.floor(
+          (Date.parse(r.day+'T00:00:00Z')-start)
+          /86400000
+        )+1;
+
+        const p = Math.min(4,Math.ceil(d/7));
+
+        return p===phase && r.kind===g.kind;
+
+      }).length;
+
+      return {
+        kind:g.kind,
+        target:Number(g.target),
+        completed,
+        percent:Math.min(100,
+          Math.round(completed/Number(g.target)*100))
+      };
+
+    });
+
+    const totalTarget = progress.reduce(
+      (sum,g)=>sum+g.target,0
+    );
+
+    const totalCompleted = progress.reduce(
+      (sum,g)=>sum+Math.min(g.completed,g.target),0
+    );
+
+    const percent = totalTarget
+      ? Math.round(totalCompleted/totalTarget*100)
+      : 0;
+
+    const streak = season.starts
+      ? gymStreakStats(
+          season.starts,today,seasonRecords
+        ).current
+      : 0;
+
+    const grid = el('div',undefined,card);
+
+    grid.style.cssText = `
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:8px;
+      margin:15px 0;
+    `;
+
+    function metric(label,value){
+
+      const box = el('div',undefined,grid);
+
+      box.style.cssText = `
+        background:#111;
+        border:1px solid #333;
+        border-radius:12px;
+        padding:12px 6px;
+        text-align:center;
+      `;
+
+      el('small',label,box)
+        .style.color='#aaa';
+
+      const number = el('h2',value,box);
+
+      number.style.cssText = `
+        color:#f04a23;
+        margin:8px 0;
+        font-size:22px;
+      `;
+    }
+
+    metric('XP TOTAL',xp.toFixed(1));
+
+    metric('RANKING',position
+      ? position+'º'
+      : '—');
+
+    metric('METAS DA FASE',totalTarget
+      ? percent+'%'
+      : '—');
+
+    metric('CONSISTÊNCIA',streak+' dias');
+
+    el('h3','🎯 Metas individuais',card);
+
+    el('p',phase
+      ? 'Fase '+phase
+      : 'Aguardando temporada',card);
+
+    for(const g of progress){
+
+      const item = el('div',undefined,card);
+
+      item.style.cssText = `
+        background:#111;
+        padding:12px;
+        border-radius:10px;
+        margin:10px 0;
+      `;
+
+      el('strong',g.kind,item);
+
+      el('p',
+        g.completed+' / '+g.target+
+        ' registros aprovados',item);
+
+      const track = el('div',undefined,item);
+
+      track.style.cssText = `
+        height:10px;
+        background:#333;
+        border-radius:10px;
+        overflow:hidden;
+      `;
+
+      const fill = el('div',undefined,track);
+
+      fill.style.cssText = `
+        height:100%;
+        width:${g.percent}%;
+        background:linear-gradient(90deg,#a92c12,#ff692f);
+        border-radius:10px;
+      `;
+
+      el('small',g.percent+'% concluído',item)
+        .style.color='#f04a23';
+
+      if(g.percent===100){
+        el('p','🏆 META CONCLUÍDA',item)
+          .style.color='#eab308';
+      }
+
+    }
+
+    if(!progress.length){
+      el('p','Nenhuma meta disponível nesta fase.',card);
+    }
+
+    el('h3','📊 Resumo da temporada',card);
+
+    for(const [label,value,color] of [
+      ['Aprovadas',approved.length,'#22c55e'],
+      ['Pendentes',pending.length,'#eab308'],
+      ['Devolvidas',returned.length,'#ef4444']
+    ]){
+
+      const line = el('p',label+': '+value,card);
+      line.style.color=color;
+
+    }
+
+    const footer = el('p',
+      'DISCIPLINA • CONSISTÊNCIA • EVOLUÇÃO',card);
+
+    footer.style.cssText = `
+      color:#f04a23;
+      text-align:center;
+      font-weight:bold;
+      font-size:11px;
+      margin-top:20px;
+    `;
+
+  }catch(error){
+
+    el('p',
+      'Não foi possível carregar seu desempenho.',
+      card);
+
+    console.warn(error);
+
+  }
+
+};
