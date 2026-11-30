@@ -9,7 +9,58 @@ const btn=(p,t,fn)=>{let b=el('button',t,p);b.onclick=async()=>{b.disabled=true;
 const select=(p,values)=>{let s=el('select',undefined,p);for(let [v,t] of values){let o=el('option',t,s);o.value=v}return s};
 const section=t=>{let s=el('section');el('h2',t,s);return s};
 async function start(){root.replaceChildren();user=(await db.auth.getSession()).data.session?.user;if(!user){let s=section('Acesso individual'),e=field(s,'email','E-mail'),p=field(s,'password','Senha');btn(s,'Entrar',async()=>{await run(db.auth.signInWithPassword({email:e.value,password:p.value}));await start()});btn(s,'Primeiro acesso / recuperar senha',async()=>{await run(db.auth.resetPasswordForEmail(e.value,{redirectTo:location.origin+location.pathname}));alert('Confira seu e-mail')});return}profile=await run(db.from('profiles').select('*').eq('id',user.id).maybeSingle());if(!profile){el('p','Aguardando cadastro pelo treinador.');btn(root,'Sair',async()=>{await db.auth.signOut();start()});return}await home()}
-async function home(){root.replaceChildren();el('h2',profile.name);btn(root,'Sair',async()=>{await db.auth.signOut();start()});btn(root,'Atualizar',home);let season=await run(db.from('season').select('*').single());let s=section('Temporada');el('p',season.starts?'Início: '+season.starts:'Data a definir',s);el('p',season.announcement,s);el('p',season.prizes,s);if(profile.coach){let date=field(s,'date');date.value=season.starts||'';let msg=el('textarea',undefined,s);msg.value=season.announcement;let prize=field(s);prize.value=season.prizes;btn(s,'Salvar temporada',async()=>{await run(db.from('season').update({starts:date.value||null,announcement:msg.value,prizes:prize.value}).eq('id',1));home()});await admin()}else await athlete();await ranking();await premium(season);await feed()}
+let gymHomeLoading = false;
+
+async function home(){
+  if(gymHomeLoading) return;
+  gymHomeLoading = true;
+
+  try {
+    root.replaceChildren();
+    el('h2',profile.name);
+    btn(root,'Sair',async()=>{
+      await db.auth.signOut();
+      start();
+    });
+    btn(root,'Atualizar',home);
+
+    let season=await run(db.from('season').select('*').single());
+    let s=section('Temporada');
+
+    el('p',season.starts?'Início: '+season.starts:'Data a definir',s);
+    el('p',season.announcement,s);
+    el('p',season.prizes,s);
+
+    if(profile.coach){
+      let date=field(s,'date');
+      date.value=season.starts||'';
+      let msg=el('textarea',undefined,s);
+      msg.value=season.announcement;
+      let prize=field(s);
+      prize.value=season.prizes;
+
+      btn(s,'Salvar temporada',async()=>{
+        await run(db.from('season').update({
+          starts:date.value||null,
+          announcement:msg.value,
+          prizes:prize.value
+        }).eq('id',1));
+        home();
+      });
+
+      await admin();
+    }else{
+      await athlete();
+    }
+
+    await ranking();
+    await premium(season);
+    await feed();
+
+  }finally{
+    gymHomeLoading = false;
+  }
+}
 async function athlete(){let s=section('Check-in de hoje'),k=select(s,kinds.map(x=>[x,x])),photo=field(s,'file');photo.accept='image/jpeg,image/png,image/webp';el('small','Foto obrigatória para musculação e cardio. Prazo: 23h59 de Brasília.',s);btn(s,'Enviar',async()=>{let path=null;if(photo.files[0]){let f=photo.files[0];path=user.id+'/'+crypto.randomUUID();await run(db.storage.from('proofs').upload(path,f,{contentType:f.type}))}await run(db.rpc('submit_checkin',{k:k.value,p:path}));await home()});let goals=await run(db.from('goals').select('*'));for(let g of goals)el('p',`Fase ${g.phase} · ${g.kind}: ${g.target} registros`,s);let h=section('Histórico');for(let c of await run(db.from('checkins').select('*').order('day',{ascending:false})))el('p',`${c.day} · ${c.kind} · ${ {pending:'Pendente',approved:'Aprovado',returned:'Devolvido'}[c.status]}`,h)}
 async function admin(){let s=section('Prescrição individual'),people=await run(db.from('profiles').select('*').eq('coach',false)),a=select(s,people.map(p=>[p.id,p.name])),f=select(s,[1,2,3,4].map(x=>[x,'Fase '+x])),k=select(s,kinds.map(x=>[x,x])),t=field(s,'number','Meta de registros');btn(s,'Salvar meta',async()=>{await run(db.from('goals').upsert({athlete:a.value,phase:+f.value,kind:k.value,target:+t.value}));alert('Meta salva')});let q=section('Validação');for(let c of await run(db.from('checkins').select('*').eq('status','pending'))){let p=el('section',undefined,q);el('p',`${people.find(x=>x.id===c.athlete)?.name} · ${c.day} · ${c.kind}`,p);if(c.photo)btn(p,'Ver foto privada',async()=>{let d=await run(db.storage.from('proofs').createSignedUrl(c.photo,60));let im=el('img',undefined,p);im.src=d.signedUrl});for(let [status,label] of [['approved','Aprovar'],['returned','Devolver']])btn(p,label,async()=>{await run(db.from('checkins').update({status}).eq('id',c.id));home()})}}
 async function ranking(){let s=section('Leaderboard'),rows=await run(db.rpc('ranking'));let last=null,pos=0;rows.forEach((r,i)=>{if(r.xp!==last)pos=i+1;last=r.xp;let x=Number(r.xp);el('p',`${pos}º · ${r.name} · ${x.toFixed(1)} XP · ${x>=3600?'LEGEND':x>=3000?'ELITE':x>=2000?'WARRIOR':x>=1000?'IRON':'ROOKIE'}`,s);let bar=el('progress',undefined,s);bar.max=4000;bar.value=x});}
