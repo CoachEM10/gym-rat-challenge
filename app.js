@@ -6156,6 +6156,15 @@ if (enterButton &&
   enterButton.textContent = t('login').toUpperCase();
 }
 
+const recoveryButton = panel.querySelector(
+  '.gym-auth-recovery'
+);
+
+if (recoveryButton &&
+    recoveryButton.textContent !== t('recover')) {
+  recoveryButton.textContent = t('recover');
+}
+
 
   }
 
