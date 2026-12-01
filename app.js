@@ -6124,7 +6124,29 @@ if (button.textContent !== t('login').toUpperCase()) {
 
     if (!panel) return;
 
-    if (panel.querySelector('#gym-registration-form')) return;
+    
+const authTabs = panel.querySelectorAll(
+  '.gym-auth-tabs button'
+);
+
+const loginLabel = {
+  'pt-BR': 'Entrar',
+  'en': 'Sign in',
+  'es': 'Iniciar sesión'
+}[getLanguage()] || 'Entrar';
+
+if (authTabs[0] &&
+    authTabs[0].textContent !== loginLabel) {
+  authTabs[0].textContent = loginLabel;
+}
+
+if (authTabs[1] &&
+    authTabs[1].textContent !== t('register')) {
+  authTabs[1].textContent = t('register');
+}
+
+if (panel.querySelector('#gym-registration-form')) return;
+
 
     const heading = panel.querySelector('h2');
     const subtitle = panel.querySelector('.gym-login-subtitle');
