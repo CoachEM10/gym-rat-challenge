@@ -243,5 +243,21 @@ checkReady();
 
 <script type="module" src="app.js"></script>
 
+<script type="module">
+import { getLanguage, setLanguage } from './i18n.js';
+
+const languageSelect = document.getElementById(
+  'gym-language-select'
+);
+
+if (languageSelect) {
+  languageSelect.value = getLanguage();
+
+  languageSelect.addEventListener('change', () => {
+    setLanguage(languageSelect.value);
+  });
+}
+</script>
+
 </body>
 </html>
