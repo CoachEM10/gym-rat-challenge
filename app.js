@@ -6122,8 +6122,23 @@ premium = async function(season){
       '.gym-login-subtitle'
     );
 
-    if (heading) {
-      heading.textContent = t('welcome');
+    
+if (subtitle && subtitle.textContent !== t('subtitle')) {
+  subtitle.textContent = t('subtitle');
+}
+
+const email = panel.querySelector('input[type="email"]');
+const password = panel.querySelector('input[type="password"]');
+
+if (email) {
+  email.placeholder = t('email');
+}
+
+if (password) {
+  password.placeholder = t('password');
+}
+
+
     }
 
     if (subtitle) {
