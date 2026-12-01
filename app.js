@@ -6186,7 +6186,16 @@ const extraLabels = {
 
 const nameField = registration.querySelector('input[type="text"]');
 const phoneField = registration.querySelector('input[type="tel"]');
-const createButton = registration.querySelector('button');
+
+const createButton = Array.from(
+  registration.querySelectorAll('button')
+).find(button =>
+  /^(CRIAR MINHA CONTA|CREATE MY ACCOUNT|CREAR MI CUENTA)$/i.test(
+    button.textContent.trim()
+  ) && !button.closest('div.gym-input-wrap') &&
+  button.parentElement === registration
+);
+
 
 if (nameField) {
   nameField.placeholder = extraLabels[0];
