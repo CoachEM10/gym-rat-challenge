@@ -3619,9 +3619,18 @@ premium = async function(season){
       panel.querySelectorAll('button')
         .forEach(button=>{
 
-          if(/^(entrar|login|acessar)$/i.test(
-            button.textContent.trim()
-          )){
+          
+if (
+  !button.closest('.gym-auth-tabs') &&
+  (
+    button.classList.contains('gym-neon-enter') ||
+    /^(entrar|login|acessar)$/i.test(
+      button.textContent.trim()
+    )
+  )
+){
+
+
 
             button.classList.add('gym-neon-enter');
 
