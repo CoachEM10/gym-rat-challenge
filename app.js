@@ -6197,11 +6197,13 @@ if (phoneField) {
 }
 
 if (createButton &&
-    createButton.textContent !== extraLabels[2]) {
+
   createButton.textContent = extraLabels[2];
 }
 
+return;
 }
+
 
 
 
