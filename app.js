@@ -3625,7 +3625,11 @@ premium = async function(season){
 
             button.classList.add('gym-neon-enter');
 
-            button.textContent='ENTRAR NO DESAFIO';
+            
+if (button.textContent !== t('login').toUpperCase()) {
+  button.textContent = t('login').toUpperCase();
+}
+
 
           }
 
