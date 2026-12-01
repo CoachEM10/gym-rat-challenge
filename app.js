@@ -6098,6 +6098,7 @@ premium = async function(season){
 
 })();
 
+
 // GYM RAT V5.1 - INTERNATIONAL LOGIN
 
 (function () {
@@ -6106,43 +6107,31 @@ premium = async function(season){
 
     if (user) return;
 
-    const panel = document.querySelector(
-      '.gym-neon-login'
-    );
+    const panel = document.querySelector('.gym-neon-login');
 
     if (!panel) return;
 
-    if (panel.querySelector('#gym-registration-form')) {
-      return;
-    }
+    if (panel.querySelector('#gym-registration-form')) return;
 
     const heading = panel.querySelector('h2');
+    const subtitle = panel.querySelector('.gym-login-subtitle');
+    const email = panel.querySelector('input[type="email"]');
+    const password = panel.querySelector('input[type="password"]');
 
-    const subtitle = panel.querySelector(
-      '.gym-login-subtitle'
-    );
-
-    
-if (subtitle && subtitle.textContent !== t('subtitle')) {
-  subtitle.textContent = t('subtitle');
-}
-
-const email = panel.querySelector('input[type="email"]');
-const password = panel.querySelector('input[type="password"]');
-
-if (email) {
-  email.placeholder = t('email');
-}
-
-if (password) {
-  password.placeholder = t('password');
-}
-
-
+    if (heading && heading.textContent !== t('welcome')) {
+      heading.textContent = t('welcome');
     }
 
-    if (subtitle) {
+    if (subtitle && subtitle.textContent !== t('subtitle')) {
       subtitle.textContent = t('subtitle');
+    }
+
+    if (email) {
+      email.placeholder = t('email');
+    }
+
+    if (password) {
+      password.placeholder = t('password');
     }
 
   }
@@ -6152,20 +6141,14 @@ if (password) {
     translateLogin
   );
 
-  const observer = new MutationObserver(() => {
-    observer.disconnect();
-    translateLogin();
-    observe();
+  const observer = new MutationObserver(translateLogin);
+
+  observer.observe(root, {
+    childList: true,
+    subtree: true
   });
 
-  function observe() {
-    observer.observe(root, {
-      childList: true,
-      subtree: true
-    });
-  }
-
   translateLogin();
-  observe();
 
 })();
+
