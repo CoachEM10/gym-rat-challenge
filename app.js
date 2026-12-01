@@ -3612,9 +3612,9 @@ premium = async function(season){
 
       }
 
-      email.placeholder='E-mail';
+      email.placeholder = t('email');
 
-      password.placeholder='Senha';
+      password.placeholder = t('password');
 
       panel.querySelectorAll('button')
         .forEach(button=>{
