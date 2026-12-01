@@ -6145,7 +6145,42 @@ if (authTabs[1] &&
   authTabs[1].textContent = t('register');
 }
 
-if (panel.querySelector('#gym-registration-form')) return;
+
+const registration = panel.querySelector(
+  '#gym-registration-form'
+);
+
+if (registration) {
+
+  const labels = {
+    'pt-BR': ['Crie sua conta', 'Criar senha', 'Confirmar senha'],
+    'en': ['Create your account', 'Create password', 'Confirm password'],
+    'es': ['Crea tu cuenta', 'Crear contraseña', 'Confirmar contraseña']
+  }[getLanguage()];
+
+  const title = registration.querySelector('h2');
+  const passwords = registration.querySelectorAll('input[type="password"]');
+  const emailField = registration.querySelector('input[type="email"]');
+
+  if (title && title.textContent !== labels[0]) {
+    title.textContent = labels[0];
+  }
+
+  if (passwords[0]) {
+    passwords[0].placeholder = labels[1];
+  }
+
+  if (passwords[1]) {
+    passwords[1].placeholder = labels[2];
+  }
+
+  if (emailField) {
+    emailField.placeholder = t('email');
+  }
+
+  return;
+}
+
 
 
     const heading = panel.querySelector('h2');
