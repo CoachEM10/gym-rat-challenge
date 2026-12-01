@@ -1,4 +1,4 @@
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+import { t, getLanguage, setLanguage } from './i18n.js';import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {URL,KEY} from './config.js';
 const db=createClient(URL,KEY), root=document.querySelector('#app');
 const kinds=['Musculação','Cardio','Alimentação','Hidratação','Recuperação','Check-in','Missão especial'];
