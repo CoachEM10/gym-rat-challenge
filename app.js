@@ -6143,9 +6143,19 @@ if (button.textContent !== t('login').toUpperCase()) {
       email.placeholder = t('email');
     }
 
-    if (password) {
-      password.placeholder = t('password');
-    }
+if (password) {
+  password.placeholder = t('password');
+}
+
+const enterButton = panel.querySelector(
+  '.gym-neon-enter'
+);
+
+if (enterButton &&
+    enterButton.textContent !== t('login').toUpperCase()) {
+  enterButton.textContent = t('login').toUpperCase();
+}
+
 
   }
 
