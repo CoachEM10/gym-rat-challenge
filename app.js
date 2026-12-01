@@ -6178,7 +6178,29 @@ if (registration) {
     emailField.placeholder = t('email');
   }
 
-  return;
+const extraLabels = {
+  'pt-BR': ['Nome completo', 'WhatsApp', 'CRIAR MINHA CONTA'],
+  'en': ['Full name', 'WhatsApp', 'CREATE MY ACCOUNT'],
+  'es': ['Nombre completo', 'WhatsApp', 'CREAR MI CUENTA']
+}[getLanguage()];
+
+const nameField = registration.querySelector('input[type="text"]');
+const phoneField = registration.querySelector('input[type="tel"]');
+const createButton = registration.querySelector('button');
+
+if (nameField) {
+  nameField.placeholder = extraLabels[0];
+}
+
+if (phoneField) {
+  phoneField.placeholder = extraLabels[1];
+}
+
+if (createButton &&
+    createButton.textContent !== extraLabels[2]) {
+  createButton.textContent = extraLabels[2];
+}
+
 }
 
 
