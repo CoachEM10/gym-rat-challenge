@@ -6097,3 +6097,60 @@ premium = async function(season){
   smartLogin();
 
 })();
+
+// GYM RAT V5.1 - INTERNATIONAL LOGIN
+
+(function () {
+
+  function translateLogin() {
+
+    if (user) return;
+
+    const panel = document.querySelector(
+      '.gym-neon-login'
+    );
+
+    if (!panel) return;
+
+    if (panel.querySelector('#gym-registration-form')) {
+      return;
+    }
+
+    const heading = panel.querySelector('h2');
+
+    const subtitle = panel.querySelector(
+      '.gym-login-subtitle'
+    );
+
+    if (heading) {
+      heading.textContent = t('welcome');
+    }
+
+    if (subtitle) {
+      subtitle.textContent = t('subtitle');
+    }
+
+  }
+
+  window.addEventListener(
+    'gym-language-change',
+    translateLogin
+  );
+
+  const observer = new MutationObserver(() => {
+    observer.disconnect();
+    translateLogin();
+    observe();
+  });
+
+  function observe() {
+    observer.observe(root, {
+      childList: true,
+      subtree: true
+    });
+  }
+
+  translateLogin();
+  observe();
+
+})();
