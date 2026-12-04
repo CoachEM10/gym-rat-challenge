@@ -6215,3 +6215,297 @@ premium = async function(season){
   };
 
 })();
+// GYM RAT V5 - METAS COLETIVAS MULTIPLAS
+
+(function(){
+
+  const previousAdmin = admin;
+
+  admin = async function(){
+
+    await previousAdmin();
+
+    if(!profile?.coach) return;
+
+    const s = section('Metas coletivas');
+
+    el('p','Prescrição coletiva em massa',s);
+
+    const t = field(s,'number','Quantidade');
+
+    t.min = 1;
+    t.max = 30;
+    t.value = 30;
+
+    function multi(title,items){
+
+      el('h3',title,s);
+
+      const selected = new Set();
+      const controls = [];
+
+      const area = document.createElement('div');
+
+      area.style.cssText =
+        'display:grid;grid-template-columns:'+
+        'repeat(2,minmax(0,1fr));gap:8px;'+
+        'margin:10px 0;';
+
+      s.appendChild(area);
+
+      function refresh(){
+
+        controls.forEach(({button,value})=>{
+
+          const active = selected.has(value);
+
+          button.style.background =
+            active ? '#35190d' : '#111';
+
+          button.style.borderColor =
+            active ? '#ff591f' : '#444';
+
+          button.style.color =
+            active ? '#ff591f' : '#fff';
+
+          button.textContent =
+            (active ? '✓ ' : '○ ') + value;
+
+        });
+
+      }
+
+      items.forEach(value=>{
+
+        const button =
+          document.createElement('button');
+
+        button.type = 'button';
+
+        button.style.cssText =
+          'padding:12px 6px;border:1px solid;'+
+          'border-radius:8px;font-size:13px;'+
+          'cursor:pointer;';
+
+        button.onclick = ()=>{
+
+          if(selected.has(value)){
+            selected.delete(value);
+          }else{
+            selected.add(value);
+          }
+
+          refresh();
+
+        };
+
+        controls.push({button,value});
+
+        area.appendChild(button);
+
+      });
+
+      const all =
+        document.createElement('button');
+
+      all.type = 'button';
+
+      all.textContent = 'Selecionar / limpar todas';
+
+      all.style.cssText =
+        'width:100%;padding:10px;'+
+        'background:#171717;color:#ff591f;'+
+        'border:1px solid #ff591f;'+
+        'border-radius:8px;';
+
+      all.onclick = ()=>{
+
+        if(selected.size === items.length){
+
+          selected.clear();
+
+        }else{
+
+          items.forEach(x=>selected.add(x));
+
+        }
+
+        refresh();
+
+      };
+
+      s.appendChild(all);
+
+      refresh();
+
+      return selected;
+
+    }
+
+    const phases = multi(
+      'Selecionar fases',
+      ['Fase 1','Fase 2','Fase 3']
+    );
+
+    const activities = multi(
+      'Selecionar atividades',
+      [
+        'Musculação',
+        'Cardio',
+        'Alimentação',
+        'Hidratação',
+        'Recuperação',
+        'Check-in',
+        'Missão especial'
+      ]
+    );
+
+    el('h3','Modo de aplicação',s);
+
+    const mode = select(s,[
+      ['preserve','Preservar metas existentes'],
+      ['replace','Substituir metas selecionadas']
+    ]);
+
+    let saving = false;
+
+    btn(s,'SALVAR METAS COLETIVAS',async()=>{
+
+      if(saving) return;
+
+      const target = Number(t.value);
+
+      if(!Number.isInteger(target)
+        || target < 1 || target > 30){
+
+        alert('Informe uma meta de 1 a 30.');
+        return;
+
+      }
+
+      if(!phases.size || !activities.size){
+
+        alert('Selecione fases e atividades.');
+        return;
+
+      }
+
+      const collective = [];
+
+      for(const phaseName of phases){
+
+        const phase = Number(
+          phaseName.replace('Fase ','')
+        );
+
+        for(const kind of activities){
+
+          collective.push({
+            phase,
+            kind,
+            target
+          });
+
+        }
+
+      }
+
+      if(!confirm(
+        'Salvar '+collective.length+
+        ' metas coletivas de '+target+
+        ' registros cada?'+
+        (mode.value === 'replace'
+          ? '\nA pontuação atual poderá mudar.'
+          : '')
+      )) return;
+
+      saving = true;
+
+      try{
+
+        const people = await run(
+          db.from('profiles')
+            .select('id')
+            .eq('coach',false)
+        );
+
+        const rows = [];
+
+        for(const p of people){
+
+          for(const g of collective){
+
+            rows.push({
+              athlete:p.id,
+              phase:g.phase,
+              kind:g.kind,
+              target:g.target
+            });
+
+          }
+
+        }
+
+        await run(
+          db.from('collective_goals')
+            .upsert(collective,{
+              onConflict:'phase,kind'
+            })
+        );
+
+        if(rows.length){
+
+          await run(
+            db.from('goals').upsert(rows,{
+              onConflict:'athlete,phase,kind',
+              ignoreDuplicates:
+                mode.value === 'preserve'
+            })
+          );
+
+        }
+
+        alert(
+          collective.length+
+          ' metas coletivas salvas!'
+        );
+
+        await home();
+
+      }catch(error){
+
+        alert(
+          'Erro ao salvar: '+
+          (error.message || String(error))
+        );
+
+      }finally{
+
+        saving = false;
+
+      }
+
+    });
+
+    el('h3','Metas cadastradas',s);
+
+    const goals = await run(
+      db.from('collective_goals')
+        .select('*')
+        .order('phase')
+        .order('kind')
+    );
+
+    for(const g of goals){
+
+      el('p',
+        'Fase '+g.phase+' · '+
+        g.kind+' · '+g.target+' registros',
+        s
+      );
+
+    }
+
+  };
+
+})();
