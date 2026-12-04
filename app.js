@@ -6097,3 +6097,121 @@ premium = async function(season){
   smartLogin();
 
 })();
+// GYM RAT V5 - METAS COLETIVAS
+
+(function(){
+
+  const previousAdmin = admin;
+
+  admin = async function(){
+
+    await previousAdmin();
+
+    if(!profile?.coach) return;
+
+    const s = section('Metas coletivas');
+
+    el('p','Configure as metas do grupo.',s);
+
+    el('label','Fase do desafio',s);
+
+    const f = select(s,[
+      [1,'Fase 1'],
+      [2,'Fase 2'],
+      [3,'Fase 3']
+    ]);
+
+    el('label','Atividade',s);
+
+    const k = select(
+      s,kinds.map(x=>[x,x])
+    );
+
+    el('label','Quantidade de registros',s);
+
+    const t = field(s,'number','Meta');
+
+    t.min = 1;
+    t.max = 30;
+    t.value = 15;
+
+    const mode = select(s,[
+      ['preserve','Preservar metas existentes'],
+      ['replace','Substituir metas do grupo']
+    ]);
+
+    btn(s,'SALVAR META COLETIVA',async()=>{
+
+      const phase = Number(f.value);
+      const kind = k.value;
+      const target = Number(t.value);
+
+      if(!Number.isInteger(target)
+        || target < 1 || target > 30){
+        throw Error('Informe uma meta de 1 a 30.');
+      }
+
+      if(!confirm(
+        'Confirmar meta coletiva?'
+      )) return;
+
+      await run(
+        db.from('collective_goals').upsert(
+          {phase,kind,target},
+          {onConflict:'phase,kind'}
+        )
+      );
+
+      const people = await run(
+        db.from('profiles')
+          .select('id')
+          .eq('coach',false)
+      );
+
+      const rows = people.map(p=>({
+        athlete:p.id,
+        phase,
+        kind,
+        target
+      }));
+
+      if(rows.length){
+
+        await run(
+          db.from('goals').upsert(rows,{
+            onConflict:'athlete,phase,kind',
+            ignoreDuplicates:
+              mode.value === 'preserve'
+          })
+        );
+
+      }
+
+      alert('Meta coletiva salva!');
+
+      await home();
+
+    });
+
+    el('h3','Metas cadastradas',s);
+
+    const goals = await run(
+      db.from('collective_goals')
+        .select('*')
+        .order('phase')
+        .order('kind')
+    );
+
+    for(const g of goals){
+
+      el('p',
+        'Fase '+g.phase+' · '+
+        g.kind+' · '+g.target+' registros',
+        s
+      );
+
+    }
+
+  };
+
+})();
