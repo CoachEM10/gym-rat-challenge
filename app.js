@@ -62,8 +62,8 @@ async function home(){
   }
 }
 async function athlete(){let s=section('Check-in de hoje'),k=select(s,kinds.map(x=>[x,x])),photo=field(s,'file');photo.accept='image/jpeg,image/png,image/webp';el('small','Foto obrigatória para musculação e cardio. Prazo: 23h59 de Brasília.',s);btn(s,'Enviar',async()=>{let path=null;if(photo.files[0]){let f=photo.files[0];path=user.id+'/'+crypto.randomUUID();await run(db.storage.from('proofs').upload(path,f,{contentType:f.type}))}await run(db.rpc('submit_checkin',{k:k.value,p:path}));await home()});let goals=await run(db.from('goals').select('*'));for(let g of goals)el('p',`Fase ${g.phase} · ${g.kind}: ${g.target} registros`,s);let h=section('Histórico');for(let c of await run(db.from('checkins').select('*').order('day',{ascending:false})))el('p',`${c.day} · ${c.kind} · ${ {pending:'Pendente',approved:'Aprovado',returned:'Devolvido'}[c.status]}`,h)}
-async function admin(){let s=section('Prescrição individual'),people=await run(db.from('profiles').select('*').eq('coach',false)),a=select(s,people.map(p=>[p.id,p.name])),f=select(s,[1,2,3,4].map(x=>[x,'Fase '+x])),k=select(s,kinds.map(x=>[x,x])),t=field(s,'number','Meta de registros');btn(s,'Salvar meta',async()=>{await run(db.from('goals').upsert({athlete:a.value,phase:+f.value,kind:k.value,target:+t.value}));alert('Meta salva')});let q=section('Validação');for(let c of await run(db.from('checkins').select('*').eq('status','pending'))){let p=el('section',undefined,q);el('p',`${people.find(x=>x.id===c.athlete)?.name} · ${c.day} · ${c.kind}`,p);if(c.photo)btn(p,'Ver foto privada',async()=>{let d=await run(db.storage.from('proofs').createSignedUrl(c.photo,60));let im=el('img',undefined,p);im.src=d.signedUrl});for(let [status,label] of [['approved','Aprovar'],['returned','Devolver']])btn(p,label,async()=>{await run(db.from('checkins').update({status}).eq('id',c.id));home()})}}
-async function ranking(){let s=section('Leaderboard'),rows=await run(db.rpc('ranking'));let last=null,pos=0;rows.forEach((r,i)=>{if(r.xp!==last)pos=i+1;last=r.xp;let x=Number(r.xp);el('p',`${pos}º · ${r.name} · ${x.toFixed(1)} XP · ${x>=3600?'LEGEND':x>=3000?'ELITE':x>=2000?'WARRIOR':x>=1000?'IRON':'ROOKIE'}`,s);let bar=el('progress',undefined,s);bar.max=4000;bar.value=x});}
+async function admin(){let s=section('Prescrição individual'),people=await run(db.from('profiles').select('*').eq('coach',false)),a=select(s,people.map(p=>[p.id,p.name])),f=select(s,[1,2,3].map(x=>[x,'Fase '+x])),k=select(s,kinds.map(x=>[x,x])),t=field(s,'number','Meta de registros');btn(s,'Salvar meta',async()=>{await run(db.from('goals').upsert({athlete:a.value,phase:+f.value,kind:k.value,target:+t.value}));alert('Meta salva')});let q=section('Validação');for(let c of await run(db.from('checkins').select('*').eq('status','pending'))){let p=el('section',undefined,q);el('p',`${people.find(x=>x.id===c.athlete)?.name} · ${c.day} · ${c.kind}`,p);if(c.photo)btn(p,'Ver foto privada',async()=>{let d=await run(db.storage.from('proofs').createSignedUrl(c.photo,60));let im=el('img',undefined,p);im.src=d.signedUrl});for(let [status,label] of [['approved','Aprovar'],['returned','Devolver']])btn(p,label,async()=>{await run(db.from('checkins').update({status}).eq('id',c.id));home()})}}
+async function ranking(){let s=section('Leaderboard'),rows=await run(db.rpc('ranking'));let last=null,pos=0;rows.forEach((r,i)=>{if(r.xp!==last)pos=i+1;last=r.xp;let x=Number(r.xp);el('p',`${pos}º · ${r.name} · ${x.toFixed(1)} XP · ${x>=3600?'LEGEND':x>=3000?'ELITE':x>=2000?'WARRIOR':x>=1000?'IRON':'ROOKIE'}`,s);let bar=el('progress',undefined,s);bar.max=1800;bar.value=x});}
 async function feed(){let s=section('Comunidade'),body=el('textarea',undefined,s);body.placeholder='Compartilhe sua evolução';btn(s,'Publicar',async()=>{await run(db.from('posts').insert({athlete:user.id,body:body.value}));home()});let names=await run(db.from('profiles').select('id,name'));let name=id=>names.find(n=>n.id===id)?.name||'Atleta';for(let p of await run(db.from('posts').select('*,likes(*),comments(*)').order('created',{ascending:false}))){let b=el('section',undefined,s);el('strong',name(p.athlete),b);el('p',p.body,b);let liked=p.likes.some(l=>l.athlete===user.id);btn(b,`${liked?'Descurtir':'Curtir'} (${p.likes.length})`,async()=>{await run(liked?db.from('likes').delete().eq('post',p.id).eq('athlete',user.id):db.from('likes').insert({post:p.id,athlete:user.id}));home()});for(let c of p.comments){el('p',name(c.athlete)+': '+c.body,b);if(profile.coach||c.athlete===user.id)btn(b,'Excluir comentário',async()=>{await run(db.from('comments').delete().eq('id',c.id));home()})}let c=field(b,'text','Comentar');btn(b,'Enviar comentário',async()=>{await run(db.from('comments').insert({post:p.id,athlete:user.id,body:c.value}));home()});if(profile.coach||p.athlete===user.id)btn(b,'Excluir publicação',async()=>{await run(db.from('posts').delete().eq('id',p.id));home()})}}
 db.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY')setTimeout(()=>{root.replaceChildren();let s=section('Definir senha'),p=field(s,'password','Nova senha');btn(s,'Salvar',async()=>{await run(db.auth.updateUser({password:p.value}));start()})},0)})
                                                                                                                                                                                                                                                                                            
@@ -74,18 +74,18 @@ async function premium(season){
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const day=season.starts?Math.round((Date.parse(today)-Date.parse(season.starts))/86400000)+1:null;
  const n=section('Central de notificações');
- el('p',day===null?'Aguardando início':day<1?`Faltam ${1-day} dias`:day>30?'Temporada encerrada':`Dia ${day} de 30 · Fase ${Math.min(4,Math.ceil(day/7))}`,n);
+ el('p',day===null?'Aguardando início':day<1?`Faltam ${1-day} dias`:day>90?'Temporada encerrada':`Dia ${day} de 90 · Fase ${Math.min(3,Math.ceil(day/30))}`,n);
  if(season.announcement)el('p','📣 '+season.announcement,n);
  if(!profile.coach){
  const records=await run(db.from('checkins').select('*').eq('athlete',user.id).order('day',{ascending:false}));
- if(day>=1&&day<=30)el('p','🔔 Registre apenas as atividades prescritas para hoje até 23h59.',n);
+ if(day>=1&&day<=90)el('p','🔔 Registre apenas as atividades prescritas para hoje até 23h59.',n);
  for(const c of records.slice(0,10))el('p',`${c.status==='approved'?'✓ Aprovado':c.status==='returned'?'↩ Devolvido':'⏳ Pendente'} · ${c.kind} · ${c.day}`,n);
  const a=section('Perfil e conquistas');const key='avatar:'+user.id;const av=select(a,['🔥','⚡','🛡️','🏆','🐀'].map(v=>[v,v]));av.value=localStorage.getItem(key)||'🔥';av.onchange=()=>localStorage.setItem(key,av.value);
- el('h2',`${xp.toFixed(1)} XP`,a);const bar=el('progress',undefined,a);bar.max=4000;bar.value=xp;
- for(const [label,ok] of [['FIRST BLOOD',records.some(c=>c.kind==='Musculação'&&c.status==='approved')],['IRON MIND',xp>=1000],['WARRIOR',xp>=2000],['ELITE',xp>=3000],['LEGEND',xp>=3600]])el('p',`${ok?'🏅':'🔒'} ${label}`,a);
+ el('h2',`${xp.toFixed(1)} XP`,a);const bar=el('progress',undefined,a);bar.max=1800;bar.value=xp;
+ for(const [label,ok] of [['FIRST BLOOD',records.some(c=>c.kind==='Musculação'&&c.status==='approved')],['IRON MIND',xp>=450],['WARRIOR',xp>=900],['ELITE',xp>=1350],['LEGEND',xp>=1620]])el('p',`${ok?'🏅':'🔒'} ${label}`,a);
  const sound=btn(a,'Testar som de conquista',()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();[440,660,880].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(ctx.destination);const t=ctx.currentTime+i*.12;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.start(t);o.stop(t+.2)});setTimeout(()=>ctx.close(),800)});
- const cert=section('Certificado de conclusão');el('p',day>30&&xp>=3200?'Elegível para certificado.':'Disponível após encerramento, com pelo menos 3.200 XP.',cert);
- if(day>30&&xp>=3200)btn(cert,'Gerar certificado / salvar PDF',()=>{const c=document.createElement('article');c.className='certificate';for(const [tag,t] of [['h1','GYM RAT CHALLENGE'],['h2','CERTIFICADO • SEASON 01'],['p','Certificamos que'],['h2',profile.name],['p','Concluiu o desafio de 30 dias com disciplina e constância.'],['p',`${xp.toFixed(1)} XP · ${season.starts}`]])el(tag,t,c);document.body.append(c);window.print();c.remove()});
+ const cert=section('Certificado de conclusão');el('p',day>90&&xp>=1440?'Elegível para certificado.':'Disponível após encerramento, com pelo menos 1.440 XP.',cert);
+ if(day>90&&xp>=1440)btn(cert,'Gerar certificado / salvar PDF',()=>{const c=document.createElement('article');c.className='certificate';for(const [tag,t] of [['h1','GYM RAT CHALLENGE'],['h2','CERTIFICADO • SEASON 01'],['p','Certificamos que'],['h2',profile.name],['p','Concluiu o desafio de 90 dias com disciplina e constância.'],['p',`${xp.toFixed(1)} XP · ${season.starts}`]])el(tag,t,c);document.body.append(c);window.print();c.remove()});
  }
  const pod=section('Pódio • modo Stories');const story=el('div',undefined,pod);story.className='story';el('h2','GYM RAT / LEADERBOARD',story);let pos=0,last=null;rows.slice(0,3).forEach((r,i)=>{if(r.xp!==last)pos=i+1;last=r.xp;el('h2',`${pos}º · ${r.name}`,story);el('p',`${Number(r.xp).toFixed(1)} XP`,story)});el('small','Capture a tela somente com autorização das atletas.',pod);
 }
@@ -191,7 +191,7 @@ athlete = async function () {
         ) + 1
       : 0;
 
-    const phase = Math.min(4, Math.ceil(day / 7));
+    const phase = Math.min(3, Math.ceil(day / 30));
 
     const goals = await run(
       db.from('goals')
@@ -202,7 +202,7 @@ athlete = async function () {
 
     menu.replaceChildren();
 
-    const allowed = day >= 1 && day <= 30
+    const allowed = day >= 1 && day <= 90
       ? goals.filter(g => g.target > 0)
       : [];
 
@@ -257,10 +257,10 @@ premium = async function(season) {
   const xp = Number(me?.xp || 0);
 
   const level =
-    xp >= 3600 ? ['LEGEND','#eab308'] :
-    xp >= 3000 ? ['ELITE','#a855f7'] :
-    xp >= 2000 ? ['WARRIOR','#f04a23'] :
-    xp >= 1000 ? ['IRON','#c0c0c0'] :
+    xp >= 1620 ? ['LEGEND','#eab308'] :
+    xp >= 1350 ? ['ELITE','#a855f7'] :
+    xp >= 900 ? ['WARRIOR','#f04a23'] :
+    xp >= 450 ? ['IRON','#c0c0c0'] :
     ['ROOKIE','#929292'];
 
   const area = document.createElement('div');
@@ -627,10 +627,10 @@ premium = async function(season) {
 // GYM RAT V5 - Ranking e Podio Premium
 
 function gymRankLevel(xp) {
-  return xp >= 3600 ? ['LEGEND','#eab308'] :
-    xp >= 3000 ? ['ELITE','#a855f7'] :
-    xp >= 2000 ? ['WARRIOR','#f04a23'] :
-    xp >= 1000 ? ['IRON','#c0c0c0'] :
+  return xp >= 1620 ? ['LEGEND','#eab308'] :
+    xp >= 1350 ? ['ELITE','#a855f7'] :
+    xp >= 900 ? ['WARRIOR','#f04a23'] :
+    xp >= 450 ? ['IRON','#c0c0c0'] :
     ['ROOKIE','#929292'];
 }
 
@@ -768,7 +768,7 @@ ranking = async function() {
       'font-size:11px;color:'+r.level[1];
 
     const progress = el('progress',undefined,info);
-    progress.max = 4000;
+    progress.max = 1800;
     progress.value = r.xp;
     progress.style.width = '100%';
 
@@ -1852,7 +1852,7 @@ function gymStreakStats(start, today, records) {
   const now = Date.parse(today+'T00:00:00Z');
   const step = 86400000;
 
-  const count = Math.max(0, Math.min(30,
+  const count = Math.max(0, Math.min(90,
     Math.floor((now-first)/step)+1));
 
   const approved = new Set(
@@ -2077,7 +2077,7 @@ premium = async function(season){
     )+1;
 
     const phase = day>=1
-      ? Math.min(4,Math.ceil(day/7))
+      ? Math.min(3,Math.ceil(day/30))
       : 0;
 
     const seasonRecords = records.filter(r=>{
@@ -2086,7 +2086,7 @@ premium = async function(season){
         /86400000
       )+1;
 
-      return d>=1 && d<=30 && r.day<=today;
+      return d>=1 && d<=90 && r.day<=today;
     });
 
     const approved = seasonRecords.filter(
@@ -2115,7 +2115,7 @@ premium = async function(season){
           /86400000
         )+1;
 
-        const p = Math.min(4,Math.ceil(d/7));
+        const p = Math.min(3,Math.ceil(d/30));
 
         return p===phase && r.kind===g.kind;
 
@@ -2351,18 +2351,18 @@ premium = async function(season){
     const approved = records.filter(r=>
       r.status==='approved' &&
       dayNumber(r.day)>=1 &&
-      dayNumber(r.day)<=30
+      dayNumber(r.day)<=90
     );
 
     // GRAFICO POR FASE
 
     el('h3','Atividades aprovadas por fase',card);
 
-    const counts = [0,0,0,0];
+    const counts = [0,0,0];
 
     approved.forEach(r=>{
       const phase = Math.min(
-        4,Math.ceil(dayNumber(r.day)/7)
+        3,Math.ceil(dayNumber(r.day)/30)
       );
 
       counts[phase-1]++;
@@ -2372,7 +2372,7 @@ premium = async function(season){
 
     chart.style.cssText = `
       display:grid;
-      grid-template-columns:repeat(4,minmax(0,1fr));
+      grid-template-columns:repeat(3,minmax(0,1fr));
       gap:10px;
       margin:20px 0;
       text-align:center;
@@ -2528,7 +2528,7 @@ premium = async function(season){
         .map(r=>r.day)
     );
 
-    for(let i=0;i<30;i++){
+    for(let i=0;i<90;i++){
 
       const date = new Date(
         start+i*86400000
