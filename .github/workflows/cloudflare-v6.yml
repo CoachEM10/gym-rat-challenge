@@ -1,0 +1,22 @@
+name: Cloudflare V6 deploy
+on:
+  push:
+    branches: [v6-training]
+    paths:
+      - 'training/**'
+      - '.github/workflows/cloudflare-v6.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-v6
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare build
+        env:
+          DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          test -n "$DEPLOY_HOOK" || { echo 'Missing deploy hook'; exit 1; }
+          curl --fail --silent --output /dev/null --request POST "$DEPLOY_HOOK"
