@@ -6401,12 +6401,16 @@ premium = async function(season){
    const nav=document.createElement('div');nav.id='gr6-switch';
    nav.style.cssText='display:flex;gap:8px;margin:12px 0;flex-wrap:wrap';
    const challenge=document.createElement('button'),training=document.createElement('button');
-   challenge.textContent='DESAFIO';training.textContent=profile.coach?'GESTÃO DE TREINOS':'MEUS TREINOS';
+   challenge.textContent='Gym Rats Challenge';training.textContent='Central Gym Club';
    nav.append(challenge,training);root.prepend(nav);
-   const frame=document.createElement('iframe');frame.title='Gym Rat Training';frame.style.cssText='width:100%;height:80vh;border:0;border-radius:14px;display:none';
+   const frame=document.createElement('iframe');frame.title='Gym Club';frame.style.cssText='width:100%;height:80vh;border:0;border-radius:14px;display:none';
    nav.after(frame);
    const toggle=active=>{for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none'};
    training.onclick=()=>{if(frame.style.display==='block')return;frame.src='/training/?mode='+(profile.coach?'coach':'athlete');toggle(true)};
    challenge.onclick=()=>toggle(false);
+   if(new URLSearchParams(location.search).get('module')!=='challenge')training.click();
  };
 })();
+
+/* Gym Club palette overrides legacy login styling */
+{const s=document.createElement('style');s.textContent='body{background:#f7f3ed!important;color:#222!important;max-width:none!important} #app{max-width:none!important} #app:has(input[type=password]){max-width:440px!important;margin:auto!important} #app:has(input[type=password]) section{background:#fffaf8!important;color:#222!important;border:1px solid #d5b8be!important;box-shadow:none!important} #app:has(input[type=password]) input{background:white!important;color:#222!important;border:1px solid #d5b8be!important} #app:has(input[type=password]) h2{color:#783f49!important} .gym-auth-tabs button.active{background:#783f49!important;color:white!important} .gym-auth-recovery{color:#783f49!important} #gr6-switch button{background:#783f49!important;color:white!important;border:0!important;box-shadow:none!important}';document.head.append(s);}
