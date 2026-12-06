@@ -6391,3 +6391,22 @@ premium = async function(season){
   };
 
 })();
+
+/* V6: unified authenticated navigation; training preview remains local. */
+(function(){
+ const previousHome=home;
+ home=async function(){
+   await previousHome();
+   if(!user||!profile||root.querySelector('#gr6-switch'))return;
+   const nav=document.createElement('div');nav.id='gr6-switch';
+   nav.style.cssText='display:flex;gap:8px;margin:12px 0;flex-wrap:wrap';
+   const challenge=document.createElement('button'),training=document.createElement('button');
+   challenge.textContent='DESAFIO';training.textContent=profile.coach?'GESTÃO DE TREINOS':'MEUS TREINOS';
+   nav.append(challenge,training);root.prepend(nav);
+   const frame=document.createElement('iframe');frame.title='Gym Rat Training';frame.style.cssText='width:100%;height:80vh;border:0;border-radius:14px;display:none';
+   nav.after(frame);
+   const toggle=active=>{for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none'};
+   training.onclick=()=>{if(frame.style.display==='block')return;frame.src='/training/?mode='+(profile.coach?'coach':'athlete');toggle(true)};
+   challenge.onclick=()=>toggle(false);
+ };
+})();
