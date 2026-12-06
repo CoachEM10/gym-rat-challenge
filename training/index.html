@@ -20,3 +20,5 @@ function execute(p,d){main.replaceChildren();let s=sec(d),records=[];for(let x o
 try{user=(await db.auth.getSession()).data.session?.user;if(!user){el('p','Entre pelo aplicativo principal.');btn(main,'Login',()=>location.href='/')}else{let p=await run(db.from('profiles').select('coach').eq('id',user.id).maybeSingle());if(!p)throw Error('Cadastro aguardando aprovação');coach=p.coach;for(let t of coach?['Central','Alunos','Exercícios','Prescrição','Histórico']:['Central','Treinar','Histórico'])btn(nav,t,()=>show(t));await show('Central')}}catch(e){el('p',e.message)}
 </script></html>
 <!-- Cloudflare V6 deployment refresh -->
+
+<!-- V6 Cloudflare deployment retry -->
