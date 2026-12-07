@@ -1,0 +1,24 @@
+name: Training validation
+on:
+  push:
+    branches: [em-squad-foundation]
+  pull_request:
+    branches: [em-squad-foundation]
+permissions:
+  contents: read
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate JavaScript syntax
+        run: node --input-type=module --check < training/training.js
+      - name: Validate entrypoint assets
+        run: |
+          test -s training/training.css
+          test -s training/training.js
+          grep -F 'href="./training.css"' training/index.html
+          grep -F 'src="./training.js"' training/index.html
