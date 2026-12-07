@@ -4224,12 +4224,11 @@ premium = async function(season){
 
   const logo = document.createElement('img');
 
-  logo.className = 'gym-header-logo';
+  logo.className = 'club-photo-banner';
 
-  logo.src =
-    '/club-icon.svg';
+  logo.src = '/EM_Squad_original_4K.png';
 
-  logo.alt = 'Gym Club';
+  logo.alt = 'Equipe EM SQUAD';
 
   const bell = document.createElement('button');
 
@@ -4251,7 +4250,7 @@ premium = async function(season){
     </svg>
   `;
 
-  header.append(avatar,logo,bell);
+  const controls = document.createElement('div'); controls.className='club-header-controls'; controls.append(avatar,bell); header.append(logo,controls);
 
   root.before(header);
 
@@ -6442,3 +6441,6 @@ premium = async function(season){
 {const s=document.createElement('style');s.textContent='body.club-challenge-mode #gym-bottom-nav{background:#51232e!important;border-color:#783f49!important;box-shadow:0 -4px 20px #51232e22!important}body.club-challenge-mode #gym-bottom-nav button{color:#f7e9ed!important;background:transparent!important}body.club-challenge-mode #gym-bottom-nav button.active{color:#fff!important;background:#783f49!important}body.club-challenge-mode #gym-bottom-nav button.active::before{background:#e9a5b6!important}body.club-challenge-mode #gym-bottom-nav button svg{stroke:currentColor!important}';document.head.append(s);}
 
 {const s=document.createElement('style');s.textContent='#gym-premium-header{display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:12px!important;padding:12px 18px!important}#gym-premium-header[hidden]{display:none!important}#gym-premium-header .gym-notification-badge{background:#e9a5b6!important;color:#51232e!important;border-color:#f7f3ed!important}#club-profile-menu{left:auto!important;right:12px!important}';document.head.append(s);}
+
+/* Approved EM SQUAD photographic header */
+{const style=document.createElement('style');style.textContent=`#gym-premium-header:not([hidden]){display:block!important;width:100%!important;max-width:none!important;padding:0!important;margin:0 auto 16px!important;border:0!important;position:relative!important;background:#000!important;border-radius:12px;overflow:visible!important}#gym-premium-header .club-photo-banner{display:block!important;width:100%!important;height:auto!important;max-width:none!important;object-fit:contain;border-radius:12px}#gym-premium-header .club-header-controls{position:absolute;top:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:2}#gym-premium-header .club-header-controls>button{flex:none;background:#783f49!important;color:#fff!important;border:1px solid #e9a5b6!important}body.gym-header-active .club-brand{display:none!important}#gym-premium-header[hidden]{display:none!important}@media(max-width:600px){#gym-premium-header .club-header-controls{top:6px;right:6px;gap:5px}#gym-premium-header .club-header-controls>button{width:32px!important;height:32px!important}#gym-premium-header .club-header-controls svg{width:18px;height:18px}}`;document.head.append(style);}
