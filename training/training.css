@@ -31,3 +31,7 @@
 
 /* External banner frame only */
 @media screen{.club-logo,.club-logo.em-banner{border:0;outline:0;box-shadow:0 0 0 1px #e8b9c3,0 0 0 2px #986472,0 0 9px 2px #e9a5b64d;overflow:visible}.club-logo.em-banner img{border:0;outline:0;box-shadow:none;border-radius:12px}}
+
+/* Neutral profile frame and desktop visual parity */
+@media screen{.coach-mark{border:2px solid #fff;background:#51232e;box-shadow:0 0 0 2px #ffffff30,0 2px 8px #0002}.coach-mark img{border:0;box-shadow:none}}
+@media screen and (min-width:851px){aside .club-logo{margin:4px 3px 16px}.hero{border:2px solid transparent;background:linear-gradient(115deg,#783f49,#b76c82) padding-box,var(--rose-metal) border-box;box-shadow:0 0 10px #d58c9f40}.hero>strong{border:1px solid transparent;background:linear-gradient(115deg,#67313e,#925264) padding-box,var(--rose-metal) border-box}.actions button i svg{width:26px;height:26px;stroke:var(--wine);fill:none}}
