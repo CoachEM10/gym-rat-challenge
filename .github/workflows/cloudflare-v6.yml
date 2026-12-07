@@ -4,6 +4,10 @@ on:
     branches: [v6-training]
     paths:
       - 'training/**'
+      - 'index.html'
+      - 'app.js'
+      - 'manifest.json'
+      - 'club-icon.svg'
       - '.github/workflows/cloudflare-v6.yml'
 permissions:
   contents: read
