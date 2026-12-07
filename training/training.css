@@ -16,3 +16,15 @@
  .actions button{border-color:#d5bfc1}
  @media(max-width:850px){.hero>strong{font-size:clamp(18px,5vw,29px);letter-spacing:1px;padding:7px 9px}.hero:has(.coach-brand){padding-right:108px}.hero>h2{overflow-wrap:anywhere}.club-logo,.club-logo.em-banner{outline-offset:2px}}
 }
+
+/* Rose Chrome — restrained metallic highlights */
+@media screen {
+ :root{--rose-metal:linear-gradient(135deg,#80505c 0%,#fbe5db 24%,#b17b85 48%,#f9d9c9 73%,#925563 100%)}
+ .club-logo,.club-logo.em-banner{border:1px solid #e8b9c3;outline:1px solid #b47e8a;box-shadow:0 0 7px #f2a5b54d,inset 0 0 0 1px #fff0e74d}
+ .hero{border:2px solid transparent;background:linear-gradient(115deg,#783f49,#b76c82) padding-box,var(--rose-metal) border-box;box-shadow:0 0 9px #d58c9f38,inset 0 0 0 3px #fff0e71c}
+ .hero>strong{border:1px solid transparent;background:linear-gradient(115deg,#67313e,#925264) padding-box,var(--rose-metal) border-box;box-shadow:0 0 6px #ffc0cd38}
+ .coach-mark{border:2px solid transparent;background:linear-gradient(#51232e,#51232e) padding-box,var(--rose-metal) border-box;box-shadow:0 0 8px #ffd0da80}
+ nav button:not(.active){border-color:#d7a9b44d}
+ nav button.active{border-color:#e9c0c8;box-shadow:0 0 6px #f5b7c54d}
+ main>section,.dashboard-grid section,.metric,.actions button{border:1px solid transparent;background:linear-gradient(#fffdf9,#fffdf9) padding-box,var(--rose-metal) border-box;box-shadow:0 2px 8px #783f4910}
+}
