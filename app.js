@@ -3524,11 +3524,11 @@ premium = async function(season){
 
   const logo=document.createElement('img');
 
-  logo.src='./file_000000005f24820ebc071ce7e66d8894.png';
+  logo.src='/club-icon.svg';
 
   logo.className='gym-black-logo';
 
-  logo.alt='Gym Rat V5';
+  logo.alt='Gym Club';
 
   if(brand){
 
@@ -4227,9 +4227,9 @@ premium = async function(season){
   logo.className = 'gym-header-logo';
 
   logo.src =
-    './file_000000005f24820ebc071ce7e66d8894.png';
+    '/club-icon.svg';
 
-  logo.alt = 'GYM RAT V5';
+  logo.alt = 'Gym Club';
 
   const bell = document.createElement('button');
 
@@ -5552,7 +5552,7 @@ premium = async function(season){
     const button = document.createElement('button');
 
     button.id = 'gym-install';
-    button.textContent = 'INSTALAR GYM RAT V5';
+    button.textContent = 'Baixe o Gym Club';
 
     button.style.cssText = `
       position:fixed;
@@ -5561,14 +5561,14 @@ premium = async function(season){
       transform:translateX(-50%);
       width:85%;
       max-width:320px;
-      background:#ff681f;
+      background:#783f49;
       color:white;
-      border:1px solid #ff681f;
+      border:1px solid #783f49;
       border-radius:12px;
       padding:15px;
       font-size:12px;
       font-weight:700;
-      box-shadow:0 0 20px #ff681f44;
+      box-shadow:0 4px 16px #783f4933;
       z-index:99999;
     `;
 
@@ -6414,3 +6414,5 @@ premium = async function(season){
 
 /* Gym Club palette overrides legacy login styling */
 {const s=document.createElement('style');s.textContent='body{background:#f7f3ed!important;color:#222!important;max-width:none!important} #app{max-width:none!important} #app:has(input[type=password]){max-width:440px!important;margin:auto!important} #app:has(input[type=password]) section{background:#fffaf8!important;color:#222!important;border:1px solid #d5b8be!important;box-shadow:none!important} #app:has(input[type=password]) input{background:white!important;color:#222!important;border:1px solid #d5b8be!important} #app:has(input[type=password]) h2{color:#783f49!important} .gym-auth-tabs button.active{background:#783f49!important;color:white!important} .gym-auth-recovery{color:#783f49!important} #gr6-switch button{background:#783f49!important;color:white!important;border:0!important;box-shadow:none!important}';document.head.append(s);}
+
+{const s=document.createElement('style');s.textContent='.gym-black-logo,.gym-header-logo{display:none!important}.club-brand{display:block!important}#gym-install{background:#783f49!important;color:#fff!important;border-color:#783f49!important;box-shadow:0 4px 16px #783f4933!important}';document.head.append(s);}
