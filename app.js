@@ -4307,7 +4307,7 @@ premium = async function(season){
     const action=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;menu.append(b)};
     action('Meu perfil e foto',()=>{menu.remove();document.querySelector('#gr6-switch button')?.click();openHeaderPanel(profilePattern)});
     action('Alterar senha',async()=>{try{const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin+'/'});if(error)throw error;alert('Confira seu e-mail para redefinir a senha.')}catch(e){alert(e.message)}});
-    action('Sair do aplicativo',async()=>{const {error}=await db.auth.signOut();if(error){alert(error.message);return}location.assign('/')});
+    action('Sair da conta',async()=>{if(!confirm('Sair da sua conta?'))return;const {error}=await db.auth.signOut({scope:'local'});if(error){alert(error.message);return}location.assign('/')});
     action('Fechar',()=>menu.remove());header.append(menu);
   };
 
@@ -4401,8 +4401,7 @@ premium = async function(season){
       'gym-header-active',visible
     );
 
-    avatar.disabled =
-      !findHeaderPanel(profilePattern);
+    avatar.disabled = !visible;
 
     bell.disabled =
       !findHeaderPanel(notificationPattern);
