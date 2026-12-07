@@ -4301,10 +4301,19 @@ premium = async function(season){
   }
 
   avatar.onclick = ()=>{
-    openHeaderPanel(profilePattern);
+    const old=document.getElementById('club-profile-menu');if(old){old.remove();return}
+    const menu=document.createElement('div');menu.id='club-profile-menu';menu.setAttribute('role','dialog');menu.setAttribute('aria-label','Meu perfil');
+    const title=document.createElement('strong');title.textContent=profile?.name||'Meu perfil';menu.append(title);
+    const email=document.createElement('small');email.textContent=user?.email||'';menu.append(email);
+    const action=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;menu.append(b)};
+    action('Meu perfil e foto',()=>{menu.remove();document.querySelector('#gr6-switch button')?.click();openHeaderPanel(profilePattern)});
+    action('Alterar senha',async()=>{try{const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin+'/'});if(error)throw error;alert('Confira seu e-mail para redefinir a senha.')}catch(e){alert(e.message)}});
+    action('Sair do aplicativo',async()=>{const {error}=await db.auth.signOut();if(error){alert(error.message);return}location.assign('/')});
+    action('Fechar',()=>menu.remove());header.append(menu);
   };
 
   bell.onclick = ()=>{
+    document.querySelector('#gr6-switch button')?.click();
     openHeaderPanel(notificationPattern);
   };
 
@@ -6416,3 +6425,5 @@ premium = async function(season){
 {const s=document.createElement('style');s.textContent='body{background:#f7f3ed!important;color:#222!important;max-width:none!important} #app{max-width:none!important} #app:has(input[type=password]){max-width:440px!important;margin:auto!important} #app:has(input[type=password]) section{background:#fffaf8!important;color:#222!important;border:1px solid #d5b8be!important;box-shadow:none!important} #app:has(input[type=password]) input{background:white!important;color:#222!important;border:1px solid #d5b8be!important} #app:has(input[type=password]) h2{color:#783f49!important} .gym-auth-tabs button.active{background:#783f49!important;color:white!important} .gym-auth-recovery{color:#783f49!important} #gr6-switch button{background:#783f49!important;color:white!important;border:0!important;box-shadow:none!important}';document.head.append(s);}
 
 {const s=document.createElement('style');s.textContent='.gym-black-logo,.gym-header-logo{display:none!important}.club-brand{display:block!important}#gym-install{background:#783f49!important;color:#fff!important;border-color:#783f49!important;box-shadow:0 4px 16px #783f4933!important}';document.head.append(s);}
+
+{const s=document.createElement('style');s.textContent='#gym-premium-header{position:relative!important;background:#f7f3ed!important;border-color:#e2d8d1!important}#gym-premium-header button{background:#783f49!important;color:#fff!important;border-color:#783f49!important;box-shadow:none!important}#gym-premium-header button svg{stroke:#fff!important}#club-profile-menu{position:absolute;left:8px;top:100%;z-index:100000;background:#fffaf8;color:#222;border:1px solid #d5b8be;border-radius:14px;padding:16px;width:min(280px,85vw);box-shadow:0 8px 30px #51232e22;display:grid;gap:8px}#club-profile-menu button{width:100%!important;height:auto!important;border-radius:8px!important;padding:12px!important;text-align:left!important}#club-profile-menu strong,#club-profile-menu small{color:#783f49!important}';document.head.append(s);}
