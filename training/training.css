@@ -28,3 +28,6 @@
  nav button.active{border-color:#e9c0c8;box-shadow:0 0 6px #f5b7c54d}
  main>section,.dashboard-grid section,.metric,.actions button{border:1px solid transparent;background:linear-gradient(#fffdf9,#fffdf9) padding-box,var(--rose-metal) border-box;box-shadow:0 2px 8px #783f4910}
 }
+
+/* External banner frame only */
+@media screen{.club-logo,.club-logo.em-banner{border:0;outline:0;box-shadow:0 0 0 1px #e8b9c3,0 0 0 2px #986472,0 0 9px 2px #e9a5b64d;overflow:visible}.club-logo.em-banner img{border:0;outline:0;box-shadow:none;border-radius:12px}}
