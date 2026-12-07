@@ -21,3 +21,8 @@ Escopo exclusivo: treinamento, gestão de atletas, prescrição, biblioteca, per
 3. Prescrição e execução de treino.
 4. Periodização e desempenho.
 5. IA assistiva.
+
+
+## Cloudflare preview
+
+Preview deployment target: gym-rat-preview; production branch for this separate Worker: em-squad-foundation. Authenticated acceptance tests remain pending.
