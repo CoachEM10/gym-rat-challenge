@@ -263,3 +263,13 @@ html[data-gc-theme] .gc10-plan-row{padding:10px 0;border-bottom:1px solid var(--
 html[data-gc-theme] .gc10-plan-row:last-child{border-bottom:0}
 @media(max-width:360px){html[data-gc-theme] .gc10-student-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 }
+
+@media screen{
+html[data-gc-theme] .gc-reminder-settings{margin-top:12px;padding:10px;border:1px solid var(--gc-border)!important;border-radius:10px}
+html[data-gc-theme] .gc-reminder-settings button{min-height:44px;width:100%;margin:5px 0}
+html[data-gc-theme] .gc-reminder-option{display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 0;font-size:13px}
+html[data-gc-theme] .gc-reminder-option input,html[data-gc-theme] .gc-repeat-days input{width:19px!important;height:19px!important;min-height:0!important;flex:none;margin:0;accent-color:#783f49}
+html[data-gc-theme] .gc-repeat-days{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+html[data-gc-theme] .gc-repeat-days label{display:flex;align-items:center;gap:5px;padding:8px;border:1px solid #783f49;border-radius:8px}
+html[data-gc-theme] .gc-repeat-days label:has(input:checked){background:var(--gc-selected)!important;color:var(--gc-selected-text)!important}
+}
