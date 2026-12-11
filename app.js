@@ -6422,8 +6422,27 @@ premium = async function(season){
    nav.append(challenge,training);root.prepend(nav);
    const frame=document.createElement('iframe');frame.title='Gym Club';frame.style.cssText='width:100%;height:80vh;border:0;border-radius:14px;display:none';
    nav.after(frame);
-   const toggle=active=>{document.body.classList.toggle('club-central-mode',active);document.body.classList.toggle('club-challenge-mode',!active);for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none'};
-   training.onclick=()=>{history.replaceState(null,'','/');if(frame.style.display==='block')return;frame.src='/training/?v=944&mode='+(profile.coach?'coach':'athlete');toggle(true)};
+   // The inner fixed navigation must fit in the actual visible viewport.
+   let frameObserver, resizeQueued=false;
+   function fitFrame(){
+     if(resizeQueued)return;resizeQueued=true;
+     requestAnimationFrame(()=>{resizeQueued=false;
+       if(!frame.isConnected||frame.style.display==='none')return;
+       if(!matchMedia('(max-width:850px)').matches){frame.style.removeProperty('--gc-frame-height');return}
+       const viewport=window.visualViewport?.height||window.innerHeight;
+       const documentTop=frame.getBoundingClientRect().top+window.scrollY;
+       const height=Math.max(180,Math.floor(viewport-documentTop-12));
+       const value=height+'px';if(frame.style.getPropertyValue('--gc-frame-height')!==value)frame.style.setProperty('--gc-frame-height',value);
+     });
+   }
+   window.addEventListener('resize',fitFrame);
+   window.visualViewport?.addEventListener('resize',fitFrame);
+   if(window.ResizeObserver){frameObserver=new ResizeObserver(fitFrame);frameObserver.observe(document.body);frameObserver.observe(root)}
+   const cleanFrame=new MutationObserver(()=>{if(!frame.isConnected){frameObserver?.disconnect();cleanFrame.disconnect();window.removeEventListener('resize',fitFrame);window.visualViewport?.removeEventListener('resize',fitFrame)}});
+   cleanFrame.observe(root,{childList:true});
+   frame.addEventListener('load',fitFrame);
+   const toggle=active=>{document.body.classList.toggle('club-central-mode',active);document.body.classList.toggle('club-challenge-mode',!active);for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none';if(active)fitFrame()};
+   training.onclick=()=>{history.replaceState(null,'','/');if(frame.style.display==='block')return;frame.src='/training/?v=945&mode='+(profile.coach?'coach':'athlete');toggle(true)};
    challenge.onclick=()=>{toggle(false);history.replaceState(null,'','/?module=challenge')};
    if(new URLSearchParams(location.search).get('module')!=='challenge')training.click();
  };
@@ -6453,3 +6472,6 @@ premium = async function(season){
 
 /* Approved EM SQUAD photographic header */
 {const style=document.createElement('style');style.textContent=`#gym-premium-header:not([hidden]){display:block!important;width:100%!important;max-width:none!important;padding:0!important;margin:0 auto 16px!important;border:0!important;position:relative!important;background:#000!important;border-radius:12px;overflow:visible!important}#gym-premium-header .club-photo-banner{display:block!important;width:100%!important;height:auto!important;max-width:none!important;object-fit:contain;border-radius:12px}#gym-premium-header .club-header-controls{position:absolute;top:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:2}#gym-premium-header .club-header-controls>button{flex:none;background:#783f49!important;color:#fff!important;border:1px solid #e9a5b6!important}body.gym-header-active .club-brand{display:none!important}#gym-premium-header[hidden]{display:none!important}@media(max-width:600px){#gym-premium-header .club-header-controls{top:6px;right:6px;gap:5px}#gym-premium-header .club-header-controls>button{width:32px!important;height:32px!important}#gym-premium-header .club-header-controls svg{width:18px;height:18px}}`;document.head.append(style);}
+
+/* Fit mobile training to visible space instead of a fixed minimum of 480px. */
+{const style=document.createElement('style');style.textContent='@media(max-width:850px){body.club-central-mode{padding:8px 10px 0!important}body.club-central-mode #app>iframe{height:var(--gc-frame-height,calc(100dvh - 180px))!important;min-height:180px!important;max-width:100%!important;vertical-align:top}body.club-central-mode #gym-premium-header:not([hidden]){margin-bottom:6px!important}body.club-central-mode #gym-premium-header .club-photo-banner{max-height:110px!important;object-fit:contain!important}body.club-central-mode #club-install-slot{margin:0!important}body.club-central-mode #gym-install{margin:4px auto!important;padding:7px 18px!important;min-height:36px!important}}';document.head.append(style);}
