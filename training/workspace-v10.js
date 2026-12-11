@@ -100,7 +100,7 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
   el('small','Treino de hoje',hero);el('h3',plan?'Treino '+letter:'Sem treino previsto',hero);
   if(plan&&p.modality)btn(hero,'Abrir treino',()=>perf(id,plan,letter,p.modality));else btn(hero,'Abrir atendimento',()=>openWorkout(p));
   const grid=el('div',null,section);grid.className='gc10-student-grid';
-  for(const [name,action] of [['Prescrição',()=>show('Prescrição','Todos',id)],['Evolução',()=>show('Histórico','Todos',id)],['Anamnese',()=>show('Anamnese','Todos',id)],['Avaliação',()=>show('Anamnese','Medidas',id)],['Histórico',()=>show('Histórico','Todos',id)],['Feedback',()=>openWorkout(p)]]){
+  for(const [name,action] of [['Prescrição',()=>show('Prescrição','Todos',id)],['Evolução',()=>show('Histórico','Todos',id)],['Anamnese',()=>show('Anamnese','Todos',id)],['Avaliação',()=>show('Avaliação','Todos',id)],['Histórico',()=>show('Histórico','Todos',id)],['Feedback',()=>openWorkout(p)]]){
     btn(grid,name,action);
   }
   const freq=el('article',null,section);el('h3','Frequência semanal',freq);
