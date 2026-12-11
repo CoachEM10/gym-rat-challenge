@@ -1,4 +1,5 @@
-/* Gym Club 10 — coach workspace, agenda and in-app alerts */
+/* Gym Club 10.1 — recurring appointments and reminder preferences */
+import {reminderSettings} from './reminders.js?v=1010';
 export const localDay=(d=new Date())=>d.toLocaleDateString('sv-SE');
 const dateTime=(v)=>new Date(v).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const hour=v=>new Date(v).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -7,6 +8,12 @@ export function appointmentRange(day,time,minutes){
  const start=new Date(day+'T'+time+':00');
  if(!Number.isFinite(start.getTime())||localDay(start)!==day||start.getHours()!==Number(time.slice(0,2))||start.getMinutes()!==Number(time.slice(3)))throw Error('Horário inválido.');
  return {starts_at:start.toISOString(),ends_at:new Date(start.getTime()+minutes*60000).toISOString()};
+}
+export function recurringDays(first,last,weekdays){
+ const begin=new Date(first+'T12:00:00'),end=new Date(last+'T12:00:00');
+ if(!Number.isFinite(+begin)||!Number.isFinite(+end)||localDay(begin)!==first||localDay(end)!==last||end<begin||end-begin>366*86400000||!weekdays.length||weekdays.some(n=>!Number.isInteger(n)||n<0||n>6))throw Error('Escolha dias da semana e um período de até 12 meses.');
+ const days=[];for(const d=new Date(begin);d<=end;d.setDate(d.getDate()+1))if(weekdays.includes(d.getDay()))days.push(localDay(d));
+ if(!days.length)throw Error('Não há datas que correspondam aos dias selecionados.');return days;
 }
 export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,people,plans,show,perf,plannedWorkout,coachStats}){
  const detail=(parent,title)=>{const d=el('details',null,parent);el('summary',title,d);return d};
@@ -30,7 +37,7 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,people,pl
    const start=new Date(day+'T00:00:00'),end=new Date(start);end.setDate(end.getDate()+1);
    list.replaceChildren();status.textContent='Carregando…';
    try{
-    let q=db.from('gc_appointments').select('id,athlete,starts_at,ends_at,status').gte('starts_at',start.toISOString()).lt('starts_at',end.toISOString()).order('starts_at');
+    let q=db.from('gc_appointments').select('id,athlete,starts_at,ends_at,status,series_id').gte('starts_at',start.toISOString()).lt('starts_at',end.toISOString()).order('starts_at');
     if(coach)q=q.eq('coach_id',user.id);else q=q.eq('athlete',user.id);
     if(chosen)q=q.eq('athlete',chosen);
     const rows=await run(q);if(token!==version||!panel.isConnected)return;
@@ -38,12 +45,18 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,people,pl
     for(const r of rows){
      const row=el('article',null,list);row.className='gc10-appointment';const p=people.find(x=>x.id===r.athlete);
      el('b',hour(r.starts_at)+' – '+hour(r.ends_at),row);el('p',coach?(p?.name||'Aluno'):'Personal',row);
-     el('small',({scheduled:'Agendado',completed:'Realizado',cancelled:'Cancelado'})[r.status],row);
+     el('small',({scheduled:'Agendado',completed:'Realizado',cancelled:'Cancelado'})[r.status]+(r.series_id?' · Recorrente':''),row);
      if(coach&&p&&r.status==='scheduled'){
       const tools=el('div',null,row);tools.className='gc10-actions';
       btn(tools,'Abrir aluno',()=>openPerson(p));
       btn(tools,'Realizado',async()=>{await run(db.from('gc_appointments').update({status:'completed'}).eq('id',r.id));await draw()});
-      btn(tools,'Cancelar',async()=>{if(!confirm('Cancelar este horário?'))return;await run(db.from('gc_appointments').update({status:'cancelled'}).eq('id',r.id));await draw()});
+      btn(tools,'Cancelar',async()=>{if(!confirm('Cancelar somente este horário?'))return;await run(db.from('gc_appointments').update({status:'cancelled'}).eq('id',r.id));await draw()});
+      const edit=detail(row,'Alterar horário');
+      const editDate=field(edit,'Data','date',localDay(new Date(r.starts_at)));
+      const editTime=field(edit,'Horário','time',hour(r.starts_at));
+      const editDuration=field(edit,'Duração (min)','number',String((Date.parse(r.ends_at)-Date.parse(r.starts_at))/60000));
+      btn(edit,'Salvar alteração',async()=>{const range=appointmentRange(editDate.value,editTime.value,+editDuration.value);const result=await db.from('gc_appointments').update(range).eq('id',r.id);if(result.error){if(result.error.code==='23P01')throw Error('Esse horário coincide com outro atendimento.');throw Error(result.error.message)}date.value=editDate.value;await draw()});
+      if(r.series_id)btn(edit,'Cancelar esta e próximas ocorrências',async()=>{if(!confirm('Cancelar este atendimento e os seguintes desta série? Os anteriores serão preservados.'))return;await run(db.from('gc_appointments').update({status:'cancelled'}).eq('series_id',r.series_id).eq('status','scheduled').gte('starts_at',r.starts_at));await draw()});
      }
     }
     if(!rows.length)el('p','Nenhum atendimento agendado nesta data.',list);
@@ -53,11 +66,20 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,people,pl
    const form=detail(panel,'+ Agendar atendimento');const eligible=people.filter(p=>p.modality==='personal');
    const pick=sel(form,'Aluno',[['','Selecione'],...eligible.map(p=>[p.id,p.name])]);if(chosen&&eligible.some(p=>p.id===chosen))pick.value=chosen;
    const time=field(form,'Horário','time','08:00');const duration=field(form,'Duração (min)','number','60');duration.min=15;duration.max=240;
+   const repeat=detail(form,'Repetir semanalmente (opcional)');
+   const last=field(repeat,'Repetir até','date');
+   const choices=el('div',null,repeat);choices.className='gc-repeat-days';
+   const inputs=[];
+   for(const [n,label] of [[1,'Seg'],[2,'Ter'],[3,'Qua'],[4,'Qui'],[5,'Sex'],[6,'Sáb'],[0,'Dom']]){const wrap=el('label',null,choices);const input=el('input',null,wrap);input.type='checkbox';wrap.append(label);inputs.push({n,input})}
+   el('small','Ao abrir a repetição, selecione os dias e a data final. Feche para salvar apenas um atendimento.',repeat);
    btn(form,'Salvar horário',async()=>{if(!eligible.some(p=>p.id===pick.value))throw Error('Selecione um aluno de Personal.');
-    const range=appointmentRange(date.value,time.value,+duration.value);
-    const result=await db.from('gc_appointments').insert({athlete:pick.value,...range});
-    if(result.error){if(result.error.code==='23P01')throw Error('Esse horário coincide com outro atendimento.');throw Error(result.error.message)}
-    form.open=false;await draw();
+    const dates=repeat.open?recurringDays(date.value,last.value,inputs.filter(x=>x.input.checked).map(x=>x.n)):[date.value];
+    const series=repeat.open?crypto.randomUUID():null;
+    const rows=dates.map(d=>({athlete:pick.value,series_id:series,...appointmentRange(d,time.value,+duration.value)}));
+    if(rows.length>1&&!confirm('Criar '+rows.length+' atendimentos recorrentes?'))return;
+    const result=await db.from('gc_appointments').insert(rows);
+    if(result.error){if(result.error.code==='23P01')throw Error('Existe conflito em pelo menos um horário. Nenhum atendimento deste lote foi criado.');throw Error(result.error.message)}
+    repeat.open=false;form.open=false;await draw();
    });
   }
   date.onchange=draw;await draw();return panel;
@@ -105,7 +127,8 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,people,pl
   const from=new Date();const to=new Date(from.getTime()+24*3600000);let q=db.from('gc_appointments').select('athlete,starts_at').eq('status','scheduled').gte('starts_at',from.toISOString()).lt('starts_at',to.toISOString()).order('starts_at').limit(5);q=coach?q.eq('coach_id',user.id):q.eq('athlete',user.id);
   const rows=await run(q);if(!panel.isConnected)return;
   for(const r of rows)el('p','Próximo atendimento · '+dateTime(r.starts_at)+(coach?' · '+(people.find(p=>p.id===r.athlete)?.name||'Aluno'):''),panel);
-  el('small','Atualizadas ao abrir a Central. Alertas internos, sem envio de push.',panel);
+  el('small','Alertas internos atualizados ao abrir a Central.',panel);
+  await reminderSettings({db,run,el,btn,user,coach,parent:panel}).catch(e=>el('p','Configurações de lembrete indisponíveis: '+e.message,panel));
  }
  return {student,appointments,alerts,getFavorites};
 }
