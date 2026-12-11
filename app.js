@@ -8,7 +8,7 @@ const run=async q=>{let {data,error}=await q;if(error)throw Error(error.message)
 const btn=(p,t,fn)=>{let b=el('button',t,p);b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){alert(e.message)}finally{b.disabled=false}};return b};
 const select=(p,values)=>{let s=el('select',undefined,p);for(let [v,t] of values){let o=el('option',t,s);o.value=v}return s};
 const section=t=>{let s=el('section');el('h2',t,s);return s};
-async function start(){root.replaceChildren();user=(await db.auth.getSession()).data.session?.user;if(!user){let s=section('Acesso individual'),e=field(s,'email','E-mail'),p=field(s,'password','Senha');btn(s,'Entrar',async()=>{await run(db.auth.signInWithPassword({email:e.value,password:p.value}));await start()});btn(s,'Primeiro acesso / recuperar senha',async()=>{await run(db.auth.resetPasswordForEmail(e.value,{redirectTo:location.origin+location.pathname}));alert('Confira seu e-mail')});return}profile=await run(db.from('profiles').select('*').eq('id',user.id).maybeSingle());if(!profile){el('p','Aguardando cadastro pelo treinador.');btn(root,'Sair',async()=>{await db.auth.signOut();start()});return}await home()}
+async function start(){delete root.dataset.gcReady;document.body.classList.remove('club-central-mode','club-challenge-mode');root.replaceChildren();profile=null;user=(await db.auth.getSession()).data.session?.user;if(!user){let s=section('Acesso individual'),e=field(s,'email','E-mail'),p=field(s,'password','Senha');btn(s,'Entrar',async()=>{await run(db.auth.signInWithPassword({email:e.value,password:p.value}));await start()});btn(s,'Primeiro acesso / recuperar senha',async()=>{await run(db.auth.resetPasswordForEmail(e.value,{redirectTo:location.origin+location.pathname}));alert('Confira seu e-mail')});return}profile=await run(db.from('profiles').select('*').eq('id',user.id).maybeSingle());if(!profile){el('p','Aguardando cadastro pelo treinador.');btn(root,'Sair',async()=>{await db.auth.signOut();start()});return}await home()}
 let gymHomeLoading = false;
 
 async function home(){
@@ -4305,7 +4305,7 @@ premium = async function(season){
     const title=document.createElement('strong');title.textContent=profile?.name||'Meu perfil';menu.append(title);
     const email=document.createElement('small');email.textContent=user?.email||'';menu.append(email);
     const action=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;menu.append(b)};
-    action('Meu perfil e foto',()=>{menu.remove();document.querySelector('#gr6-switch button')?.click();openHeaderPanel(profilePattern)});
+    action('Meu perfil e foto',async()=>{menu.remove();const go=document.querySelector('#gr6-switch button');if(go&&document.body.classList.contains('club-central-mode'))await go.onclick();openHeaderPanel(profilePattern)});
     action('Aparência',()=>{menu.remove();window.GymClubAppearance.open()});
     action('Alterar senha',async()=>{try{const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin+'/'});if(error)throw error;alert('Confira seu e-mail para redefinir a senha.')}catch(e){alert(e.message)}});
     action('Sair do aplicativo',async()=>{const {error}=await db.auth.signOut();if(error){alert(error.message);return}location.assign('/')});
@@ -4313,7 +4313,11 @@ premium = async function(season){
   };
 
   bell.onclick = ()=>{
-    document.querySelector('#gr6-switch button')?.click();
+    if(document.body.classList.contains('club-central-mode')){
+      const frame=root.querySelector('iframe');
+      try{const panel=frame?.contentDocument?.querySelector('.gc10-alerts');if(panel){panel.scrollIntoView({behavior:'smooth',block:'start'});return}}catch{}
+      return;
+    }
     openHeaderPanel(notificationPattern);
   };
 
@@ -4402,11 +4406,9 @@ premium = async function(season){
       'gym-header-active',visible
     );
 
-    avatar.disabled =
-      !findHeaderPanel(profilePattern);
+    avatar.disabled = !profile || (!document.body.classList.contains('club-central-mode') && !findHeaderPanel(profilePattern));
 
-    bell.disabled =
-      !findHeaderPanel(notificationPattern);
+    bell.disabled = !profile || (!document.body.classList.contains('club-central-mode') && !findHeaderPanel(notificationPattern));
 
     if(!visible){
 
@@ -5799,7 +5801,7 @@ premium = async function(season){
   };
 
   start().catch(error=>{
-    el('p',error.message);
+    el('p',error.message);root.dataset.gcReady='error';
   });
 
 })();
@@ -6412,9 +6414,14 @@ premium = async function(season){
 (function(){
  const previousHome=home;
  home=async function(){
-   await previousHome();
-   if(user&&profile)window.GymClubAppearance?.setAccount(user.id);
-   if(!user||!profile||root.querySelector('#gr6-switch'))return;
+   if(!user||!profile)return;
+   window.GymClubAppearance?.setAccount(user.id);
+   const wantsChallenge=new URLSearchParams(location.search).get('module')==='challenge';
+   delete root.dataset.gcReady;
+   document.body.classList.toggle('club-central-mode',!wantsChallenge);
+   document.body.classList.toggle('club-challenge-mode',wantsChallenge);
+   if(wantsChallenge){await previousHome()}else{root.replaceChildren()}
+   if(root.querySelector('#gr6-switch'))return;
    const nav=document.createElement('div');nav.id='gr6-switch';
    nav.style.cssText='display:flex;gap:8px;margin:12px 0;flex-wrap:wrap';
    const challenge=document.createElement('button'),training=document.createElement('button');
@@ -6441,10 +6448,23 @@ premium = async function(season){
    const cleanFrame=new MutationObserver(()=>{if(!frame.isConnected){frameObserver?.disconnect();cleanFrame.disconnect();window.removeEventListener('resize',fitFrame);window.visualViewport?.removeEventListener('resize',fitFrame)}});
    cleanFrame.observe(root,{childList:true});
    frame.addEventListener('load',fitFrame);
+   const onCentralReady=event=>{
+     if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.type!=='gc-central-ready'||!frame.isConnected)return;
+     root.dataset.gcReady='central';
+     fitFrame();
+     window.removeEventListener('message',onCentralReady);
+   };
+   window.addEventListener('message',onCentralReady);
+   const removeReadyListener=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener('message',onCentralReady);removeReadyListener.disconnect()}});
+   removeReadyListener.observe(root,{childList:true});
    const toggle=active=>{document.body.classList.toggle('club-central-mode',active);document.body.classList.toggle('club-challenge-mode',!active);for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none';if(active)fitFrame()};
-   training.onclick=()=>{history.replaceState(null,'','/');if(frame.style.display==='block')return;frame.src='/training/?v=1000&mode='+(profile.coach?'coach':'athlete');toggle(true)};
-   challenge.onclick=()=>{toggle(false);history.replaceState(null,'','/?module=challenge')};
-   if(new URLSearchParams(location.search).get('module')!=='challenge')training.click();
+   training.onclick=()=>{history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=1001&mode='+(profile.coach?'coach':'athlete');toggle(true)};
+   challenge.onclick=async()=>{
+     if(document.body.classList.contains('club-challenge-mode'))return;
+     history.replaceState(null,'','/?module=challenge');
+     await home();
+   };
+   if(!wantsChallenge)training.click();else{toggle(false);root.dataset.gcReady='challenge'}
  };
 })();
 
