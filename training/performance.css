@@ -50,3 +50,46 @@ main .assign-label{display:none}
 .modality.consultoria{color:white;background:#343237}
 .modality.pending{background:#ffe0bf;color:#752f10}
 .hero>button{display:inline-block;max-width:100%;font-size:14px}
+
+/* Gym Club 9.0 — Premium Performance */
+:root{color-scheme:dark;--paper:#090909;--wine:#783f49;--deep:#51232e;--ink:#f4f1eb;--line:#3e3439;--gold:#e8d6b8;--surface:#18181b;--muted:#bcb7b4;--success:#32ba75}
+html,body{background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;scrollbar-color:var(--wine) var(--paper)}
+aside,nav{background:#100e10;color:var(--ink);border-color:var(--line)}
+main{color:var(--ink)}
+h1,h2,h3,section h2,.metric strong,.person b{color:var(--gold)}
+small,label,.anam-note,.build-label{color:var(--muted)}
+section,article,.metric,.gc article{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:14px;box-shadow:none}
+button,input,select,textarea,.anam-fields textarea,.gc input:not([type=checkbox]),.gc select{font:inherit;background:#201d20;color:var(--ink);border:1px solid #625259;border-radius:10px;min-height:44px}
+button{cursor:pointer;transition:background .18s,border-color .18s,transform .18s;background:var(--deep);border-color:var(--wine);color:var(--ink)}
+button:hover{border-color:var(--gold)}button:active{transform:scale(.985)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.5}
+nav button{color:var(--muted);background:transparent;border-color:transparent}nav button.active{background:var(--deep);color:var(--gold);border-color:var(--wine)}
+nav button:hover{background:#2b2025;color:var(--gold)}nav .more-menu{background:#191619;border-color:var(--line)}
+.club-logo{background:#090909;color:var(--gold);border:1px solid var(--line);padding:12px}.club-logo img{display:block;width:80px;height:80px;margin:auto;object-fit:contain}.club-logo strong,.club-logo strong span{color:var(--gold)}.club-logo small{color:var(--muted)}
+.hero,.gc .lead{background:linear-gradient(120deg,#51232e,#21191f);border:1px solid #783f49;box-shadow:none;color:var(--ink)}
+.hero strong{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.08em;font-weight:800;color:var(--gold);font-style:normal}
+.hero h2,.hero small{color:var(--ink)}.hero>button:first-of-type,.hero>button,.gc button.go,.gc button[aria-pressed=true],.anam-save,.anam-tabs button.active{background:var(--gold);color:#21181b;border-color:var(--gold);font-weight:750}
+.metric i,.actions i,.brandmark,.subnav{color:var(--gold)}.metric i svg,.actions i svg{stroke:var(--gold)}.metric strong{font-variant-numeric:tabular-nums}
+.actions button{background:#211c20;color:var(--gold);border-color:var(--line)}.actions button:hover{background:var(--deep)}
+.ring span{background:var(--surface);color:var(--gold)}.person{border-color:var(--line)}
+.enroll small,.bulk-mode summary{color:var(--muted)}.bulk-mode,.enroll .groups button:last-child{background:#241c20;color:var(--gold);border-color:var(--wine)}
+.exercise-search{background:var(--wine);border-color:#ab7380}.exercise-search input{color:white!important}.exercise-collapse>summary,.exercise-item[open]{background:#211b20;color:var(--gold)}
+.exercise-item>summary::after,.exercise-collapse>summary::after{color:var(--gold)}
+.avatar-editor{background:var(--surface);color:var(--gold)}.avatar-editor label{color:var(--muted)}.coach-mark{border:2px solid #f4f1eb}
+html,*{scrollbar-color:var(--wine) #101010}*::-webkit-scrollbar-track{background:#101010}*::-webkit-scrollbar-thumb{background:var(--wine);border-color:#101010}
+progress,video,.bar,.chartbar{accent-color:var(--gold)}.cardio-clock{color:var(--gold)}
+.gc{--hot:var(--gold);--muted:#cbbfc2}.gc h2,.gc h3,.gc .eyebrow,.gc .tile b{color:var(--gold)}
+.gc button{background:var(--deep);border-color:var(--wine)}.gc .stars button.lit{color:var(--gold)}.gc .stars button:not(.lit){color:#a49a9e}
+.gc .tile,.gc details{background:#191619;border-color:var(--line)}.gc .live{background:#24191f;border:1px solid var(--wine);color:var(--gold);font-variant-numeric:tabular-nums}
+.gc .live-set{grid-template-columns:44px minmax(55px,.8fr) minmax(70px,1fr) minmax(70px,1fr) minmax(48px,.65fr);gap:8px;align-items:center;border:1px solid var(--line);padding:8px;border-radius:10px;margin:6px 0}
+.gc .live-set label:last-child{grid-column:auto}.gc .live-set label{font-size:11px;margin:0;color:var(--muted);min-width:0}.gc .live-set input{width:100%;margin:4px 0 0;padding:8px;min-width:0;text-align:center;font-variant-numeric:tabular-nums}
+.gc .live-set .set-complete{appearance:none;width:32px;height:32px;min-height:32px;margin:0;align-self:center;border-radius:50%;background:#161416;border:2px solid #97838b;cursor:pointer;display:grid;place-items:center}
+.gc .live-set .set-complete:checked{background:var(--success);border-color:var(--success)}.gc .set-complete:checked::after{content:"✓";font-size:19px;color:#07150d;font-weight:900}.gc .live-set:has(.set-complete:checked){border-color:#32ba75;background:#18261e}
+.gc .set-number{font-weight:700;color:var(--gold);font-size:13px}.gc .previous-workout{border-color:var(--wine);background:#281b23}.gc .history-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:8px}.gc .history-grid span{display:block;background:#161416;border-radius:8px;padding:9px;font-size:13px;color:var(--gold)}
+.gc .finish-session{position:sticky;bottom:0;z-index:4;width:100%;background:var(--gold);color:#21181b;font-weight:800;border-color:var(--gold)}
+.gc .weekly-session{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.gc .weekly-session button{min-width:0;padding:7px 2px;margin:0;font-size:11px;white-space:normal}.gc .weekly-session button[aria-current=date]{border-color:var(--gold)}
+.gc .session-clock{position:sticky;top:52px;z-index:2;background:#24191f;color:var(--gold);padding:8px;border-radius:8px;font-variant-numeric:tabular-nums}
+@media(max-width:850px){main{padding:12px 12px 92px}.club-logo img{width:48px;height:48px}.club-logo{display:flex;align-items:center;justify-content:center;gap:10px}.club-logo img{margin:0}.gc .finish-session{bottom:72px}.gc .live-set{grid-template-columns:36px 42px minmax(0,1fr) minmax(0,1fr) minmax(0,.7fr);gap:4px;padding:5px}.gc .live-set input{padding:5px 2px}.gc .set-number{font-size:11px}.gc .live-set .set-complete{width:29px;height:29px;min-height:29px}.gc .weekly-session button{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media print{body,main,section,article,.gc,.gc article{background:white!important;color:black!important}h1,h2,h3,small,p,label,.gc h2,.gc h3,.gc p,.gc small{color:black!important}}
