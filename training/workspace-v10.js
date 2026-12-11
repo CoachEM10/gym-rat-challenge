@@ -15,7 +15,7 @@ export function recurringDays(first,last,weekdays){
  const days=[];for(const d=new Date(begin);d<=end;d.setDate(d.getDate()+1))if(weekdays.includes(d.getDay()))days.push(localDay(d));
  if(!days.length)throw Error('Não há datas que correspondam aos dias selecionados.');return days;
 }
-export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,people,plans,show,perf,plannedWorkout,coachStats}){
+export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModality,people,plans,show,perf,plannedWorkout,coachStats}){
  const detail=(parent,title)=>{const d=el('details',null,parent);el('summary',title,d);return d};
  const mode=p=>p.modality==='consultoria'?'Consultoria':'Personal';
  const openPerson=p=>show('Aluno','Todos',p.id);
@@ -23,7 +23,8 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,people,pl
  const findPlan=(id,date)=>plans.find(p=>p.athlete===id&&plannedWorkout(p,date));
  const getFavorites=()=>run(db.from('gc_favorites').select('athlete').eq('coach_id',user.id));
  async function appointments(parent,chosen=null){
-  const panel=el('section',null,parent);panel.className='gc10-agenda';el('h2',coach?'Agenda de atendimento':'Meus atendimentos',panel);
+  if(!coach&&ownModality!=='personal')return null;
+  const panel=el('section',null,parent);panel.className='gc10-agenda';el('h2',coach?'Agenda de atendimento':'Meus atendimentos',panel);if(!coach)el('small','Horários definidos pelo seu personal trainer. Consulte aqui seus atendimentos.',panel);
   const toolbar=el('div',null,panel);toolbar.className='gc10-toolbar';
   const previous=btn(toolbar,'‹',()=>move(-1));previous.setAttribute('aria-label','Dia anterior');
   const date=el('input',null,toolbar);date.type='date';date.value=localDay();date.setAttribute('aria-label','Data do atendimento');
@@ -124,11 +125,13 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,people,pl
    const reviews=await run(db.from('gc_followup').select('created_at').eq('athlete',user.id).eq('kind','review').gte('created_at',new Date(Date.now()-7*86400000).toISOString()).limit(1));
    if(reviews.length)btn(panel,'Orientação recente do treinador',()=>show('Performance'));
   }
+  if(coach||ownModality==='personal'){
   const from=new Date();const to=new Date(from.getTime()+24*3600000);let q=db.from('gc_appointments').select('athlete,starts_at').eq('status','scheduled').gte('starts_at',from.toISOString()).lt('starts_at',to.toISOString()).order('starts_at').limit(5);q=coach?q.eq('coach_id',user.id):q.eq('athlete',user.id);
   const rows=await run(q);if(!panel.isConnected)return;
-  for(const r of rows)el('p','Próximo atendimento · '+dateTime(r.starts_at)+(coach?' · '+(people.find(p=>p.id===r.athlete)?.name||'Aluno'):''),panel);
+  for(const r of rows.filter(r=>!coach||people.some(p=>p.id===r.athlete&&p.modality==='personal')))el('p','Próximo atendimento · '+dateTime(r.starts_at)+(coach?' · '+(people.find(p=>p.id===r.athlete)?.name||'Aluno'):''),panel);
+  }
   el('small','Alertas internos atualizados ao abrir a Central.',panel);
-  await reminderSettings({db,run,el,btn,user,coach,parent:panel}).catch(e=>el('p','Configurações de lembrete indisponíveis: '+e.message,panel));
+  if(coach||ownModality==='personal')await reminderSettings({db,run,el,btn,user,coach,parent:panel}).catch(e=>el('p','Configurações de lembrete indisponíveis: '+e.message,panel));
  }
  return {student,appointments,alerts,getFavorites};
 }
