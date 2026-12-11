@@ -190,3 +190,5 @@ html[data-gc-theme] .gc-session .session-clock{font-variant-numeric:tabular-nums
 html[data-gc-theme] .gc-session progress{height:10px;width:100%}
 html[data-gc-theme] .gc-session-extras:not([open]){padding:6px 12px}
 }
+
+@media screen{html[data-gc-theme] .gc-today-shortcut{border:1px solid #e8d6b8!important;background:#51232e!important;color:#fff!important}html[data-gc-theme] .gc-today-shortcut button{border:1px solid #e8d6b8!important;min-height:44px;width:100%;margin:10px 0 0}}
