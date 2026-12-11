@@ -34,11 +34,11 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  const signed=async path=>(await run(bucket.createSignedUrl(path,1800))).signedUrl
  async function open(id=coach?'':user.id,plan,letter,month=now().slice(0,7)){
  main.replaceChildren();window.scrollTo(0,0)
- const s=sec('Performance');s.className='gc'
+ const s=sec(coach?(modality==='personal'?'Personal':'Consultoria'):'Meu treino');s.className='gc gc-focused'
  const hero=box(s,'lead')
- box(hero,'eyebrow','EM SQUAD   /   GYM CLUB 9.4')
+ hero.classList.add('gc-modality-header')
  const personal=modality==='personal'
- el('h3',coach?(personal?'Modo Personal':'Consultoria'):'Meu acompanhamento',hero)
+ el('h3',coach?(personal?'Atendimento presencial':'Acompanhamento online'):'Meu acompanhamento',hero)
  const types=await run(db.from('gc_attendance').select('athlete,modality'))
  if(!s.isConnected)return
  const assigned=new Map(types.map(t=>[t.athlete,t.modality]))
@@ -50,7 +50,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  btn(hero,'Classificar alunos',()=>show('Alunos','Sem modalidade'))
  return
  }
- let pick=sel(hero,'Aluno',[['','Selecione o aluno'],...eligible.map(p=>[p.id,p.name])])
+ let pick=sel(hero,'Aluno',[['','Selecione o aluno'],...eligible.map(p=>[p.id,p.name])]);pick.classList.add('gc-athlete-select')
  pick.value=id;pick.onchange=()=>open(pick.value).catch(e=>alert(e.message))
  if(!id)return
  }
@@ -68,8 +68,8 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  const name=profile?.name||'Aluno'
  el('p',name+' · '+(history.length?'Última sessão em '+date(history[0].performed_at):'Primeira sessão por registrar'),hero)
  watchDrafts({db,athlete:id,author:user.id,parent:s,el})
- const ch=group(s,'01   /   Como você está hoje?')
- ch.open=!check
+ const ch=group(s,check?'Disposição · registrada':'Registrar disposição de hoje')
+ ch.open=false
  const scores=labels.map((t,i)=>Number(check?.scores?.[i])||0)
  labels.forEach((t,i)=>{
  let row=box(ch,'stars');el('span',t,row);let stars=el('div',null,row)
@@ -80,11 +80,11 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  let context=field(ch,'O que precisamos ajustar hoje?','text',check?.context||'')
  action(ch,'Salvar disposição',async()=>{if(scores.includes(0))throw Error('Avalie os cinco itens.');await save('check',{scores,context:context.value});return open(id,plan,letter,month)})
  if(check?.scores?.length===5)el('p',labels.map((l,i)=>l+' '+check.scores[i]+'/5').join(' · ')+' — '+(check.context||'')+(check.scores.some(v=>v<=2)?' Converse sobre os itens baixos antes de iniciar.':''),s)
- let start=box(s,'lead');box(start,'eyebrow','02   /   SESSÃO DO DIA')
+ let start=box(s,'lead');start.classList.add('gc-today');el('h3','Treino do dia',start);s.insertBefore(start,ch)
  const mode=assigned.get(id)==='personal'?'Presencial':assigned.get(id)==='consultoria'?'Online':'Sem modalidade'
  el('p','Atendimento · '+mode,start)
  const daily=list('review').find(r=>r.payload.forDay===now())?.payload
- const goal=field(start,'Objetivo e ajustes combinados','text',daily?.goal||'')
+ const goal=coach?field(start,'Objetivo do dia','text',daily?.goal||''):{value:daily?.goal||''}
  if(coach)btn(start,'Enviar objetivo do dia',async()=>{
  if(!goal.value.trim())throw Error('Escreva a orientação de hoje.')
  await save('review',{forDay:now(),goal:goal.value});el('p','Objetivo disponível na próxima abertura pelo aluno.',start)
@@ -121,7 +121,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  }}
  if(!count){el('p','Nenhuma ficha ativa para hoje.',start);if(coach)btn(start,'Criar prescrição',()=>show('Prescrição','Todos',id))}
  function media(parent){
- const panel=group(parent,'03   /   Vídeos, fotos e correções')
+ const panel=group(parent,'Vídeos, fotos e correções')
  el('p','Use imagens autorizadas. Acesso restrito ao aluno e ao treinador. Até 50 MB por arquivo.',panel)
  const note=field(panel,'Exercício ou descrição')
  const library=el('div',null,panel)
