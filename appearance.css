@@ -192,3 +192,42 @@ html[data-gc-theme] .gc-session-extras:not([open]){padding:6px 12px}
 }
 
 @media screen{html[data-gc-theme] .gc-today-shortcut{border:1px solid #e8d6b8!important;background:#51232e!important;color:#fff!important}html[data-gc-theme] .gc-today-shortcut button{border:1px solid #e8d6b8!important;min-height:44px;width:100%;margin:10px 0 0}}
+
+/* 9.4.5 — dedicated profile row and raised, safe-area-aware navigation. */
+@media screen{
+html[data-gc-theme] .hero.gc-central-hero{display:flex;flex-direction:column;justify-content:flex-start;min-height:0;padding:16px!important;overflow:visible}
+html[data-gc-theme] .gc-hero-header{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0}
+html[data-gc-theme] .gc-hero-intro{flex:1;min-width:0}
+html[data-gc-theme] .gc-hero-intro strong{display:block;max-width:none;font-size:clamp(24px,4vw,34px);line-height:1.1}
+html[data-gc-theme] .gc-hero-intro h2{font-size:clamp(17px,3vw,24px);line-height:1.2;margin:6px 0 4px;overflow-wrap:anywhere}
+html[data-gc-theme] .gc-hero-intro small{display:block;font-size:10px;line-height:1.35}
+html[data-gc-theme] .gc-hero-header .coach-brand{position:static;inset:auto;display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 auto}
+html[data-gc-theme] .gc-hero-header .coach-mark{width:52px;height:52px;border:2px solid #fff!important}
+html[data-gc-theme] .gc-hero-header .coach-mark img{object-fit:cover}
+html[data-gc-theme] .gc-hero-header .coach-photo-button{font-size:11px;min-height:36px;white-space:nowrap;padding:5px 8px;margin:0;border:1px solid #e8d6b8!important}
+html[data-gc-theme] .gc-central-hero .gc-access-grid{width:100%;max-width:none;margin:14px 0 0;gap:8px}
+html[data-gc-theme] .gc-central-hero .gc-access-card{min-height:64px;padding:10px}
+@media(max-width:850px){
+html[data-gc-theme]{--gc-nav-lift:calc(18px + env(safe-area-inset-bottom,0px));--gc-nav-height:70px}
+html[data-gc-theme] body:has(aside>#nav){padding-bottom:0!important}
+html[data-gc-theme] body:has(aside>#nav) main{padding-bottom:calc(var(--gc-nav-height) + var(--gc-nav-lift) + 20px)!important;scroll-padding-bottom:calc(var(--gc-nav-height) + var(--gc-nav-lift))}
+html[data-gc-theme] aside>#nav{position:fixed;left:10px;right:10px;bottom:var(--gc-nav-lift);width:auto;max-width:none;z-index:1000;padding:6px 8px!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-height:var(--gc-nav-height);border:1px solid #783f49!important;border-radius:16px;box-shadow:0 4px 16px #0004;overflow:visible;margin:0}
+html[data-gc-theme] aside>#nav>button{min-height:54px;min-width:0;margin:0;padding:5px 2px;font-size:12px;font-weight:650;line-height:1.2;border-radius:10px}
+html[data-gc-theme] aside>#nav>button svg{width:23px;height:23px;margin:0 auto 5px;display:block;flex:none}
+html[data-gc-theme] aside>#nav .more-menu{right:0;bottom:calc(100% + 8px);max-height:min(55dvh,360px);width:min(270px,calc(100vw - 20px));border:1px solid #783f49!important}
+html[data-gc-theme] .gc .finish-session{bottom:calc(var(--gc-nav-lift) + var(--gc-nav-height) + 8px);z-index:5}
+html[data-gc-theme] body.club-challenge-mode #gym-bottom-nav{bottom:var(--gc-nav-lift)!important;width:calc(100% - 20px);border:1px solid #783f49!important;border-radius:16px;padding:6px 4px!important}
+html[data-gc-theme] body.club-challenge-mode #gym-bottom-nav button{color:#fff!important;font-size:11px!important}
+html[data-gc-theme] body.club-challenge-mode.gym-nav-active{padding-bottom:calc(var(--gc-nav-lift) + 90px)!important}
+}
+@media(max-width:550px){
+html[data-gc-theme] .hero.gc-central-hero{padding:12px!important}
+html[data-gc-theme] .gc-hero-header{gap:8px}
+html[data-gc-theme] .gc-central-hero .gc-access-card{padding:8px 6px;min-height:60px;gap:5px}
+html[data-gc-theme] .gc-central-hero .gc-access-icon{width:24px;height:24px;flex-basis:24px}
+html[data-gc-theme] .gc-central-hero .gc-access-copy b{font-size:13px;overflow-wrap:anywhere}
+html[data-gc-theme] .gc-central-hero .gc-access-copy small{font-size:10px}
+html[data-gc-theme] .gc-central-hero .gc-access-arrow{font-size:16px}
+}
+@media(max-width:340px){html[data-gc-theme] .gc-central-hero .gc-access-grid{grid-template-columns:1fr}}
+}
