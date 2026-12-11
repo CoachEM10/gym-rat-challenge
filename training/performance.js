@@ -106,6 +106,9 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  if(letter&&d!==letter)continue
  count++
  let a=group(start,p.title+' · Treino '+d);a.open=!!letter||count===1
+ const previous=history.find(r=>r.plan_id===p.id&&r.performance?.day===d)||history.find(r=>r.performance?.day===d);
+ if(previous){let report=group(a,'Treino anterior · '+date(previous.performed_at));report.className='previous-workout';report.open=true;el('p',fmt(total([previous]).volume)+' kg de volume válido',report);for(let x of previous.sets||[])el('small',x.name+' · '+(x.kind==='cardio'?Math.round(x.seconds/60)+' min':x.reps+' reps × '+x.kg+' kg'),box(report,'history-line'));}
+
  for(let x of items.filter(x=>x.day===d)){
  el('h3',x.name,a);el('small',x.kind==='cardio'?'Cardio':x.sets+' × '+x.reps+' · RIR '+(x.rir??'—')+' '+target(x,history),a)
  }
