@@ -156,3 +156,37 @@ html[data-gc-theme] .gc-compact-metric strong{font-size:22px}
 }
 @media(max-width:340px){html[data-gc-theme] .gc-access-grid{grid-template-columns:1fr}}
 }
+
+/* 9.4.4 — daily agenda and single-exercise focus. */
+@media screen{
+html[data-gc-theme] .gc-daily-agenda{padding:14px;border:1px solid var(--gc-border)!important}
+html[data-gc-theme] .gc-daily-agenda h2{margin:0 0 12px}
+html[data-gc-theme] .gc-agenda-toolbar{display:grid;grid-template-columns:40px minmax(0,1fr) 40px auto;align-items:center;gap:6px;margin-bottom:8px}
+html[data-gc-theme] .gc-agenda-toolbar input{min-width:0;width:100%;margin:0;padding:8px;font-size:14px}
+html[data-gc-theme] .gc-agenda-toolbar button{min-height:44px;margin:0;padding:6px 9px}
+html[data-gc-theme] .gc-agenda-toolbar button:first-child,html[data-gc-theme] .gc-agenda-toolbar button:nth-child(3){font-size:24px}
+html[data-gc-theme] .gc-agenda-list{display:grid;gap:7px;margin-top:12px}
+html[data-gc-theme] .gc-agenda-count{margin:0 0 4px;font-size:13px;font-weight:700}
+html[data-gc-theme] .gc-agenda-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid var(--gc-border);border-radius:10px;background:var(--gc-card);color:var(--gc-text)}
+html[data-gc-theme] .gc-agenda-row>div{min-width:0;overflow-wrap:anywhere}
+html[data-gc-theme] .gc-agenda-row b,html[data-gc-theme] .gc-agenda-row small{display:block}
+html[data-gc-theme] .gc-agenda-row small{font-size:12px;margin-top:3px}
+html[data-gc-theme] .gc-agenda-row button.gc-agenda-action{flex:none;margin:0;min-height:42px;padding:8px 10px;font-size:12px}
+html[data-gc-theme] .gc-agenda-done{border-color:var(--gc-green)!important}
+html[data-gc-theme] .gc-session .gc-focus-bar{display:flex;justify-content:flex-end;margin:4px 0}
+html[data-gc-theme] .gc-session .gc-focus-bar button{min-height:44px;border:1px solid var(--gc-border)!important;background:var(--gc-card)!important;color:var(--gc-text)!important;font-size:13px;margin:0}
+html[data-gc-theme] .gc-focus-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;margin:8px 0}
+html[data-gc-theme] .gc-focus-nav span{text-align:center;font-size:12px;font-weight:700}
+html[data-gc-theme] .gc-focus-nav button{padding:8px 5px;min-height:44px;margin:0;font-size:12px}
+html[data-gc-theme] .gc-focus-nav button.gc-next-ready:not(:disabled){outline:2px solid var(--gc-green);outline-offset:2px}
+html[data-gc-theme] .gc-focus-nav button:disabled{background:var(--gc-card)!important;color:var(--gc-text)!important;opacity:.55}
+html[data-gc-theme] .gc-session .gc-focus-exercise[hidden],html[data-gc-theme] .gc-focus-nav[hidden]{display:none!important}
+html[data-gc-theme] .gc-focus-on .gc-focus-exercise{padding:14px;border:1px solid var(--gc-border)!important}
+html[data-gc-theme] .gc-focus-on .gc-focus-exercise h3{font-size:20px;margin:0 0 8px}
+html[data-gc-theme] .gc-focus-on .gc-focus-guidance{display:none}
+html[data-gc-theme] .gc-focus-on .live-set{padding:9px 6px}
+html[data-gc-theme] .gc-focus-on .live-set input[type=number]{min-height:44px;font-size:16px}
+html[data-gc-theme] .gc-session .session-clock{font-variant-numeric:tabular-nums;font-size:18px;font-weight:750}
+html[data-gc-theme] .gc-session progress{height:10px;width:100%}
+html[data-gc-theme] .gc-session-extras:not([open]){padding:6px 12px}
+}
