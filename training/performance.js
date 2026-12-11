@@ -35,7 +35,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  main.replaceChildren();window.scrollTo(0,0)
  const s=sec('Performance');s.className='gc'
  const hero=box(s,'lead')
- box(hero,'eyebrow','EM SQUAD   /   GYM CLUB 8.1')
+ box(hero,'eyebrow','EM SQUAD   /   GYM CLUB 9.0')
  const personal=modality==='personal'
  el('h3',coach?(personal?'Modo Personal':'Consultoria'):'Meu acompanhamento',hero)
  const types=await run(db.from('gc_attendance').select('athlete,modality'))
@@ -97,6 +97,8 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  if(!coach&&!list('review').some(r=>r.payload.feedback))el('p','As orientações do treinador aparecerão aqui.',conversation)
 
  const available=plan?[plan]:mine.filter(p=>p.starts<=now()&&p.ends>=now())
+ if(!plan&&available.length){let schedule=box(start,'weekly-session');let wp=available[0],today=new Date(),offset=(today.getDay()+6)%7;let monday=new Date(today);monday.setDate(today.getDate()-offset);let agenda=wp.days[0]?.week||[];for(let i=0;i<7;i++){let dateOf=new Date(monday);dateOf.setDate(monday.getDate()+i);let d=agenda[i];let b=btn(schedule,['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'][i]+' '+dateOf.getDate()+' · '+(d||'—'),()=>open(id,wp,d,month));if(!d||d==='Descanso')b.disabled=true;if(i===offset)b.setAttribute('aria-current','date')}}
+
  let count=0
  for(let p of available){
  const items=p.days.filter(x=>!x.phaseStart||(x.phaseStart<=now()&&x.phaseEnd>=now()))
@@ -179,7 +181,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  const c=el('canvas',null,wrap);c.hidden=true;let points=[]
  const info=el('p','',p)
  function paint(){
- const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#ff5929';ctx.fillStyle='white';ctx.lineWidth=Math.max(3,c.width/160);ctx.beginPath()
+ const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#e8d6b8';ctx.fillStyle='white';ctx.lineWidth=Math.max(3,c.width/160);ctx.beginPath()
  for(let pt of points){ctx.lineTo(pt.x,pt.y);ctx.fillRect(pt.x-5,pt.y-5,10,10)}ctx.stroke()
  info.textContent=points.length===3?'Ângulo 2D ≈ '+angle(points)+'°':'Toque em três pontos. O segundo é o vértice.'
  }
