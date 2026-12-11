@@ -36,7 +36,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  main.replaceChildren();window.scrollTo(0,0)
  const s=sec('Performance');s.className='gc'
  const hero=box(s,'lead')
- box(hero,'eyebrow','EM SQUAD   /   GYM CLUB 9.3')
+ box(hero,'eyebrow','EM SQUAD   /   GYM CLUB 9.4')
  const personal=modality==='personal'
  el('h3',coach?(personal?'Modo Personal':'Consultoria'):'Meu acompanhamento',hero)
  const types=await run(db.from('gc_attendance').select('athlete,modality'))
