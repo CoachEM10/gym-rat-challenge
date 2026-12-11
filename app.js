@@ -6442,7 +6442,7 @@ premium = async function(season){
    cleanFrame.observe(root,{childList:true});
    frame.addEventListener('load',fitFrame);
    const toggle=active=>{document.body.classList.toggle('club-central-mode',active);document.body.classList.toggle('club-challenge-mode',!active);for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none';if(active)fitFrame()};
-   training.onclick=()=>{history.replaceState(null,'','/');if(frame.style.display==='block')return;frame.src='/training/?v=945&mode='+(profile.coach?'coach':'athlete');toggle(true)};
+   training.onclick=()=>{history.replaceState(null,'','/');if(frame.style.display==='block')return;frame.src='/training/?v=1000&mode='+(profile.coach?'coach':'athlete');toggle(true)};
    challenge.onclick=()=>{toggle(false);history.replaceState(null,'','/?module=challenge')};
    if(new URLSearchParams(location.search).get('module')!=='challenge')training.click();
  };
