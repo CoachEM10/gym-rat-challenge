@@ -4306,6 +4306,7 @@ premium = async function(season){
     const email=document.createElement('small');email.textContent=user?.email||'';menu.append(email);
     const action=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;menu.append(b)};
     action('Meu perfil e foto',()=>{menu.remove();document.querySelector('#gr6-switch button')?.click();openHeaderPanel(profilePattern)});
+    action('Aparência',()=>{menu.remove();window.GymClubAppearance.open()});
     action('Alterar senha',async()=>{try{const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin+'/'});if(error)throw error;alert('Confira seu e-mail para redefinir a senha.')}catch(e){alert(e.message)}});
     action('Sair do aplicativo',async()=>{const {error}=await db.auth.signOut();if(error){alert(error.message);return}location.assign('/')});
     action('Fechar',()=>menu.remove());header.append(menu);
@@ -6412,6 +6413,7 @@ premium = async function(season){
  const previousHome=home;
  home=async function(){
    await previousHome();
+   if(user&&profile)window.GymClubAppearance?.setAccount(user.id);
    if(!user||!profile||root.querySelector('#gr6-switch'))return;
    const nav=document.createElement('div');nav.id='gr6-switch';
    nav.style.cssText='display:flex;gap:8px;margin:12px 0;flex-wrap:wrap';
@@ -6421,7 +6423,7 @@ premium = async function(season){
    const frame=document.createElement('iframe');frame.title='Gym Club';frame.style.cssText='width:100%;height:80vh;border:0;border-radius:14px;display:none';
    nav.after(frame);
    const toggle=active=>{document.body.classList.toggle('club-central-mode',active);document.body.classList.toggle('club-challenge-mode',!active);for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none'};
-   training.onclick=()=>{history.replaceState(null,'','/');if(frame.style.display==='block')return;frame.src='/training/?mode='+(profile.coach?'coach':'athlete');toggle(true)};
+   training.onclick=()=>{history.replaceState(null,'','/');if(frame.style.display==='block')return;frame.src='/training/?v=92&mode='+(profile.coach?'coach':'athlete');toggle(true)};
    challenge.onclick=()=>{toggle(false);history.replaceState(null,'','/?module=challenge')};
    if(new URLSearchParams(location.search).get('module')!=='challenge')training.click();
  };
