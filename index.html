@@ -234,40 +234,28 @@ splash.remove();
 }
 
 function checkReady(){
-
-const login = app.querySelector('input[type="password"]');
-
-const headings = Array.from(app.querySelectorAll('h2'));
-
-const dashboard = headings.some(h=>
-/central de notifica/i.test(h.textContent)
-);
-
-const error = Array.from(app.querySelectorAll('p')).some(p=>
-/configuração necessária/i.test(p.textContent)
-);
-
-if(login || dashboard || error){
-finishSplash();
+const login=app.querySelector('input[type="password"]');
+const pending=Array.from(app.querySelectorAll('h2')).some(h=>/cadastro em an.lise|cadastro n.o aprovado|cadastro gym rat|aguardando cadastro/i.test(h.textContent));
+if(login||pending||app.dataset.gcReady){finishSplash();}
 }
 
-}
+observer=new MutationObserver(checkReady);
+observer.observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['data-gc-ready']});
 
-observer = new MutationObserver(checkReady);
-
-observer.observe(app,{
-childList:true,
-subtree:true
-});
-
-setTimeout(finishSplash,10000);
+// Never uncover a partially built Challenge dashboard on the default route.
+setTimeout(()=>{
+if(finished)return;
+const status=splash.querySelector('.gym-splash-status');
+if(status)status.textContent='CARREGANDO GYM CLUB…';
+const retry=document.createElement('button');retry.textContent='Tentar novamente';retry.style.cssText='margin-top:12px;background:#783f49;color:#fff;border:1px solid #e8d6b8;border-radius:10px;padding:12px 20px';retry.onclick=()=>location.reload();splash.append(retry);
+},15000);
 
 checkReady();
 
 })();
 </script>
 
-<script type="module" src="app.js?v=club-1000"></script>
+<script type="module" src="app.js?v=club-1001"></script>
 
 </body>
 </html>
