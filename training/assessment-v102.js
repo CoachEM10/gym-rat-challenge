@@ -173,7 +173,7 @@ export async function assessmentPage({db,run,el,btn,field,sel,sec,main,user,coac
        await run(db.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false,cacheControl:'60'}));uploaded.push(path);photos[pose]=path;
       }
       const payload={...r,photos};
-      if(existing)await run(db.from('gc_assessments').update(payload).eq('id',rid).eq('athlete',id).select('id').single());
+      if(existing){const {athlete,...changes}=payload;await run(db.from('gc_assessments').update(changes).eq('id',rid).eq('athlete',id).select('id').single());}
       else await run(db.from('gc_assessments').insert({...payload,id:rid,author:user.id}).select('id').single());
      }catch(e){if(uploaded.length)await db.storage.from(bucket).remove(uploaded).catch(()=>{});message.textContent='Não foi possível salvar.';throw e}
      message.textContent='Avaliação salva.';
