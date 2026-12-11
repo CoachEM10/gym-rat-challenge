@@ -231,3 +231,35 @@ html[data-gc-theme] .gc-central-hero .gc-access-arrow{font-size:16px}
 }
 @media(max-width:340px){html[data-gc-theme] .gc-central-hero .gc-access-grid{grid-template-columns:1fr}}
 }
+
+/* Gym Club 10.0 — operational workspace, schedule and compact alerts */
+@media screen{
+html[data-gc-theme] .gc10-priority{margin:12px 0}
+html[data-gc-theme] .gc10-alerts,.gc10-agenda,.gc10-student{border:1px solid var(--gc-border)!important;border-radius:14px;padding:14px}
+html[data-gc-theme] .gc10-alerts h2,.gc10-agenda h2{margin:0 0 12px}
+html[data-gc-theme] .gc10-alert-button{display:block;width:100%;text-align:left;background:var(--gc-card)!important;color:var(--gc-text)!important;border:1px solid var(--gc-border)!important;margin:6px 0;font-size:13px;min-height:44px}
+html[data-gc-theme] .gc10-alert-button:hover{background:#783f49!important;color:white!important}
+html[data-gc-theme] .gc10-toolbar{display:grid;grid-template-columns:36px minmax(0,1fr) 36px auto;align-items:center;gap:6px}
+html[data-gc-theme] .gc10-toolbar input{min-width:0;width:100%;margin:0;padding:8px}
+html[data-gc-theme] .gc10-toolbar button{margin:0;padding:5px 8px;min-height:44px}
+html[data-gc-theme] .gc10-appointment{padding:10px;margin:8px 0}
+html[data-gc-theme] .gc10-appointment p{margin:5px 0}
+html[data-gc-theme] .gc10-appointment>b{font-size:18px;font-variant-numeric:tabular-nums}
+html[data-gc-theme] .gc10-actions{display:flex;gap:6px;flex-wrap:wrap}
+html[data-gc-theme] .gc10-actions button{font-size:12px;padding:7px 10px;min-height:44px}
+html[data-gc-theme] .gc10-student-head{display:flex;gap:10px;align-items:center;min-width:0}
+html[data-gc-theme] .gc10-student-head>div{flex:1;min-width:0}
+html[data-gc-theme] .gc10-student-head h2{overflow-wrap:anywhere;margin:0;font-size:20px}
+html[data-gc-theme] .gc10-student-head button{font-size:23px;width:44px;height:44px;min-height:44px;padding:0}
+html[data-gc-theme] .gc10-student .gc10-primary{background:#51232e!important;color:white!important;border:1px solid #e8d6b8!important}
+html[data-gc-theme] .gc10-primary button{width:100%;margin:8px 0 0;min-height:44px;border:1px solid #e8d6b8!important}
+html[data-gc-theme] .gc10-student-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html[data-gc-theme] .gc10-student-grid button{min-width:0;min-height:54px;padding:8px 5px;font-size:12px;overflow-wrap:anywhere;background:var(--gc-card)!important;color:var(--gc-text)!important;border:1px solid var(--gc-border)!important;margin:0}
+html[data-gc-theme] .gc10-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+html[data-gc-theme] .gc10-week>div{display:grid;justify-items:center;gap:5px}
+html[data-gc-theme] .gc10-week span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid #783f49;font-size:13px}
+html[data-gc-theme] .gc10-week .gc10-week-done{background:#197744;color:white!important;border-color:#197744}
+html[data-gc-theme] .gc10-plan-row{padding:10px 0;border-bottom:1px solid var(--gc-border)}
+html[data-gc-theme] .gc10-plan-row:last-child{border-bottom:0}
+@media(max-width:360px){html[data-gc-theme] .gc10-student-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+}
