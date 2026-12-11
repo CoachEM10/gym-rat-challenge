@@ -95,3 +95,32 @@ progress,video,.bar,.chartbar{accent-color:var(--gold)}.cardio-clock{color:var(-
 @media print{body,main,section,article,.gc,.gc article{background:white!important;color:black!important}h1,h2,h3,small,p,label,.gc h2,.gc h3,.gc p,.gc small{color:black!important}}
 
 .student-head{display:flex;align-items:center;gap:12px}.student-head h3{margin:0 0 5px}.student-avatar{width:48px;height:48px;flex:0 0 48px;border:1px solid var(--gold);background:var(--deep);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-weight:800;overflow:hidden}.student-avatar img{width:100%;height:100%;object-fit:cover}.student-card p{color:var(--muted)}.student-card details{padding:8px 12px}.library-filters{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px}.library-filters label{grid-row:1}.library-filters select{grid-row:2;min-width:0}.volume-line{margin:10px 0}.volume-line progress{height:9px}.gc .history-line{padding:5px 0;border-bottom:1px solid #49333d}.gc .history-line:last-child{border:0}
+
+/* 9.1 dark screen theme */
+@media screen {
+:root{color-scheme:dark;--paper:#090909;--surface:#18181b;--ink:#f4f1eb;--line:#3e3439;--wine:#783f49;--deep:#51232e;--gold:#e8d6b8;--muted:#bcb7b4}
+html,body,main{background:#090909;color:var(--ink)}
+aside,nav,nav .more-menu{background:#100e10;color:var(--ink);border-color:var(--line)}
+section,article,main section.gc,.gc article,.metric,dialog,.avatar-editor,details,.gc details,.gc .tile,.bulk-mode,.cardio-panel,table,thead,tbody,tr,th,td{background:var(--surface);color:var(--ink);border-color:var(--line);box-shadow:none}
+h1,h2,h3,section h2,.gc h2,.gc h3,.gc article h3,.metric strong,.person b,summary,.bulk-mode summary,.subnav{color:var(--gold)}
+label,small,.gc label,.gc small,.anam-note,.avatar-editor label,.assigning article .assign-label{color:var(--muted)}
+input:not([type=checkbox]):not([type=radio]),select,textarea,.gc input:not([type=checkbox]),.gc select,.anam-fields textarea,option,optgroup{background:#242124;color:var(--ink);border-color:#625259}
+input::placeholder,textarea::placeholder{color:#bcb7b4;opacity:1}
+button,.gc button,.avatar-editor button{background:var(--deep);color:var(--ink);border-color:var(--wine)}
+nav button{background:transparent;color:var(--muted);border-color:transparent}
+nav button.active,nav button:hover{background:var(--deep);color:var(--gold);border-color:var(--wine)}
+.hero,.gc .lead{background:#24191f;border:1px solid var(--wine);box-shadow:none}
+.hero:after{display:none}
+.hero>button,.hero>button:first-of-type,.gc button.go,.gc button[aria-pressed=true],.gc .finish-session,.anam-save,.anam-tabs button.active{background:var(--gold);color:#21181b;border-color:var(--gold)}
+.club-logo,.club-logo.em-banner{background:#090909;color:var(--gold)}
+.ring span,.actions button,.weekly-plan p{background:var(--surface);color:var(--gold);border-color:var(--line)}
+.exercise-search{background:var(--wine);border-color:#ab7380}
+.exercise-search input{background:transparent!important;color:var(--ink)!important}
+.gc .live-set{background:#242124;border-color:var(--line)}
+.gc .live-set:has(.set-complete:checked){background:#18261e;border-color:#32ba75}
+.gc .live-set .set-complete:checked{background:#32ba75;border-color:#32ba75}
+.modality.pending{background:#3b3030;color:var(--gold)}
+.enroll .groups button:last-child{background:var(--deep);color:var(--gold);border-color:var(--wine)}
+progress{accent-color:var(--gold)}
+*::-webkit-scrollbar-track{background:#090909}*::-webkit-scrollbar-thumb{background:var(--wine);border-color:#090909}
+}
