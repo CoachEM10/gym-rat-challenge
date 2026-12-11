@@ -137,6 +137,34 @@ html:not([data-challenge]) small{color:#bcb7b4}
 html:not([data-challenge]) #gym-splash{background:#090909}
 html:not([data-challenge]) #gym-splash .gym-splash-status,html:not([data-challenge]) #gym-splash .gym-splash-footer,html:not([data-challenge]) #gym-splash .gym-splash-subtitle,html:not([data-challenge]) .club-splash-brand h1 span{color:#e8d6b8}
 html:not([data-challenge]) #gym-splash .gym-splash-bar{background:#e8d6b8}
+@media screen {
+:root{color-scheme:dark;--paper:#090909;--surface:#18181b;--ink:#f4f1eb;--line:#3e3439;--wine:#783f49;--deep:#51232e;--gold:#e8d6b8;--muted:#bcb7b4}
+html,body,main{background:#090909;color:var(--ink)}
+aside,nav,nav .more-menu{background:#100e10;color:var(--ink);border-color:var(--line)}
+section,article,main section.gc,.gc article,.metric,dialog,.avatar-editor,details,.gc details,.gc .tile,.bulk-mode,.cardio-panel,table,thead,tbody,tr,th,td{background:var(--surface);color:var(--ink);border-color:var(--line);box-shadow:none}
+h1,h2,h3,section h2,.gc h2,.gc h3,.gc article h3,.metric strong,.person b,summary,.bulk-mode summary,.subnav{color:var(--gold)}
+label,small,.gc label,.gc small,.anam-note,.avatar-editor label,.assigning article .assign-label{color:var(--muted)}
+input:not([type=checkbox]):not([type=radio]),select,textarea,.gc input:not([type=checkbox]),.gc select,.anam-fields textarea,option,optgroup{background:#242124;color:var(--ink);border-color:#625259}
+input::placeholder,textarea::placeholder{color:#bcb7b4;opacity:1}
+button,.gc button,.avatar-editor button{background:var(--deep);color:var(--ink);border-color:var(--wine)}
+nav button{background:transparent;color:var(--muted);border-color:transparent}
+nav button.active,nav button:hover{background:var(--deep);color:var(--gold);border-color:var(--wine)}
+.hero,.gc .lead{background:#24191f;border:1px solid var(--wine);box-shadow:none}
+.hero:after{display:none}
+.hero>button,.hero>button:first-of-type,.gc button.go,.gc button[aria-pressed=true],.gc .finish-session,.anam-save,.anam-tabs button.active{background:var(--gold);color:#21181b;border-color:var(--gold)}
+.club-logo,.club-logo.em-banner{background:#090909;color:var(--gold)}
+.ring span,.actions button,.weekly-plan p{background:var(--surface);color:var(--gold);border-color:var(--line)}
+.exercise-search{background:var(--wine);border-color:#ab7380}
+.exercise-search input{background:transparent!important;color:var(--ink)!important}
+.gc .live-set{background:#242124;border-color:var(--line)}
+.gc .live-set:has(.set-complete:checked){background:#18261e;border-color:#32ba75}
+.gc .live-set .set-complete:checked{background:#32ba75;border-color:#32ba75}
+.modality.pending{background:#3b3030;color:var(--gold)}
+.enroll .groups button:last-child{background:var(--deep);color:var(--gold);border-color:var(--wine)}
+progress{accent-color:var(--gold)}
+*::-webkit-scrollbar-track{background:#090909}*::-webkit-scrollbar-thumb{background:var(--wine);border-color:#090909}
+}
+@media screen{html,body{background:#090909!important;color:#f4f1eb!important}html[data-challenge] #gym-splash,#gym-splash{background:#090909}#gym-splash .gym-splash-bar{background:#e8d6b8;box-shadow:none}#gym-splash .gym-splash-track{background:#242124}#gym-splash .gym-splash-status,#gym-splash .gym-splash-footer,#gym-splash .gym-splash-subtitle{color:#e8d6b8}.story{background:#18181b;border-color:#783f49}}
 </style><script>if(new URLSearchParams(location.search).get('module')==='challenge')document.documentElement.dataset.challenge='';</script>
 </head>
 
