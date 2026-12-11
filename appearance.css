@@ -52,3 +52,17 @@ html[data-gc-theme=light] .gc .live-set .set-complete:checked::after{color:#0715
 #gc-appearance-dialog .gc-appearance-close{width:100%;min-height:44px;margin:16px 0 0;border-radius:10px;font-weight:700;cursor:pointer}
 }
 @media print{#gc-appearance-dialog{display:none!important}}
+
+/* Light mode: white foreground on Marsala surfaces, without recoloring light nested cards. */
+@media screen {
+html[data-gc-theme=light] :is(.hero,.gc .lead,.exercise-search,.modality:not(.pending):not(.consultoria),.gc-marsala){color:#fff!important}
+html[data-gc-theme=light] :is(.hero,.gc .lead) :is(h1,h2,h3,h4,strong,b,small,p,label,summary,span,.eyebrow):not(:is(article,details,.tile,.weekly-session,.history-grid,.live-set) *){color:#fff!important}
+html[data-gc-theme=light] .hero .coach-mark :is(b,small),html[data-gc-theme=light] .exercise-search :is(input,span,label,small,strong){color:#fff!important}
+html[data-gc-theme=light] :is(nav button.active,nav button:hover,#gym-bottom-nav button.active,.hero>button,.gc button.go,.gc .finish-session,.anam-save,.anam-tabs button.active,.gym-auth-tabs button.active,.gc-appearance-close,#gr6-switch button,#gym-install,#gym-premium-header button,.gc-marsala){color:#fff!important}
+html[data-gc-theme=light] :is(nav button.active,nav button:hover,#gym-bottom-nav button.active,.hero>button,.gc button.go,.gc .finish-session,.anam-save,.anam-tabs button.active,.gym-auth-tabs button.active,.gc-appearance-close,#gr6-switch button,#gym-install,#gym-premium-header button,.gc-marsala) :is(span,strong,b,small,label,i){color:#fff!important}
+html[data-gc-theme=light] :is(nav button.active,nav button:hover,#gym-bottom-nav button.active,.hero>button,.gc button.go,.gc .finish-session,.anam-save,.anam-tabs button.active,.gym-auth-tabs button.active,.gc-appearance-close,#gr6-switch button,#gym-install,#gym-premium-header button,.gc-marsala,.exercise-search) svg{color:#fff!important;stroke:currentColor!important}
+html[data-gc-theme=light] .gc-marsala{background:#783f49!important;border-color:#783f49!important}
+html[data-gc-theme=light] .gc .lead details :is(h2,h3,summary){color:var(--gc-accent)!important}
+html[data-gc-theme=light] .gc .lead details :is(p,small,label,span){color:var(--gc-muted)!important}
+html[data-gc-theme=light] .gc .lead .weekly-session button[aria-current=date]{background:#783f49!important;color:#fff!important;border-color:#783f49!important}
+}
