@@ -1,3 +1,4 @@
+import {watchDrafts} from './session-drafts.js?v=93';
 const day=t=>new Date(t).toLocaleDateString('sv-SE'), now=()=>day(Date.now())
 const date=t=>new Date(t).toLocaleDateString('pt-BR')
 const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1})
@@ -35,7 +36,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  main.replaceChildren();window.scrollTo(0,0)
  const s=sec('Performance');s.className='gc'
  const hero=box(s,'lead')
- box(hero,'eyebrow','EM SQUAD   /   GYM CLUB 9.0')
+ box(hero,'eyebrow','EM SQUAD   /   GYM CLUB 9.3')
  const personal=modality==='personal'
  el('h3',coach?(personal?'Modo Personal':'Consultoria'):'Meu acompanhamento',hero)
  const types=await run(db.from('gc_attendance').select('athlete,modality'))
@@ -66,6 +67,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  const check=list('check').find(e=>day(e.created_at)===now())?.payload
  const name=profile?.name||'Aluno'
  el('p',name+' · '+(history.length?'Última sessão em '+date(history[0].performed_at):'Primeira sessão por registrar'),hero)
+ watchDrafts({db,athlete:id,author:user.id,parent:s,el})
  const ch=group(s,'01   /   Como você está hoje?')
  ch.open=!check
  const scores=labels.map((t,i)=>Number(check?.scores?.[i])||0)
@@ -114,7 +116,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  }
  action(a,'Iniciar treino '+d,()=>{
  if(!check&&!confirm('Iniciar sem registrar a disposição de hoje?'))return
- execute(p,d,{id,history,name,open:again,media:parent=>media(parent),data:{mode,goal:goal.value,day:d,check:check||null}})
+ return execute(p,d,{id,history,name,open:again,media:parent=>media(parent),data:{mode,goal:goal.value,day:d,check:check||null}})
  })
  }}
  if(!count){el('p','Nenhuma ficha ativa para hoje.',start);if(coach)btn(start,'Criar prescrição',()=>show('Prescrição','Todos',id))}
