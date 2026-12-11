@@ -1,0 +1,111 @@
+/* Gym Club 10 — coach workspace, agenda and in-app alerts */
+export const localDay=(d=new Date())=>d.toLocaleDateString('sv-SE');
+const dateTime=(v)=>new Date(v).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const hour=v=>new Date(v).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+export function appointmentRange(day,time,minutes){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!/^\d{2}:\d{2}$/.test(time)||!Number.isInteger(minutes)||minutes<15||minutes>240)throw Error('Confira data, horário e duração (15–240 min).');
+ const start=new Date(day+'T'+time+':00');
+ if(!Number.isFinite(start.getTime())||localDay(start)!==day||start.getHours()!==Number(time.slice(0,2))||start.getMinutes()!==Number(time.slice(3)))throw Error('Horário inválido.');
+ return {starts_at:start.toISOString(),ends_at:new Date(start.getTime()+minutes*60000).toISOString()};
+}
+export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,people,plans,show,perf,plannedWorkout,coachStats}){
+ const detail=(parent,title)=>{const d=el('details',null,parent);el('summary',title,d);return d};
+ const mode=p=>p.modality==='consultoria'?'Consultoria':'Personal';
+ const openPerson=p=>show('Aluno','Todos',p.id);
+ const openWorkout=p=>p.modality?show(p.modality==='consultoria'?'Consultoria':'Performance','Todos',p.id):show('Alunos','Todos',p.id);
+ const findPlan=(id,date)=>plans.find(p=>p.athlete===id&&plannedWorkout(p,date));
+ const getFavorites=()=>run(db.from('gc_favorites').select('athlete').eq('coach_id',user.id));
+ async function appointments(parent,chosen=null){
+  const panel=el('section',null,parent);panel.className='gc10-agenda';el('h2',coach?'Agenda de atendimento':'Meus atendimentos',panel);
+  const toolbar=el('div',null,panel);toolbar.className='gc10-toolbar';
+  const previous=btn(toolbar,'‹',()=>move(-1));previous.setAttribute('aria-label','Dia anterior');
+  const date=el('input',null,toolbar);date.type='date';date.value=localDay();date.setAttribute('aria-label','Data do atendimento');
+  const next=btn(toolbar,'›',()=>move(1));next.setAttribute('aria-label','Próximo dia');
+  btn(toolbar,'Hoje',()=>{date.value=localDay();return draw()});
+  const status=el('p','',panel),list=el('div',null,panel);
+  let version=0;
+  async function move(delta){const d=new Date(date.value+'T12:00');if(!Number.isFinite(+d))return;d.setDate(d.getDate()+delta);date.value=localDay(d);await draw()}
+  async function draw(){
+   const token=++version,day=date.value;if(!day)return;
+   const start=new Date(day+'T00:00:00'),end=new Date(start);end.setDate(end.getDate()+1);
+   list.replaceChildren();status.textContent='Carregando…';
+   try{
+    let q=db.from('gc_appointments').select('id,athlete,starts_at,ends_at,status').gte('starts_at',start.toISOString()).lt('starts_at',end.toISOString()).order('starts_at');
+    if(coach)q=q.eq('coach_id',user.id);else q=q.eq('athlete',user.id);
+    if(chosen)q=q.eq('athlete',chosen);
+    const rows=await run(q);if(token!==version||!panel.isConnected)return;
+    status.textContent=rows.filter(r=>r.status==='scheduled').length+' agendado(s) · '+rows.filter(r=>r.status==='completed').length+' realizado(s)';
+    for(const r of rows){
+     const row=el('article',null,list);row.className='gc10-appointment';const p=people.find(x=>x.id===r.athlete);
+     el('b',hour(r.starts_at)+' – '+hour(r.ends_at),row);el('p',coach?(p?.name||'Aluno'):'Personal',row);
+     el('small',({scheduled:'Agendado',completed:'Realizado',cancelled:'Cancelado'})[r.status],row);
+     if(coach&&p&&r.status==='scheduled'){
+      const tools=el('div',null,row);tools.className='gc10-actions';
+      btn(tools,'Abrir aluno',()=>openPerson(p));
+      btn(tools,'Realizado',async()=>{await run(db.from('gc_appointments').update({status:'completed'}).eq('id',r.id));await draw()});
+      btn(tools,'Cancelar',async()=>{if(!confirm('Cancelar este horário?'))return;await run(db.from('gc_appointments').update({status:'cancelled'}).eq('id',r.id));await draw()});
+     }
+    }
+    if(!rows.length)el('p','Nenhum atendimento agendado nesta data.',list);
+   }catch(e){if(token===version)status.textContent='Não foi possível carregar a agenda: '+e.message}
+  }
+  if(coach){
+   const form=detail(panel,'+ Agendar atendimento');const eligible=people.filter(p=>p.modality==='personal');
+   const pick=sel(form,'Aluno',[['','Selecione'],...eligible.map(p=>[p.id,p.name])]);if(chosen&&eligible.some(p=>p.id===chosen))pick.value=chosen;
+   const time=field(form,'Horário','time','08:00');const duration=field(form,'Duração (min)','number','60');duration.min=15;duration.max=240;
+   btn(form,'Salvar horário',async()=>{if(!eligible.some(p=>p.id===pick.value))throw Error('Selecione um aluno de Personal.');
+    const range=appointmentRange(date.value,time.value,+duration.value);
+    const result=await db.from('gc_appointments').insert({athlete:pick.value,...range});
+    if(result.error){if(result.error.code==='23P01')throw Error('Esse horário coincide com outro atendimento.');throw Error(result.error.message)}
+    form.open=false;await draw();
+   });
+  }
+  date.onchange=draw;await draw();return panel;
+ }
+ async function student(id){
+  const p=people.find(x=>x.id===id);if(!coach||!p)throw Error('Aluno não encontrado.');
+  const section=sec('Central do aluno');section.className='gc10-student';
+  const header=el('div',null,section);header.className='gc10-student-head';
+  const avatar=el('span',p.name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase(),header);avatar.className='student-avatar';
+  const copy=el('div',null,header);el('h2',p.name,copy);el('small',p.modality?mode(p):'Sem modalidade',copy);
+  if(p.avatar_url)run(db.storage.from('avatars').createSignedUrl(p.avatar_url,600)).then(({signedUrl})=>{if(avatar.isConnected){avatar.replaceChildren();let img=el('img',null,avatar);img.src=signedUrl;img.alt='Foto de perfil'}}).catch(()=>{});
+  let favorites=await getFavorites();if(!section.isConnected)return;
+  let favorite=favorites.some(x=>x.athlete===id);
+  const star=btn(header,favorite?'★':'☆',async()=>{if(favorite)await run(db.from('gc_favorites').delete().eq('coach_id',user.id).eq('athlete',id));else await run(db.from('gc_favorites').insert({athlete:id}));favorite=!favorite;star.textContent=favorite?'★':'☆';star.setAttribute('aria-pressed',String(favorite))});star.setAttribute('aria-label','Favoritar aluno');star.setAttribute('aria-pressed',String(favorite));
+  const hero=el('article',null,section);hero.className='gc10-primary';
+  const plan=findPlan(id,new Date());const letter=plan&&plannedWorkout(plan,new Date());
+  el('small','Treino de hoje',hero);el('h3',plan?'Treino '+letter:'Sem treino previsto',hero);
+  if(plan&&p.modality)btn(hero,'Abrir treino',()=>perf(id,plan,letter,p.modality));else btn(hero,'Abrir atendimento',()=>openWorkout(p));
+  const grid=el('div',null,section);grid.className='gc10-student-grid';
+  for(const [name,action] of [['Prescrição',()=>show('Prescrição','Todos',id)],['Evolução',()=>show('Histórico','Todos',id)],['Anamnese',()=>show('Anamnese','Todos',id)],['Avaliação',()=>show('Anamnese','Medidas',id)],['Histórico',()=>show('Histórico','Todos',id)],['Feedback',()=>openWorkout(p)]]){
+    btn(grid,name,action);
+  }
+  const freq=el('article',null,section);el('h3','Frequência semanal',freq);
+  const monday=new Date();monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
+  const end=new Date(monday);end.setDate(end.getDate()+7);
+  const sessions=await run(db.from('gr6_sessions').select('performed_at').eq('athlete',id).gte('performed_at',monday.toISOString()).lt('performed_at',end.toISOString()));
+  if(!section.isConnected)return;
+  const days=new Set(sessions.map(r=>localDay(new Date(r.performed_at))));const week=el('div',null,freq);week.className='gc10-week';
+  for(let i=0;i<7;i++){const d=new Date(monday);d.setDate(d.getDate()+i);const cell=el('div',null,week);el('small',['S','T','Q','Q','S','S','D'][i],cell);const mark=el('span',days.has(localDay(d))?'✓':'–',cell);mark.className=days.has(localDay(d))?'gc10-week-done':'gc10-week-empty';mark.setAttribute('aria-label',d.toLocaleDateString('pt-BR')+(days.has(localDay(d))?' treino registrado':' sem registro'))}
+  if(p.modality==='personal')await appointments(section,id);
+ }
+ async function alerts(parent,sessions){
+  const panel=el('section',null,parent);panel.className='gc10-alerts';el('h2','Notificações inteligentes',panel);
+  if(coach){
+   const stats=coachStats(people,plans,sessions);const rules=[['Sem treino ativo','Sem treino',stats.filter(x=>!x.active.length)],['Sem frequência em 7 dias','Sem frequência',stats.filter(x=>x.active.length&&!x.ss.length)],['Ficha vence em até 7 dias','Vencimento',stats.filter(x=>x.expiring)]];
+   for(const [label,filter,rows] of rules){const b=btn(panel,label+' · '+rows.length,()=>show('Alunos',filter));b.className='gc10-alert-button'}
+  }else{
+   const today=new Date(),plan=findPlan(user.id,today);
+   if(plan)btn(panel,'Treino de hoje · '+plannedWorkout(plan,today),()=>perf(user.id,plan,plannedWorkout(plan,today)));
+   const limit=new Date(today);limit.setDate(limit.getDate()+7);
+   for(const p of plans.filter(x=>x.athlete===user.id&&x.ends>=localDay(today)&&x.ends<=localDay(limit)))el('p','Ficha vence em '+new Date(p.ends+'T12:00').toLocaleDateString('pt-BR'),panel);
+   const reviews=await run(db.from('gc_followup').select('created_at').eq('athlete',user.id).eq('kind','review').gte('created_at',new Date(Date.now()-7*86400000).toISOString()).limit(1));
+   if(reviews.length)btn(panel,'Orientação recente do treinador',()=>show('Performance'));
+  }
+  const from=new Date();const to=new Date(from.getTime()+24*3600000);let q=db.from('gc_appointments').select('athlete,starts_at').eq('status','scheduled').gte('starts_at',from.toISOString()).lt('starts_at',to.toISOString()).order('starts_at').limit(5);q=coach?q.eq('coach_id',user.id):q.eq('athlete',user.id);
+  const rows=await run(q);if(!panel.isConnected)return;
+  for(const r of rows)el('p','Próximo atendimento · '+dateTime(r.starts_at)+(coach?' · '+(people.find(p=>p.id===r.athlete)?.name||'Aluno'):''),panel);
+  el('small','Atualizadas ao abrir a Central. Alertas internos, sem envio de push.',panel);
+ }
+ return {student,appointments,alerts,getFavorites};
+}
