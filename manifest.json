@@ -7,11 +7,11 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f7f3ed",
-  "theme_color": "#783f49",
+  "background_color": "#090909",
+  "theme_color": "#090909",
   "icons": [
     {
-      "src": "/club-icon.svg",
+      "src": "/club-icon.svg?v=90",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
