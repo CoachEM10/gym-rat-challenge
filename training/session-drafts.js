@@ -1,7 +1,7 @@
 /* Gym Club 9.3 — resumable sessions; server drafts never count as completed sessions. */
 export const draftKey=(author,athlete,plan,day)=>'gc.session.v1:'+ [author,athlete,plan,day].join(':');
 const ttl=7*86400000;
-export function readLocal(key){try{let v=JSON.parse(localStorage.getItem(key)||'null');return v&&v.id&&Date.now()-v.updated<ttl?v:null}catch{return null}}
+export function readLocal(key){try{let v=JSON.parse(localStorage.getItem(key)||'null');if(v&&v.id&&Date.now()-v.updated<ttl)return v;if(v)localStorage.removeItem(key);return null}catch{return null}}
 export function writeLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
 export function clearLocal(key){try{localStorage.removeItem(key)}catch{}}
 export const freshDraft=(local,remote)=>{const r=remote?{id:remote.id,updated:Date.parse(remote.updated_at),...remote.payload}:null;return local&&(!r||local.updated>=r.updated)?local:r};
