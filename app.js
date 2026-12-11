@@ -5850,6 +5850,12 @@ premium = async function(season){
 
       el('small','AGUARDANDO APROVACAO',card);
 
+      const typeLabel=el('label','Modalidade de atendimento',card);
+      const modality=el('select',undefined,typeLabel);
+      modality.style.cssText='display:block;width:100%;padding:12px;color:white;background:#572737;border:1px solid #b67a89;border-radius:10px;margin:8px 0';
+      for(const [value,label] of [['','Escolha a modalidade'],['personal','Personal'],['consultoria','Consultoria']]){
+        el('option',label,modality).value=value;
+      }
       const actions = el('div',undefined,card);
 
       const approve = btn(
@@ -5857,11 +5863,12 @@ premium = async function(season){
         'APROVAR ATLETA',
         async()=>{
 
-          if(!confirm('Aprovar '+request.name+'?')) return;
+          if(!modality.value)throw Error('Escolha Personal ou Consultoria.');
+          if(!confirm('Aprovar '+request.name+' em '+modality.selectedOptions[0].textContent+'?')) return;
 
-          await run(db.rpc('gym_review_registration',{
+          await run(db.rpc('gc_approve',{
             p_id:request.id,
-            p_approve:true
+            p_modality:modality.value
           }));
 
           alert('Atleta aprovada com sucesso!');

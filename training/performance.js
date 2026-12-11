@@ -25,7 +25,7 @@ function angle([a,b,c]){
  const u=Math.atan2(a.y-b.y,a.x-b.x),v=Math.atan2(c.y-b.y,c.x-b.x)
  return Math.round(Math.acos(Math.cos(u-v))*180/Math.PI)
 }
-export function performanceClub({el,btn,field,sel,sec,run,db,main,coach,user,plans,people,ex,execute,show}){
+export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach,user,plans,people,ex,execute,show}){
  const bucket=db.storage.from('gc-private')
  const box=(p,c,t='',tag='div')=>{let n=el(tag,t,p);n.className=c;return n}
  const group=(p,t)=>{let n=el('details',null,p);el('summary',t,n);return n}
@@ -35,10 +35,21 @@ export function performanceClub({el,btn,field,sel,sec,run,db,main,coach,user,pla
  main.replaceChildren();window.scrollTo(0,0)
  const s=sec('Performance');s.className='gc'
  const hero=box(s,'lead')
- box(hero,'eyebrow','EM SQUAD   /   GYM CLUB 8.0')
- el('h3',coach?'Modo Personal':'Meu acompanhamento',hero)
+ box(hero,'eyebrow','EM SQUAD   /   GYM CLUB 8.1')
+ const personal=modality==='personal'
+ el('h3',coach?(personal?'Modo Personal':'Consultoria'):'Meu acompanhamento',hero)
+ const types=await run(db.from('gc_attendance').select('athlete,modality'))
+ if(!s.isConnected)return
+ const assigned=new Map(types.map(t=>[t.athlete,t.modality]))
  if(coach){
- let pick=sel(hero,'Aluno',[['','Selecione o aluno'],...people.map(p=>[p.id,p.name])])
+ const eligible=people.filter(p=>assigned.get(p.id)===modality)
+ if(id&&!eligible.some(p=>p.id===id))id=''
+ if(!eligible.length){
+ el('p',personal?'Nenhum aluno classificado como Personal.':'Nenhum aluno classificado como Consultoria.',hero)
+ btn(hero,'Classificar alunos',()=>show('Alunos','Sem modalidade'))
+ return
+ }
+ let pick=sel(hero,'Aluno',[['','Selecione o aluno'],...eligible.map(p=>[p.id,p.name])])
  pick.value=id;pick.onchange=()=>open(pick.value).catch(e=>alert(e.message))
  if(!id)return
  }
@@ -68,7 +79,8 @@ export function performanceClub({el,btn,field,sel,sec,run,db,main,coach,user,pla
  action(ch,'Salvar disposição',async()=>{if(scores.includes(0))throw Error('Avalie os cinco itens.');await save('check',{scores,context:context.value});return open(id,plan,letter,month)})
  if(check?.scores?.length===5)el('p',labels.map((l,i)=>l+' '+check.scores[i]+'/5').join(' · ')+' — '+(check.context||'')+(check.scores.some(v=>v<=2)?' Converse sobre os itens baixos antes de iniciar.':''),s)
  let start=box(s,'lead');box(start,'eyebrow','02   /   SESSÃO DO DIA')
- const mode=sel(start,'Atendimento',[['Presencial','Presencial'],['Online','Online']]);if(!coach)mode.value='Online'
+ const mode=assigned.get(id)==='personal'?'Presencial':assigned.get(id)==='consultoria'?'Online':'Sem modalidade'
+ el('p','Atendimento · '+mode,start)
  const daily=list('review').find(r=>r.payload.forDay===now())?.payload
  const goal=field(start,'Objetivo e ajustes combinados','text',daily?.goal||'')
  if(coach)btn(start,'Enviar objetivo do dia',async()=>{
@@ -97,7 +109,7 @@ export function performanceClub({el,btn,field,sel,sec,run,db,main,coach,user,pla
  }
  action(a,'Iniciar treino '+d,()=>{
  if(!check&&!confirm('Iniciar sem registrar a disposição de hoje?'))return
- execute(p,d,{id,history,name,open:again,media:parent=>media(parent),data:{mode:mode.value,goal:goal.value,day:d,check:check||null}})
+ execute(p,d,{id,history,name,open:again,media:parent=>media(parent),data:{mode,goal:goal.value,day:d,check:check||null}})
  })
  }}
  if(!count){el('p','Nenhuma ficha ativa para hoje.',start);if(coach)btn(start,'Criar prescrição',()=>show('Prescrição','Todos',id))}

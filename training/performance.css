@@ -37,3 +37,16 @@ main section.gc{background:#100e10;color:#fff;border:1px solid #442a35;padding-b
 .gc .lead select,.gc .lead input{margin-top:5px}
 .gc .live-set label{color:#fff}
 .hero>button:first-of-type{display:block;margin:10px 0;width:auto;padding:10px 16px;background:#29171d;color:white;border:1px solid #efa895;border-radius:10px}
+.enroll .groups{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.enroll .groups button,.bulk-mode button,.hero>button{width:auto;margin:4px 0;padding:10px 14px;border-radius:10px}
+.enroll .groups button:last-child{background:#fff5ec;color:#6b293b;border:1px solid #c79487}
+.enroll small{color:#654b51}.bulk-mode{margin:14px 0;padding:12px;background:#f5ebe9;border-radius:12px}
+.bulk-mode summary{cursor:pointer;font-weight:700;color:#662337}
+.bulk-mode button{margin-right:6px}
+main .assign-label{display:none}
+.assigning article .assign-label{display:flex;align-items:center;gap:10px;font-weight:700;color:#6b2439}
+.assign-label input{width:20px;height:20px;accent-color:#783f49}
+.modality{display:inline-block;font-size:13px;font-weight:700;border-radius:16px;padding:5px 12px;background:#602737;color:white}
+.modality.consultoria{color:white;background:#343237}
+.modality.pending{background:#ffe0bf;color:#752f10}
+.hero>button{display:inline-block;max-width:100%;font-size:14px}
