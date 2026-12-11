@@ -1,68 +1,101 @@
-/* Gym Club 9.2 — common palette, login, challenge and training */
-@media screen{
-html[data-gc-theme=dark]{color-scheme:dark;--gc-bg:#090909;--gc-card:#18181b;--gc-field:#242124;--gc-text:#f4f1eb;--gc-muted:#bcb7b4;--gc-border:#51434a;--gc-accent:#e8d6b8;--gc-nav:#100e10;--gc-hero:#24191f;--gc-past:#281b23;--gc-done:#18261e;--gc-green:#32ba75;--gc-active:#51232e;--gc-active-text:#f4f1eb;--gc-action:#e8d6b8;--gc-action-text:#21181b}
-html[data-gc-theme=light]{color-scheme:light;--gc-bg:#f7f4ef;--gc-card:#fffdf9;--gc-field:#eee9e2;--gc-text:#292126;--gc-muted:#695b61;--gc-border:#d8c9c4;--gc-accent:#783f49;--gc-nav:#fffdf9;--gc-hero:#783f49;--gc-past:#f4e9e8;--gc-done:#e3f5e9;--gc-green:#197744;--gc-active:#783f49;--gc-active-text:#fff;--gc-action:#783f49;--gc-action-text:#fff}
-html[data-gc-theme]{--paper:var(--gc-bg);--surface:var(--gc-card);--ink:var(--gc-text);--line:var(--gc-border);--gold:var(--gc-accent);--muted:var(--gc-muted);--wine:#783f49;--deep:#51232e}
-html[data-gc-theme],html[data-gc-theme] body,html[data-gc-theme] main{background:var(--gc-bg)!important;color:var(--gc-text)!important}
-html[data-gc-theme] :is(section,article,details,dialog,.metric,.avatar-editor,.gc .tile,.bulk-mode,.cardio-panel,table,thead,tbody,tr,th,td,#club-profile-menu,#app:has(input[type=password]) section){background:var(--gc-card)!important;color:var(--gc-text)!important;border-color:var(--gc-border)!important;box-shadow:none!important}
-html[data-gc-theme] :is(h1,h2,h3,summary,.metric strong,.person b,.gc .eyebrow,.gc .tile b,.gc h3,.subnav,#club-profile-menu strong,#app:has(input[type=password]) h2){color:var(--gc-accent)!important}
-html[data-gc-theme] :is(label,small,.gc p,.gc small,.gc label,.anam-note,.build-label,#club-profile-menu small){color:var(--gc-muted)!important}
-html[data-gc-theme] :is(input:not([type=checkbox]):not([type=radio]),textarea,select,option,optgroup,#app:has(input[type=password]) input){background:var(--gc-field)!important;color:var(--gc-text)!important;border-color:var(--gc-border)!important;box-shadow:none!important}
-html[data-gc-theme] :is(input,textarea)::placeholder{color:var(--gc-muted)!important;opacity:1}
-html[data-gc-theme] :is(aside,nav,nav .more-menu,#gym-bottom-nav){background:var(--gc-nav)!important;color:var(--gc-text)!important;border-color:var(--gc-border)!important}
-html[data-gc-theme] :is(nav button,#gym-bottom-nav button){background:transparent!important;color:var(--gc-muted)!important;border-color:transparent!important;box-shadow:none!important}
-html[data-gc-theme] :is(nav button.active,nav button:hover,#gym-bottom-nav button.active){background:var(--gc-active)!important;color:var(--gc-active-text)!important;border-color:#783f49!important}
-html[data-gc-theme] :is(.hero,.gc .lead){background:var(--gc-hero)!important;color:#f4f1eb!important;border-color:#783f49!important}
-html[data-gc-theme] :is(.hero h2,.hero strong,.hero small,.hero p,.hero label,.gc .lead h3,.gc .lead .eyebrow,.gc .lead>p,.gc .lead>small,.gc .lead>label){color:#e8d6b8!important}
-html[data-gc-theme] :is(.hero>button,.gc button.go,.gc .finish-session,.anam-save,.anam-tabs button.active,.gym-auth-tabs button.active,.gc-appearance-close){background:var(--gc-action)!important;color:var(--gc-action-text)!important;border-color:var(--gc-action)!important;box-shadow:none!important}
-html[data-gc-theme] :is(.actions button,.weekly-plan p,.ring span,.gc .live,.gc .session-clock,.gc .history-grid span){background:var(--gc-card)!important;color:var(--gc-accent)!important;border-color:var(--gc-border)!important}
-html[data-gc-theme] :is(.gc .previous-workout,.gc .history-grid span,.gc .live-set,.exercise-collapse>summary,.exercise-item[open],.modality.pending){background:var(--gc-field)!important;color:var(--gc-text)!important;border-color:var(--gc-border)!important}
-html[data-gc-theme] .gc .live-set:has(.set-complete:checked){background:var(--gc-done)!important;border-color:var(--gc-green)!important}
-html[data-gc-theme] .gc .set-complete{background:var(--gc-field)!important;border-color:var(--gc-muted)!important}
-html[data-gc-theme] .gc .set-complete:checked{background:#32ba75!important;border-color:#32ba75!important}
-html[data-gc-theme] .exercise-search{background:#783f49!important;color:white!important;border-color:#a77380!important}
-html[data-gc-theme] .exercise-search input{background:transparent!important;color:white!important;border:0!important}
+/* Gym Club — contrast and surface policy 9.4.2. Screen only; print unchanged. */
+@media screen {
+html[data-gc-theme=dark]{
+ color-scheme:dark;--gc-bg:#000;--gc-card:#090909;--gc-field:#000;--gc-text:#fff;--gc-border:#783f49;--gc-selected:#303030;--gc-selected-text:#fff;--gc-done:#102819;--gc-green:#32ba75;--gc-focus:#e8d6b8;
+}
+html[data-gc-theme=light]{
+ color-scheme:light;--gc-bg:#f7f4ef;--gc-card:#fff;--gc-field:#fff;--gc-text:#000;--gc-border:#c9a1aa;--gc-selected:#e8e8e8;--gc-selected-text:#000;--gc-done:#e3f5e9;--gc-green:#197744;--gc-focus:#783f49;
+}
+html[data-gc-theme]{
+ --gc-wine:#783f49;--gc-deep:#51232e;--gc-accent:#783f49;--gc-muted:var(--gc-text);--gc-nav:var(--gc-bg);--gc-hero:var(--gc-wine);--gc-active:var(--gc-wine);--gc-active-text:#fff;--gc-action:var(--gc-wine);--gc-action-text:#fff;--gc-past:var(--gc-card);
+ --paper:var(--gc-bg);--surface:var(--gc-card);--ink:var(--gc-text);--line:var(--gc-border);--gold:var(--gc-focus);--muted:var(--gc-text);--wine:var(--gc-wine);--deep:var(--gc-deep);
+}
+/* Define a foreground on every actual surface; ordinary copy inherits it. */
+html[data-gc-theme],html[data-gc-theme] body,html[data-gc-theme] main{
+ background:var(--gc-bg)!important;color:var(--gc-text)!important;
+}
+html[data-gc-theme] :is(aside,nav,nav .more-menu,#gym-bottom-nav,.club-logo,.club-logo.em-banner,#gym-splash){
+ background:var(--gc-bg)!important;color:var(--gc-text)!important;border-color:var(--gc-border)!important;
+}
+html[data-gc-theme] :is(section,article,details,dialog,.metric,.avatar-editor,.gc .tile,.bulk-mode,.cardio-panel,table,thead,tbody,tr,th,td,.weekly-plan p,.ring span,.gc .history-grid span,.gc .previous-workout,.gc .live-set,.exercise-collapse>summary,.exercise-item[open],.gym-premium-panel,.gym-neon-login,.gym-notification-card,.gc .live,.gc .session-clock,#club-profile-menu){
+ background:var(--gc-card)!important;color:var(--gc-text)!important;border-color:var(--gc-border)!important;box-shadow:none!important;
+}
+html[data-gc-theme] #app:has(input[type=password]) section{
+ background:var(--gc-card)!important;color:var(--gc-text)!important;border-color:var(--gc-border)!important;box-shadow:none!important;
+}
+html[data-gc-theme] #app:has(input[type=password]) h2,
+html[data-gc-theme] #club-profile-menu :is(strong,small){
+ color:var(--gc-text)!important;
+}
+/* Text including nested labels, captions, metrics and old inline colors. */
+html[data-gc-theme][data-gc-preference] :where(h1,h2,h3,h4,h5,h6,p,span,strong,b,small,label,summary,legend,caption,a,i,em,dt,dd,li,output,.subnav,.eyebrow,.anam-note,.build-label,.set-number,.cardio-clock,.gym-notification-title,.gym-notification-description,.gym-login-subtitle,.gym-elite-footer,.gym-signature-label,.gym-splash-status,.gym-splash-footer,.gym-splash-subtitle){
+ color:inherit!important;
+}
+html[data-gc-theme] :is(input:not([type=checkbox]):not([type=radio]),textarea,select,option,optgroup),
+html[data-gc-theme] #app:has(input[type=password]) input{
+ background:var(--gc-field)!important;color:var(--gc-text)!important;border-color:var(--gc-border)!important;box-shadow:none!important;
+}
+html[data-gc-theme] :is(input,textarea)::placeholder{color:var(--gc-text)!important;opacity:1}
+html[data-gc-theme] :is(input[type=radio],input[type=checkbox]){accent-color:var(--gc-wine)}
+/* Burgundy is always white, regardless of theme. */
+html[data-gc-theme] :is(.hero,.gc .lead,.exercise-search,.coach-mark,.student-avatar,.modality,.gc-marsala){
+ background:var(--gc-wine)!important;color:#fff!important;border-color:var(--gc-wine)!important;
+}
+html[data-gc-theme] .hero:after{display:none}
+html[data-gc-theme] .exercise-search input{background:transparent!important;color:#fff!important;caret-color:#fff!important;border:0!important}
 html[data-gc-theme] .exercise-search input::placeholder{color:#fff!important}
-html[data-gc-theme] :is(.club-logo,#gym-splash){background:var(--gc-bg)!important}
-html[data-gc-theme] #gym-splash :is(.gym-splash-status,.gym-splash-footer,.gym-splash-subtitle,.club-splash-brand h1 span){color:var(--gc-accent)!important}
-html[data-gc-theme] #gym-splash .gym-splash-bar{background:var(--gc-accent)!important;box-shadow:none!important}
-html[data-gc-theme] :is(.gym-auth-recovery,.gc .stars button.lit,.cardio-clock){color:var(--gc-accent)!important}
-html[data-gc-theme] :is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--gc-accent)!important;outline-offset:2px}
-html[data-gc-theme] progress{accent-color:var(--gc-accent)}
-html[data-gc-theme] *{scrollbar-color:#783f49 var(--gc-bg)}
+html[data-gc-theme] button,
+html[data-gc-theme] #app button,
+html[data-gc-theme] :is(.gc button,.avatar-editor button,.hero>button,.gc button.go,.gc .finish-session,.anam-save,.anam-tabs button.active,.gym-auth-tabs button.active,.gc-appearance-close,#gr6-switch button,#gym-install,#gym-premium-header button){
+ background:var(--gc-wine)!important;color:#fff!important;border-color:var(--gc-wine)!important;box-shadow:none!important;
+}
+html[data-gc-theme] :is(nav button,#gym-bottom-nav button,.actions button,.anam-tabs button:not(.active),.gym-auth-tabs button:not(.active),.gym-auth-recovery,.gc .stars button){
+ background:transparent!important;color:var(--gc-text)!important;border-color:var(--gc-border)!important;
+}
+html[data-gc-theme] :is(nav button,#gym-bottom-nav button){border-color:transparent!important}
+html[data-gc-theme] :is(nav button.active,nav button:hover,#gym-bottom-nav button.active,.actions button:hover,.anam-tabs button.active,.gym-auth-tabs button.active,.gc .weekly-session button[aria-current=date]){
+ background:var(--gc-wine)!important;color:#fff!important;border-color:var(--gc-wine)!important;
+}
+html[data-gc-theme][data-gc-preference] :is(button,.gc-marsala,.exercise-search,.coach-mark,.student-avatar,.modality) :where(span,b,strong,small,label,i,em){color:inherit!important}
+html[data-gc-theme] :is(nav button,button,.exercise-search) svg{color:inherit!important;stroke:currentColor}
+html[data-gc-theme] :is(.hero,.gc .lead) :where(h1,h2,h3,h4,strong,b,small,p,label,summary,span,.eyebrow){color:inherit!important}
+/* Keep light/dark nested cards legible even when they sit inside a burgundy hero. */
+html[data-gc-theme] :is(.hero,.gc .lead) :is(article,details,.tile,.live-set,.previous-workout,.history-grid span){
+ background:var(--gc-card)!important;color:var(--gc-text)!important;border-color:var(--gc-border)!important;
+}
+html[data-gc-theme] :is(.hero,.gc .lead) :is(article,details,.tile,.live-set,.previous-workout,.history-grid span) :where(h2,h3,h4,b,strong,p,span,small,label,summary){color:inherit!important}
+/* Grey only indicates selection; completed sets keep their green marker. */
+html[data-gc-theme] :is(.gc-appearance-option:has(input:checked),.assigning article:has(.assign-label input:checked),button[aria-pressed=true]:not(.go),.gc .set-complete:not(:checked)){
+ background:var(--gc-selected)!important;color:var(--gc-selected-text)!important;border-color:var(--gc-border)!important;
+}
+html[data-gc-theme] .gc .live-set:has(.set-complete:checked){
+ background:var(--gc-done)!important;color:var(--gc-text)!important;border-color:var(--gc-green)!important;
+}
+html[data-gc-theme] .gc .set-complete:checked{
+ background:#32ba75!important;border-color:#32ba75!important;
+}
+html[data-gc-theme] .gc .set-complete:checked::after{color:#07150d}
+html[data-gc-theme] .gc .stars button{border:0!important}
+html[data-gc-theme] .gc .stars button.lit{color:var(--gc-focus)!important}
+html[data-gc-theme] #gym-premium-header:not([hidden]){background:#000!important}
+html[data-gc-theme] #gym-premium-header button{background:var(--gc-wine)!important;color:white!important}
+html[data-gc-theme] #gym-splash .gym-splash-bar{background:var(--gc-wine)!important;box-shadow:none!important}
+html[data-gc-theme] #gym-splash .gym-splash-track{background:var(--gc-card)!important;border:1px solid var(--gc-border)}
+html[data-gc-theme] #gym-splash .gym-splash-footer div{color:inherit!important}
+html[data-gc-theme] :is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--gc-focus)!important;outline-offset:2px}
+html[data-gc-theme] progress{accent-color:var(--gc-wine)}
+html[data-gc-theme] *{scrollbar-color:var(--gc-wine) var(--gc-bg)}
 html[data-gc-theme] *::-webkit-scrollbar-track{background:var(--gc-bg)!important}
-html[data-gc-theme=light] :is(.gc button:not(.go):not(.finish-session):not([aria-pressed=true]),.avatar-editor button,.enroll .groups button:last-child){background:var(--gc-field);color:var(--gc-text);border-color:var(--gc-border)}
-html[data-gc-theme=light] .gc .stars button{background:transparent!important;border:0!important}
-html[data-gc-theme=light] .gc .stars button.lit{color:#783f49!important}
-html[data-gc-theme=light] .gc .lead details h3{color:var(--gc-accent)!important}
-html[data-gc-theme=light] .club-logo strong,html[data-gc-theme=light] .club-logo strong span{color:#783f49}
-html[data-gc-theme=light] .gc .live-set .set-number{color:#783f49}
-html[data-gc-theme=light] .gc .live-set .set-complete:checked::after{color:#07150d}
 #gc-appearance-dialog{box-sizing:border-box;width:min(420px,calc(100% - 28px));max-height:85dvh;overflow:auto;padding:22px;border:1px solid var(--gc-border);border-radius:18px;font:15px system-ui,sans-serif;margin:auto}
 #gc-appearance-dialog::backdrop{background:#0009}
 #gc-appearance-dialog h2{margin:0 0 6px;font-size:23px}
 #gc-appearance-dialog p{margin:0 0 16px}
-#gc-appearance-dialog .gc-appearance-option{display:grid;grid-template-columns:24px 26px 1fr;align-items:center;gap:10px;padding:14px 10px;margin:8px 0;border:1px solid var(--gc-border);border-radius:12px;background:var(--gc-field);cursor:pointer}
-#gc-appearance-dialog .gc-appearance-option:has(input:checked){border-color:#783f49;box-shadow:0 0 0 1px #783f49}
-#gc-appearance-dialog .gc-appearance-option input{width:19px!important;height:19px!important;min-height:0!important;margin:0;accent-color:#783f49}
-#gc-appearance-dialog .gc-appearance-symbol{font-size:22px;color:var(--gc-accent)}
+#gc-appearance-dialog .gc-appearance-option{display:grid;grid-template-columns:24px 26px 1fr;align-items:center;gap:10px;padding:14px 10px;margin:8px 0;border:1px solid var(--gc-border);border-radius:12px;background:var(--gc-field);color:var(--gc-text);cursor:pointer}
+#gc-appearance-dialog .gc-appearance-option:has(input:checked){background:var(--gc-selected)!important;color:var(--gc-selected-text)!important;border-color:var(--gc-wine)}
+#gc-appearance-dialog .gc-appearance-option input{width:19px!important;height:19px!important;min-height:0!important;margin:0;accent-color:var(--gc-wine)}
+#gc-appearance-dialog .gc-appearance-symbol{font-size:22px;color:inherit}
 #gc-appearance-dialog strong,#gc-appearance-dialog small{display:block}
-#gc-appearance-dialog strong{color:var(--gc-text)}
 #gc-appearance-dialog small{font-size:12px;line-height:1.4;margin:3px 0}
 #gc-appearance-dialog .gc-appearance-close{width:100%;min-height:44px;margin:16px 0 0;border-radius:10px;font-weight:700;cursor:pointer}
 }
 @media print{#gc-appearance-dialog{display:none!important}}
-
-/* Light mode: white foreground on Marsala surfaces, without recoloring light nested cards. */
-@media screen {
-html[data-gc-theme=light] :is(.hero,.gc .lead,.exercise-search,.modality:not(.pending):not(.consultoria),.gc-marsala){color:#fff!important}
-html[data-gc-theme=light] :is(.hero,.gc .lead) :is(h1,h2,h3,h4,strong,b,small,p,label,summary,span,.eyebrow):not(:is(article,details,.tile,.weekly-session,.history-grid,.live-set) *){color:#fff!important}
-html[data-gc-theme=light] .hero .coach-mark :is(b,small),html[data-gc-theme=light] .exercise-search :is(input,span,label,small,strong){color:#fff!important}
-html[data-gc-theme=light] :is(nav button.active,nav button:hover,#gym-bottom-nav button.active,.hero>button,.gc button.go,.gc .finish-session,.anam-save,.anam-tabs button.active,.gym-auth-tabs button.active,.gc-appearance-close,#gr6-switch button,#gym-install,#gym-premium-header button,.gc-marsala){color:#fff!important}
-html[data-gc-theme=light] :is(nav button.active,nav button:hover,#gym-bottom-nav button.active,.hero>button,.gc button.go,.gc .finish-session,.anam-save,.anam-tabs button.active,.gym-auth-tabs button.active,.gc-appearance-close,#gr6-switch button,#gym-install,#gym-premium-header button,.gc-marsala) :is(span,strong,b,small,label,i){color:#fff!important}
-html[data-gc-theme=light] :is(nav button.active,nav button:hover,#gym-bottom-nav button.active,.hero>button,.gc button.go,.gc .finish-session,.anam-save,.anam-tabs button.active,.gym-auth-tabs button.active,.gc-appearance-close,#gr6-switch button,#gym-install,#gym-premium-header button,.gc-marsala,.exercise-search) svg{color:#fff!important;stroke:currentColor!important}
-html[data-gc-theme=light] .gc-marsala{background:#783f49!important;border-color:#783f49!important}
-html[data-gc-theme=light] .gc .lead details :is(h2,h3,summary){color:var(--gc-accent)!important}
-html[data-gc-theme=light] .gc .lead details :is(p,small,label,span){color:var(--gc-muted)!important}
-html[data-gc-theme=light] .gc .lead .weekly-session button[aria-current=date]{background:#783f49!important;color:#fff!important;border-color:#783f49!important}
-}
