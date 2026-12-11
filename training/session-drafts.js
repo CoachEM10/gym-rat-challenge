@@ -1,0 +1,22 @@
+/* Gym Club 9.3 — resumable sessions; server drafts never count as completed sessions. */
+export const draftKey=(author,athlete,plan,day)=>'gc.session.v1:'+ [author,athlete,plan,day].join(':');
+const ttl=7*86400000;
+export function readLocal(key){try{let v=JSON.parse(localStorage.getItem(key)||'null');return v&&v.id&&Date.now()-v.updated<ttl?v:null}catch{return null}}
+export function writeLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
+export function clearLocal(key){try{localStorage.removeItem(key)}catch{}}
+export const freshDraft=(local,remote)=>{const r=remote?{id:remote.id,updated:Date.parse(remote.updated_at),...remote.payload}:null;return local&&(!r||local.updated>=r.updated)?local:r};
+export function makeDraftSync({db,key,author,athlete,plan,day,report}){
+ let queue=Promise.resolve(),pending=null,delay=null,closed=false;
+ async function load(){let local=readLocal(key),remote=null;try{let {data,error}=await db.from('gc_session_drafts').select('id,payload,updated_at').eq('author',author).eq('athlete',athlete).eq('plan_id',plan).eq('workout_day',day).eq('finalized',false).order('updated_at',{ascending:false}).limit(1).maybeSingle();if(error)throw error;remote=data;if(remote&&Date.now()-Date.parse(remote.updated_at)>=ttl)remote=null}catch{report('Sem conexão com o servidor. Recuperação local disponível.')}
+ return freshDraft(local,remote)}
+ function flush(){clearTimeout(delay);delay=null;if(!pending||closed)return queue;const v=pending;pending=null;queue=queue.catch(()=>{}).then(async()=>{try{const {error}=await db.from('gc_session_drafts').upsert({id:v.id,author,athlete,plan_id:plan,workout_day:day,payload:{rows:v.rows,notes:v.notes,recovery:v.recovery,deadline:v.deadline},updated_at:new Date(v.updated).toISOString()},{onConflict:'id'});if(error)throw error;report('Rascunho sincronizado ✓')}catch{report('Sincronização pendente. '+(readLocal(key)?'Rascunho salvo neste dispositivo.':'Não foi possível salvar.'))}});return queue}
+ function save(v,immediate=false){if(closed)return;const ok=writeLocal(key,v);report(ok?'Rascunho salvo neste dispositivo':'Tentando salvar no servidor…');pending=v;clearTimeout(delay);if(immediate)flush();else delay=setTimeout(flush,350)}
+ async function complete(id){await flush();closed=true;clearLocal(key);try{const {error}=await db.from('gc_session_drafts').update({finalized:true,updated_at:new Date().toISOString()}).eq('id',id).eq('author',author);if(error)throw error}catch{report('Treino finalizado; sincronização do rascunho pendente.')}}
+ return {load,save,flush,complete}
+}
+export function watchDrafts({db,athlete,author,parent,el}){
+ const panel=el('details',null,parent);panel.className='previous-workout';const heading=el('summary','Acompanhamento ao vivo',panel);const body=el('div',null,panel);let stopped=false,busy=false;let loaded=false;
+ async function refresh(){if(stopped||!panel.isConnected||busy)return;busy=true;try{let {data,error}=await db.from('gc_session_drafts').select('id,author,payload,updated_at,workout_day').eq('athlete',athlete).neq('author',author).eq('finalized',false).order('updated_at',{ascending:false}).limit(8);if(error)throw error;if(!panel.isConnected)return;body.replaceChildren();const fresh=(data||[]).filter(r=>Date.now()-Date.parse(r.updated_at)<86400000);heading.textContent='Acompanhamento ao vivo · '+fresh.length;if(!loaded&&fresh.length)panel.open=true;loaded=true;if(!fresh.length)el('small','Nenhuma sessão em andamento registrada por outra conta.',body);for(let d of fresh){let card=el('article',null,body);el('h3','Treino '+d.workout_day,card);el('small','Atualizado às '+new Date(d.updated_at).toLocaleTimeString('pt-BR')+' · leitura',card);let rows=Array.isArray(d.payload?.rows)?d.payload.rows:[];let done=rows.filter(r=>r.done);el('p',done.length+' de '+rows.length+' séries concluídas',card);for(let r of done)el('p',String(r.name||'Exercício')+' · Série '+r.series+' · '+r.reps+' reps × '+r.kg+' kg',card)}}catch{body.replaceChildren();el('small','Acompanhamento indisponível no momento.',body)}finally{busy=false}}
+ const channel=db.channel('gc-live-'+crypto.randomUUID()).on('postgres_changes',{event:'*',schema:'public',table:'gc_session_drafts',filter:'athlete=eq.'+athlete},refresh).subscribe();const interval=setInterval(()=>{if(!panel.isConnected){stopped=true;clearInterval(interval);db.removeChannel(channel)}else refresh()},10000);refresh();
+}
+export function restSignal(){try{navigator.vibrate?.([180,80,180])}catch{}}
