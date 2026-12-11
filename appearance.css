@@ -14,10 +14,10 @@ html[data-gc-theme]{
 html[data-gc-theme],html[data-gc-theme] body,html[data-gc-theme] main{
  background:var(--gc-bg)!important;color:var(--gc-text)!important;
 }
-html[data-gc-theme] :is(aside,nav,nav .more-menu,#gym-bottom-nav,.club-logo,.club-logo.em-banner,#gym-splash){
+html[data-gc-theme] :is(aside,nav,nav .more-menu,.club-logo,.club-logo.em-banner),html[data-gc-theme] #gym-bottom-nav,html[data-gc-theme] #gym-splash{
  background:var(--gc-bg)!important;color:var(--gc-text)!important;border-color:var(--gc-border)!important;
 }
-html[data-gc-theme] :is(section,article,details,dialog,.metric,.avatar-editor,.gc .tile,.bulk-mode,.cardio-panel,table,thead,tbody,tr,th,td,.weekly-plan p,.ring span,.gc .history-grid span,.gc .previous-workout,.gc .live-set,.exercise-collapse>summary,.exercise-item[open],.gym-premium-panel,.gym-neon-login,.gym-notification-card,.gc .live,.gc .session-clock,#club-profile-menu){
+html[data-gc-theme] :is(section,article,details,dialog,.metric,.avatar-editor,.gc .tile,.bulk-mode,.cardio-panel,table,thead,tbody,tr,th,td,.weekly-plan p,.ring span,.gc .history-grid span,.gc .previous-workout,.gc .live-set,.exercise-collapse>summary,.exercise-item[open],.gym-premium-panel,.gym-neon-login,.gym-notification-card,.gc .live,.gc .session-clock),html[data-gc-theme] #club-profile-menu{
  background:var(--gc-card)!important;color:var(--gc-text)!important;border-color:var(--gc-border)!important;box-shadow:none!important;
 }
 html[data-gc-theme] #app:has(input[type=password]) section{
@@ -45,21 +45,24 @@ html[data-gc-theme] .hero:after{display:none}
 html[data-gc-theme] .exercise-search input{background:transparent!important;color:#fff!important;caret-color:#fff!important;border:0!important}
 html[data-gc-theme] .exercise-search input::placeholder{color:#fff!important}
 html[data-gc-theme] button,
-html[data-gc-theme] #app button,
-html[data-gc-theme] :is(.gc button,.avatar-editor button,.hero>button,.gc button.go,.gc .finish-session,.anam-save,.anam-tabs button.active,.gym-auth-tabs button.active,.gc-appearance-close,#gr6-switch button,#gym-install,#gym-premium-header button){
+html[data-gc-theme] :is(.gc button,.avatar-editor button,.hero>button,.gc button.go,.gc .finish-session,.anam-save,.anam-tabs button.active,.gym-auth-tabs button.active,.gc-appearance-close),html[data-gc-theme] #gr6-switch button,html[data-gc-theme] #gym-install,html[data-gc-theme] #gym-premium-header button{
  background:var(--gc-wine)!important;color:#fff!important;border-color:var(--gc-wine)!important;box-shadow:none!important;
 }
-html[data-gc-theme] :is(nav button,#gym-bottom-nav button,.actions button,.anam-tabs button:not(.active),.gym-auth-tabs button:not(.active),.gym-auth-recovery,.gc .stars button){
+html[data-gc-theme] :is(nav button,.actions button,.anam-tabs button:not(.active),.gym-auth-tabs button:not(.active),.gym-auth-recovery,.gc .stars button),html[data-gc-theme] #gym-bottom-nav button{
  background:transparent!important;color:var(--gc-text)!important;border-color:var(--gc-border)!important;
 }
-html[data-gc-theme] :is(nav button,#gym-bottom-nav button){border-color:transparent!important}
-html[data-gc-theme] :is(nav button.active,nav button:hover,#gym-bottom-nav button.active,.actions button:hover,.anam-tabs button.active,.gym-auth-tabs button.active,.gc .weekly-session button[aria-current=date]){
+html[data-gc-theme] nav button,html[data-gc-theme] #gym-bottom-nav button{border-color:transparent!important}
+html[data-gc-theme] :is(nav button.active,nav button:hover,.actions button:hover,.anam-tabs button.active,.gym-auth-tabs button.active,.gc .weekly-session button[aria-current=date]),html[data-gc-theme] #gym-bottom-nav button.active{
  background:var(--gc-wine)!important;color:#fff!important;border-color:var(--gc-wine)!important;
 }
 html[data-gc-theme][data-gc-preference] :is(button,.gc-marsala,.exercise-search,.coach-mark,.student-avatar,.modality) :where(span,b,strong,small,label,i,em){color:inherit!important}
 html[data-gc-theme] :is(nav button,button,.exercise-search) svg{color:inherit!important;stroke:currentColor}
 html[data-gc-theme] :is(.hero,.gc .lead) :where(h1,h2,h3,h4,strong,b,small,p,label,summary,span,.eyebrow){color:inherit!important}
-/* Keep light/dark nested cards legible even when they sit inside a burgundy hero. */
+html[data-gc-theme] #app button:not(.gym-auth-recovery):not(.gym-collapse-button):not(.gym-password-eye):not(.gym-auth-tabs button:not(.active)){background:var(--gc-wine)!important;color:#fff!important;border-color:var(--gc-wine)!important}
+html[data-gc-theme] #app .gym-auth-tabs button:not(.active),html[data-gc-theme] #app :is(.gym-auth-recovery,.gym-collapse-button,.gym-password-eye){background:transparent!important;color:var(--gc-text)!important}
+html[data-gc-theme] .gc .set-complete:not(:checked){background:var(--gc-field)!important}
+html[data-gc-theme] .gc .stars button:not(.lit){color:var(--gc-text)!important}
+ /* Keep light/dark nested cards legible even when they sit inside a burgundy hero. */
 html[data-gc-theme] :is(.hero,.gc .lead) :is(article,details,.tile,.live-set,.previous-workout,.history-grid span){
  background:var(--gc-card)!important;color:var(--gc-text)!important;border-color:var(--gc-border)!important;
 }
