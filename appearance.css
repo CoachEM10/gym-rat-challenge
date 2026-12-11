@@ -102,3 +102,57 @@ html[data-gc-theme] *::-webkit-scrollbar-track{background:var(--gc-bg)!important
 #gc-appearance-dialog .gc-appearance-close{width:100%;min-height:44px;margin:16px 0 0;border-radius:10px;font-weight:700;cursor:pointer}
 }
 @media print{#gc-appearance-dialog{display:none!important}}
+
+/* 9.4.3 — compact action hierarchy; inherits the high-contrast theme. */
+@media screen{
+html[data-gc-theme] .gc-access-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0;max-width:680px}
+html[data-gc-theme] .gc-access-grid .gc-access-card{display:flex;align-items:center;text-align:left;gap:10px;min-height:76px;padding:12px;margin:0;width:100%;border:1px solid #e8d6b8!important;border-radius:12px;background:#51232e!important;color:#fff!important;box-shadow:none!important}
+html[data-gc-theme] .gc-access-grid .gc-access-card:hover{background:#783f49!important;outline:1px solid #e8d6b8}
+html[data-gc-theme] .gc-access-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border:1px solid #e8d6b8;border-radius:8px;color:#fff!important}
+html[data-gc-theme] .gc-access-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html[data-gc-theme] .gc-access-copy{min-width:0;flex:1;display:grid;gap:3px;color:#fff!important}
+html[data-gc-theme] .gc-access-copy b{font-size:16px;font-weight:750;line-height:1.2}
+html[data-gc-theme] .gc-access-copy small{font-size:11px;line-height:1.25}
+html[data-gc-theme] .gc-access-arrow{font-size:23px;line-height:1;flex:none}
+html[data-gc-theme] .hero{min-height:auto;padding:18px}
+html[data-gc-theme] .metrics{gap:8px}
+html[data-gc-theme] .metric.gc-compact-metric{display:grid;align-content:center;text-align:left;gap:4px;min-height:86px;margin:0;padding:12px;background:var(--gc-card)!important;color:var(--gc-text)!important;border:1px solid var(--gc-border)!important;border-radius:11px}
+html[data-gc-theme] .gc-compact-metric strong{font-size:25px;line-height:1.1}
+html[data-gc-theme] button.gc-compact-metric:hover{border-color:#783f49!important;outline:1px solid #783f49}
+html[data-gc-theme] .gc-compact-metric small{font-size:12px;line-height:1.25}
+html[data-gc-theme] .enroll .gc-compact-groups{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+html[data-gc-theme] .enroll .gc-compact-groups button.gc-category{padding:7px 11px;min-height:40px;border:1px solid #783f49!important;border-radius:8px;margin:0;background:var(--gc-card)!important;color:var(--gc-text)!important;font-size:13px}
+html[data-gc-theme] .enroll .gc-compact-groups button.gc-category:hover{background:#783f49!important;color:#fff!important}
+html[data-gc-theme] .gc-dashboard-extra{margin:12px 0;padding:12px 15px;border-radius:11px}
+html[data-gc-theme] details>summary{cursor:pointer;min-height:40px;align-content:center;font-weight:650}
+html[data-gc-theme] .gc-dashboard-extra>.dashboard-grid{margin-top:8px}
+html[data-gc-theme] .gc-student-actions{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+html[data-gc-theme] .gc-student-actions .gc-student-primary{min-height:44px;margin:0;font-size:13px}
+html[data-gc-theme] .gc-student-actions .gc-student-menu{flex:1;min-width:92px;margin:0;padding:0 10px;border-radius:9px}
+html[data-gc-theme] .gc-student-menu[open]{flex-basis:100%}
+html[data-gc-theme] .student-card .modality{border:1px solid #e8d6b8!important;padding:4px 10px;font-size:11px;border-radius:8px}
+html[data-gc-theme] .student-card .modality.pending{background:var(--gc-card)!important;color:var(--gc-text)!important;border-color:var(--gc-border)!important}
+html[data-gc-theme] .gc-modality-header{border:1px solid #e8d6b8!important;padding:14px!important}
+html[data-gc-theme] .gc-modality-header h3{margin:0 0 8px;font-size:16px}
+html[data-gc-theme] .gc-modality-header select.gc-athlete-select{min-height:46px;margin-bottom:0}
+html[data-gc-theme] .gc-focused .gc-today{border:1px solid #e8d6b8!important;margin-top:12px}
+html[data-gc-theme] .gc-today>h3{margin-top:0}
+html[data-gc-theme] .gc-today details button.go{min-height:46px;width:100%;margin:10px 0 0}
+html[data-gc-theme] .gc-focused details:not([open]){padding-block:5px}
+html[data-gc-theme] .gc-focused .previous-workout[open]{padding:8px}
+html[data-gc-theme] .gc-focused .previous-workout .history-line{font-size:12px}
+html[data-gc-theme] .gc-focused .gc-today>details>h3{font-size:16px}
+html[data-gc-theme] .gc-focused .gc-today>details>small{display:block;margin-bottom:8px}
+html[data-gc-theme] :is(button,summary,select):focus-visible{outline:2px solid var(--gc-focus)!important;outline-offset:3px}
+@media(max-width:550px){
+html[data-gc-theme] .gc-access-grid{gap:8px}
+html[data-gc-theme] .gc-access-grid .gc-access-card{padding:10px 8px;gap:7px;min-height:70px}
+html[data-gc-theme] .gc-access-icon{width:26px;height:26px;flex-basis:26px}
+html[data-gc-theme] .gc-access-icon svg{width:17px;height:17px}
+html[data-gc-theme] .gc-access-copy b{font-size:13px}
+html[data-gc-theme] .gc-access-copy small{font-size:10px}
+html[data-gc-theme] .gc-access-arrow{font-size:18px}
+html[data-gc-theme] .gc-compact-metric strong{font-size:22px}
+}
+@media(max-width:340px){html[data-gc-theme] .gc-access-grid{grid-template-columns:1fr}}
+}
