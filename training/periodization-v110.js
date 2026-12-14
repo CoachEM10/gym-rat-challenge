@@ -22,7 +22,7 @@ export function calendarPage({el,btn,sel,sec,people,plans,show,selected}){
  }
  pick.onchange=yearPick.onchange=monthPick.onchange=draw;draw();
 }
-export function draftStore(id){const key='gymclub-prescription-v110:'+id;return {load(){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}},save(value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}},clear(){try{localStorage.removeItem(key)}catch{}}}}
+export function draftStore(id,athlete=null){const legacy='gymclub-prescription-v110:'+id,key=athlete?legacy+':'+athlete:legacy;return {load(){try{const own=JSON.parse(localStorage.getItem(key)||'null');if(own)return own;if(athlete){const old=JSON.parse(localStorage.getItem(legacy)||'null');if(old?.athlete===athlete)return old}return null}catch{return null}},save(value){try{if(athlete&&value.athlete!==athlete)return false;localStorage.setItem(key,JSON.stringify(value));if(athlete){const old=JSON.parse(localStorage.getItem(legacy)||'null');if(old?.athlete===athlete)localStorage.removeItem(legacy)}return true}catch{return false}},clear(){try{localStorage.removeItem(key);if(athlete){const old=JSON.parse(localStorage.getItem(legacy)||'null');if(old?.athlete===athlete)localStorage.removeItem(legacy)}}catch{}}}}
 
 export async function messagesPage({db,run,el,btn,sel,sec,user,coach,people,selected}){
  const root=sec('Mensagens');el('p','Conversa privada. Não é canal de urgência.',root);
