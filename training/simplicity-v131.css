@@ -20,3 +20,6 @@ nav .gc-nav-group[open]>button{width:100%;margin:2px 0;min-height:40px}
 .gc-nutrition-root .gc-simple-module{margin:10px 0;padding:12px;border:1px solid #783f4960;border-radius:12px}
 .gc-nutrition-root .gc-simple-module>summary{padding:8px 0;font-size:1rem}
 .gc-nutrition-root .gc-simple-module:not([open])>:not(summary){display:none!important}
+
+nav .gc-nav-group>button[hidden],.gc-nutrition-root [hidden]{display:none!important}
+.gc-simple-report .gc-report-grid article details{padding:6px;margin:6px 0 0}
