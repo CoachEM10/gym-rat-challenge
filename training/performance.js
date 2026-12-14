@@ -1,4 +1,5 @@
-import {watchDrafts} from './session-drafts.js?v=93';
+import {watchDrafts} from './session-drafts.js?v=1200';
+import {seriesPlan} from './series-v12.js?v=1200';
 const day=t=>new Date(t).toLocaleDateString('sv-SE'), now=()=>day(Date.now())
 const date=t=>new Date(t).toLocaleDateString('pt-BR')
 const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1})
@@ -10,14 +11,15 @@ function total(rows){
  return {volume:sets.reduce((a,x)=>a+x.kg*x.reps,0),reps:sets.reduce((a,x)=>a+Number(x.reps),0),sets:sets.length,days:new Set(rows.map(r=>day(r.performed_at))).size}
 }
 function target(x,history){
- const last=history.map(r=>r.sets.filter(y=>valid(y)&&key(y)===key(x)&&!y.extra)).find(a=>a.length)
- if(!last||!valid(x))return ''
+ const last=history.map(r=>(r.sets||[]).filter(y=>valid(y)&&key(y)===key(x)&&!y.extra)).find(a=>a.length)
+ if(!last)return ''
  const prior=last.map(y=>fmt(+y.kg)+' × '+y.reps).join(' / ')
+ if(x.seriesPlan?.length){const ideas=[];for(let i=0;i<x.sets;i++){const p=seriesPlan(x,i);if(p.seriesType!=='valid')continue;const y=last.find(y=>y.series===i+1);const range=String(p.reps).match(/^(\d+)(?:\s*[-–a]\s*(\d+))?$/);if(!y||!range||y.rir==null||p.rir==null||+y.rir<+p.rir)continue;const cap=+(range[2]||range[1]);if(y.reps>=cap)ideas.push('Série '+(i+1)+': avaliar menor incremento de carga');else if(y.reps>=+range[1])ideas.push('Série '+(i+1)+': avaliar mais uma repetição')};return 'Anterior (kg × reps) · '+prior+' — '+(ideas.join('; ')||'Revisar execução e esforço.')+' Confirme com o treinador.'}
+ if(!valid(x))return ''
  const range=String(x.reps).match(/^(\d+)(?:\s*[-–a]\s*(\d+))?$/)
  let idea='Revisar execução e esforço antes de progredir.'
  if(range&&last.length===+x.sets&&last.every(y=>y.rir!=null&&x.rir!=null&&+y.rir>=+x.rir&&y.reps>=+range[1])){
- const cap=+(range[2]||range[1])
- idea=last.every(y=>y.reps>=cap)?'Avaliar o menor incremento de carga disponível.':'Tentar mais uma repetição em uma série abaixo de '+cap+', mantendo a carga.'
+ const cap=+(range[2]||range[1]);idea=last.every(y=>y.reps>=cap)?'Avaliar o menor incremento de carga disponível.':'Tentar mais uma repetição em uma série abaixo de '+cap+', mantendo a carga.'
  }
  return 'Anterior (kg × reps) · '+prior+' — '+idea+' Confirmar técnica e disposição com o treinador.'
 }

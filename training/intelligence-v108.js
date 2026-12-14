@@ -17,6 +17,18 @@ export function reviewSignals(sessions,cycles,asOf=new Date()){
  if(cycles.some(r=>!r.submitted_at&&r.period_end<day(asOf)))signals.push({level:1,title:'Acompanhamento pendente',detail:'Há formulário de período encerrado ainda sem resposta.'});
  const recent=sessions.filter(r=>Date.parse(r.performed_at)>=+asOf-7*86400000&&Date.parse(r.performed_at)<=+asOf);
  if(!recent.length)signals.push({level:1,title:'Sem sessão registrada nos últimos 7 dias',detail:'Pode ser descanso, férias ou treino não registrado. Não presumir ausência.'});
+ // Compare comparable work sets, not warm-ups or changes in exercise.
+ const byExercise=new Map();
+ for(const session of sessions){if(!Number.isFinite(Date.parse(session.performed_at))||Date.parse(session.performed_at)>+asOf||Date.parse(session.performed_at)<+asOf-56*86400000)continue;
+  const groups=new Map();for(const x of (session.sets||[]).filter(x=>valid(x)&&!x.extra&&+x.kg>0)){const id=key(x);if(!id)continue;const k=String(id)+':'+x.reps+':'+(x.rir??'?');if(!groups.has(k))groups.set(k,{name:x.name||String(id),load:+x.kg});else groups.get(k).load=Math.max(groups.get(k).load,+x.kg)}
+  for(const [k,v] of groups){if(!byExercise.has(k))byExercise.set(k,[]);byExercise.get(k).push({...v,date:day(session.performed_at)})}
+ }
+ let flags=0;
+ for(const points of byExercise.values()){if(flags>=5)break;const p=[...new Map(points.sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x])).values()];if(p.length<3)continue;const end=p.slice(-3),latest=end[2],before=Math.max(end[0].load,end[1].load);
+  if(latest.load<=before*.9){signals.push({level:1,title:latest.name+' · redução de carga',detail:'Carga em séries com mesmas repetições e RIR caiu pelo menos 10%. Confira técnica, equipamento e recuperação; não prova fadiga.'});flags++}
+  else if(p.length>=4&&p.slice(-4).every(v=>v.load===latest.load)){signals.push({level:1,title:latest.name+' · carga estável',detail:'Quatro datas comparáveis sem alteração de carga. Verifique objetivo do bloco e progressão de repetições; não é diagnóstico de estagnação.'});flags++}
+ }
+ if(last&&[a.sleep,a.energy,a.recovery].filter(x=>num(x)!==null&&+x<=4).length>=2)signals.push({level:1,title:'Revisar recuperação e bloco',detail:'Dois ou mais indicadores autorrelatados ≤4/10. Considere revisar estímulo, descanso ou deload individualmente, sem alterar automaticamente o treino.'});
  return signals.sort((a,b)=>b.level-a.level);
 }
 export function sessionCompare(r){const actual=(r.sets||[]).filter(valid).length;const p=num(r.performance?.prescribedValidSets);return {actual,planned:p!==null&&p>=0?p:null}}
