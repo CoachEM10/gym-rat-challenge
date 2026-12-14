@@ -313,3 +313,25 @@ html[data-gc-role=student] body.gc-student-view aside>#nav{position:fixed!import
 html[data-gc-role=student] body.gc-student-view aside>#nav>.more-menu{bottom:100%!important;right:8px!important;max-height:min(48vh,350px);overscroll-behavior:contain}
 html[data-gc-role=student] .gc .finish-session{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
 }
+
+/* Gym Club 10.4 — coach anamnesis report */
+@media screen{
+html[data-gc-theme] .gc-anam-report{border:1px solid #783f49!important;padding:14px;margin:14px 0}
+.gc-report-intro{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;background:#51232e!important;color:white!important}
+.gc-report-intro h3,.gc-report-intro p{margin:3px 0;color:white!important}
+.gc-report-intro small{color:white!important}
+.gc-report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:9px;margin:12px 0}
+html[data-gc-theme] .gc-report-grid article{min-width:0;padding:12px;margin:0;border:1px solid var(--gc-border)!important}
+.gc-report-grid h4{font-size:13px;margin:0 0 8px}
+.gc-report-grid strong{display:block;font-size:23px;font-weight:750}
+.gc-report-status{font-size:12px;font-weight:700;padding:5px 7px;margin:6px 0}
+.gc-report-grid small{display:block;font-size:12px;line-height:1.45;margin-top:5px}
+.gc-report-track{height:9px;background:#c9bcc1;position:relative;border-radius:8px;margin-top:10px}
+.gc-report-track>span{height:100%;display:block;border-radius:8px}
+.gc-report-track>i{position:absolute;top:-3px;height:15px;width:2px;background:var(--gc-text)}
+.gc-anam-report textarea{width:100%;min-height:85px}
+.gc-anam-report li{margin:7px 0;font-size:13px;line-height:1.45}
+.gc-anam-report a{overflow-wrap:anywhere;text-decoration:underline}
+.gc-anam-report>button{width:100%;margin:10px 0;min-height:46px}
+@media(max-width:480px){.gc-report-grid{grid-template-columns:1fr}.gc-report-intro{padding:8px}}
+}
