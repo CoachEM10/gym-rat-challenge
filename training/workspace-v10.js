@@ -103,6 +103,13 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
   for(const [name,action] of [['Prescrição',()=>show('Prescrição','Todos',id)],['Evolução',()=>show('Histórico','Todos',id)],['Anamnese',()=>show('Anamnese','Todos',id)],['Avaliação',()=>show('Avaliação','Todos',id)],['Histórico',()=>show('Histórico','Todos',id)],['Feedback',()=>openWorkout(p)]]){
     btn(grid,name,action);
   }
+  const challenge=el('article',null,section);el('h3','Gym Rat Challenge',challenge);
+  const access=el('p','Verificando participação…',challenge);
+  try{let member=await run(db.from('gc_challenge_members').select('active').eq('athlete',id).maybeSingle());let active=member?.active===true;
+   const change=btn(challenge,'',async()=>{const next=!active;if(!confirm(next?'Liberar participação no desafio para este aluno?':'Desativar a participação? O histórico será preservado.'))return;await run(db.rpc('gc_set_challenge',{p_athlete:id,p_active:next}));active=next;render()});
+   function render(){access.textContent=active?'Participação ativa':'Não participa do desafio';change.textContent=active?'Desativar desafio':'Liberar desafio'}render();
+   el('small','A conta Gym Club e os treinos permanecem ativos independentemente do desafio.',challenge);
+  }catch(e){access.textContent='Não foi possível verificar a participação.'}
   const freq=el('article',null,section);el('h3','Frequência semanal',freq);
   const monday=new Date();monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
   const end=new Date(monday);end.setDate(end.getDate()+7);
