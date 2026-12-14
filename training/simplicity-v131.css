@@ -1,0 +1,22 @@
+/* V13.1 — minimal navigation and progressive disclosure, both themes. */
+.gc-simple-report{padding:12px;display:grid;gap:10px}
+.gc-simple-report>button{width:100%;margin:0}
+.gc-simple-report [hidden]{display:none!important}
+.gc-report-quick-actions{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));margin-bottom:12px}
+.gc-simple-report .gc-anam-report{min-width:0}
+.gc-simple-report .gc-anam-report details,.gc-nutrition-root details.gc-simple-module{margin:10px 0;border:1px solid #783f4960;border-radius:10px;padding:10px}
+.gc-simple-report summary,.gc-simple-module>summary{cursor:pointer;font-weight:700}
+.anam-tabs:has(select){display:block!important;overflow:visible!important;padding:0!important}
+.anam-tabs:has(select) select{width:100%;margin:6px 0 12px}
+nav .gc-nav-group{min-width:0;padding:0;margin:2px 0;border:0;background:transparent}
+nav .gc-nav-group>summary{cursor:pointer;list-style:none;font-weight:700;padding:10px 8px;border-radius:8px;border:1px solid #783f4950;display:flex;justify-content:space-between;gap:8px;align-items:center}
+nav .gc-nav-group>summary::-webkit-details-marker{display:none}
+nav .gc-nav-group>summary::after{content:'▾';color:#a35969}
+nav .gc-nav-group[open]>summary::after{content:'▴'}
+nav .gc-nav-group:not([open])>button{display:none!important}
+nav .gc-nav-group[open]>button{width:100%;margin:2px 0;min-height:40px}
+@media(min-width:851px){nav .more-menu.gc-grouped-menu{display:block!important;overflow:auto;max-height:calc(100dvh - 220px);padding-right:3px}nav .gc-nav-group[open]>button{display:flex;align-items:center;gap:8px}}
+@media(max-width:850px){nav.expanded .more-menu.gc-grouped-menu{display:block!important;width:min(310px,calc(100vw - 16px))}nav.expanded .gc-nav-group:not([open])>button{display:none!important}}
+.gc-nutrition-root .gc-simple-module{margin:10px 0;padding:12px;border:1px solid #783f4960;border-radius:12px}
+.gc-nutrition-root .gc-simple-module>summary{padding:8px 0;font-size:1rem}
+.gc-nutrition-root .gc-simple-module:not([open])>:not(summary){display:none!important}
