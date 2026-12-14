@@ -373,3 +373,12 @@ html[data-gc-theme] .gc-report-actions button:disabled{opacity:.46;cursor:not-al
 .anam-fields>div{min-width:0}
 .anam-tabs button{white-space:normal;line-height:1.25}
 }
+
+@media screen{
+.gc-cycle-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:12px 0}
+html[data-gc-theme] .gc-cycle-stats>div{background:var(--gc-card)!important;color:var(--gc-text)!important;border:1px solid var(--gc-border);border-radius:12px;padding:10px;min-width:0}
+.gc-cycle-stats strong{display:block;font-size:20px;font-weight:800}.gc-cycle-stats small{font-size:11px}
+.gc-cycle-card textarea{width:100%;min-height:64px;font-size:16px}.gc-cycle-card select{width:100%;min-height:44px}.gc-cycle-card label{font-weight:600;line-height:1.4}
+html[data-gc-theme] .gc-cycle-card a{display:block;background:#783f49!important;color:#fff!important;padding:12px;border-radius:9px;text-align:center;text-decoration:none;font-weight:650}
+.gc-cycle-card button{min-height:44px}
+}
