@@ -1,10 +1,10 @@
-const CACHE = 'gym-club-offline-1010';
+const CACHE = 'gym-club-offline-1041';
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE).then(cache =>
       cache.put('/offline.html', new Response(
-        'GYM RAT V5 - Conecte-se a internet para continuar.',
+        'Gym Club - Conecte-se à internet para continuar.',
         {
           headers: {
             'Content-Type': 'text/plain; charset=utf-8'
@@ -32,7 +32,7 @@ self.addEventListener('fetch', event => {
 self.addEventListener('push',event=>{
  let payload={};try{payload=event.data?.json()||{}}catch{}
  const title=String(payload.title||'Gym Club').slice(0,100);
- const options={body:String(payload.body||'Confira seus lembretes.').slice(0,200),icon:'/club-icon.svg?v=90',badge:'/club-icon.svg?v=90',tag:String(payload.tag||'gym-club').slice(0,180),data:{url:'/'},renotify:false};
+ const options={body:String(payload.body||'Confira seus lembretes.').slice(0,200),icon:'/gc-icon-192.png',badge:'/gc-icon-192.png',tag:String(payload.tag||'gym-club').slice(0,180),data:{url:'/'},renotify:false};
  event.waitUntil(self.registration.showNotification(title,options));
 });
 self.addEventListener('notificationclick',event=>{
