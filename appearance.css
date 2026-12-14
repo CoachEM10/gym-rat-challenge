@@ -382,3 +382,13 @@ html[data-gc-theme] .gc-cycle-stats>div{background:var(--gc-card)!important;colo
 html[data-gc-theme] .gc-cycle-card a{display:block;background:#783f49!important;color:#fff!important;padding:12px;border-radius:9px;text-align:center;text-decoration:none;font-weight:650}
 .gc-cycle-card button{min-height:44px}
 }
+
+/* Gym Club 10.8 — integrated progress and review */
+@media screen{
+.gc-intel-chart{display:block;width:100%;max-width:680px;margin:12px auto;height:auto;color:var(--gc-text)}
+.gc-intel-legend{display:flex;flex-wrap:wrap;gap:8px;font-size:12px}
+.gc-intel-legend span{padding-left:6px}
+.gc-intel-priority,.gc-intel-review{border-left:4px solid #ae7650;padding:8px 10px;line-height:1.45}
+.gc-intel-priority{border-color:#c94b43}
+.gc-intel-review{border-color:#d9a13c}
+}
