@@ -1,5 +1,12 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {URL,KEY} from './config.js';
+// Capture the callback before Supabase consumes the URL fragment.
+const gcAuthHash=new URLSearchParams(location.hash.slice(1));
+const gcAuthQuery=new URLSearchParams(location.search);
+let gcRecoveryMode=gcAuthHash.get('type')==='recovery'||gcAuthQuery.get('type')==='recovery';
+let gcAuthCallbackError=gcAuthHash.has('error')||gcAuthHash.has('error_code')||gcAuthQuery.has('error')||gcAuthQuery.has('error_code');
+let gcRecoveryToken=gcRecoveryMode?gcAuthHash.get('access_token'):null;
+let gcRecoveryUser=null;
 const db=createClient(URL,KEY), root=document.querySelector('#app');
 const kinds=['Musculação','Cardio','Alimentação','Hidratação','Recuperação','Check-in','Missão especial'];
 let user,profile; const el=(tag,txt,parent=root)=>{let x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;parent.append(x);return x};
@@ -8,7 +15,61 @@ const run=async q=>{let {data,error}=await q;if(error)throw Error(error.message)
 const btn=(p,t,fn)=>{let b=el('button',t,p);b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){alert(e.message)}finally{b.disabled=false}};return b};
 const select=(p,values)=>{let s=el('select',undefined,p);for(let [v,t] of values){let o=el('option',t,s);o.value=v}return s};
 const section=t=>{let s=el('section');el('h2',t,s);return s};
-async function start(){delete root.dataset.gcReady;document.body.classList.remove('club-central-mode','club-challenge-mode');root.replaceChildren();profile=null;user=(await db.auth.getSession()).data.session?.user;if(!user){let s=section('Acesso individual'),e=field(s,'email','E-mail'),p=field(s,'password','Senha');btn(s,'Entrar',async()=>{await run(db.auth.signInWithPassword({email:e.value,password:p.value}));await start()});btn(s,'Esqueci minha senha',async()=>{await run(db.auth.resetPasswordForEmail(e.value,{redirectTo:location.origin+location.pathname}));alert('Confira seu e-mail')});return}profile=await run(db.from('profiles').select('*').eq('id',user.id).maybeSingle());if(!profile){el('p','Aguardando cadastro pelo treinador.');btn(root,'Sair',async()=>{await db.auth.signOut();start()});return}await home()}
+function gcAuthError(error){
+ const msg=String(error?.message||'');
+ if(/rate limit|too many|security purposes|seconds|over_email_send_rate_limit/i.test(msg))return 'Aguarde alguns minutos antes de solicitar outro e-mail.';
+ if(/same password|different from the old/i.test(msg))return 'Escolha uma senha diferente da anterior.';
+ if(/weak password|password.*(least|characters)|password should/i.test(msg))return 'Escolha uma senha mais forte, com pelo menos 8 caracteres.';
+ if(/expired|session missing|invalid.*token|otp_expired|refresh token|not authenticated/i.test(msg))return 'O link expirou ou a sessão não é válida. Solicite um novo e-mail.';
+ return 'Não foi possível concluir. Verifique sua conexão e tente novamente.';
+}
+function gcClearAuthURL(){
+ const url=new URL(location.href);for(const k of ['type','error','error_code','error_description','code','token_hash','access_token','refresh_token','expires_in','expires_at','token_type'])url.searchParams.delete(k);
+ url.hash='';history.replaceState(null,'',url.pathname+url.search);
+}
+function gcAuthPanel(title){
+ document.body.classList.remove('club-central-mode','club-challenge-mode');document.body.classList.add('gym-recovery-mode');root.replaceChildren();profile=null;user=null;
+ const s=section(title);s.classList.add('gc-recovery-panel');root.dataset.gcReady='recovery';return s;
+}
+async function gcRequestRecovery(email=''){
+ gcRecoveryMode=false;gcAuthCallbackError=false;gcRecoveryToken=null;gcRecoveryUser=null;gcClearAuthURL();
+ const s=gcAuthPanel('Recuperar senha');el('p','Informe o e-mail cadastrado no Gym Club.',s);
+ const input=field(s,'email','E-mail cadastrado');input.value=email;input.autocomplete='email';input.required=true;
+ const status=el('p','',s);status.setAttribute('role','status');
+ btn(s,'Enviar link de recuperação',async()=>{
+  const address=input.value.trim();if(!address||!input.checkValidity()){status.textContent='Informe um e-mail válido.';return}
+  const {error}=await db.auth.resetPasswordForEmail(address,{redirectTo:location.origin+'/'});
+  status.textContent=error?gcAuthError(error):'Se o e-mail estiver cadastrado, você receberá um link para criar sua nova senha. Verifique também a pasta Spam. Use apenas o link mais recente.';
+ });
+ btn(s,'Voltar para entrar',async()=>{document.body.classList.remove('gym-recovery-mode');await start()});
+}
+async function gcRecoveryScreen(){
+ const {data,error}=await db.auth.getSession();const session=data?.session;
+ const verified=!error&&!gcAuthCallbackError&&!!session&&(gcRecoveryUser===session.user.id||(gcRecoveryToken&&session.access_token===gcRecoveryToken));
+ if(!verified){await gcRequestRecovery();const status=root.querySelector('.gc-recovery-panel [role=status]');if(status)status.textContent='Link inválido ou expirado. Solicite um novo e-mail de recuperação.';return}
+ const id=session.user.id;
+ gcRecoveryUser=id;gcRecoveryToken=null;gcClearAuthURL();
+ const s=gcAuthPanel('Criar nova senha');el('p','Defina e confirme sua nova senha do Gym Club.',s);
+ const password=field(s,'password','Nova senha');password.autocomplete='new-password';
+ const confirmPassword=field(s,'password','Confirmar nova senha');confirmPassword.autocomplete='new-password';
+ for(const f of [password,confirmPassword]){f.minLength=8;f.required=true;f.setAttribute('aria-label',f.placeholder)}
+ const status=el('p','',s);status.setAttribute('role','status');
+ const save=btn(s,'Salvar nova senha',async()=>{
+  if(password.value.length<8){status.textContent='Use pelo menos 8 caracteres.';return}
+  if(password.value!==confirmPassword.value){status.textContent='As senhas não coincidem.';return}
+  const {data:current,error:sessionError}=await db.auth.getUser();
+  if(sessionError||current?.user?.id!==id){status.textContent='Sua sessão expirou. Solicite outro link.';return}
+  const {error:updateError}=await db.auth.updateUser({password:password.value});
+  if(updateError){status.textContent=gcAuthError(updateError);return}
+  gcRecoveryMode=false;gcRecoveryUser=null;gcRecoveryToken=null;gcAuthCallbackError=false;gcClearAuthURL();
+  password.value='';confirmPassword.value='';
+  const {error:logoutError}=await db.auth.signOut({scope:'local'});
+  s.replaceChildren();el('h2','Senha alterada com sucesso!',s);el('p','Agora você pode entrar com sua nova senha.',s);
+  btn(s,'Entrar',async()=>{if(logoutError){const {error}=await db.auth.signOut({scope:'local'});if(error)throw Error('Senha alterada. Feche o aplicativo e entre novamente.')}document.body.classList.remove('gym-recovery-mode');await start()});
+ });
+ btn(s,'Solicitar novo link',async()=>{const {error}=await db.auth.signOut({scope:'local'});if(error)throw Error('Não foi possível encerrar a sessão. Tente novamente.');await gcRequestRecovery(session.user.email||'')});
+}
+async function start(){delete root.dataset.gcReady;document.body.classList.remove('gym-recovery-mode');document.body.classList.remove('club-central-mode','club-challenge-mode');root.replaceChildren();profile=null;user=(await db.auth.getSession()).data.session?.user;if(!user){let s=section('Acesso individual'),e=field(s,'email','E-mail'),p=field(s,'password','Senha');btn(s,'Entrar',async()=>{await run(db.auth.signInWithPassword({email:e.value,password:p.value}));await start()});btn(s,'Esqueci minha senha',()=>gcRequestRecovery(e.value.trim()));return}profile=await run(db.from('profiles').select('*').eq('id',user.id).maybeSingle());if(!profile){el('p','Aguardando cadastro pelo treinador.');btn(root,'Sair',async()=>{await db.auth.signOut();start()});return}await home()}
 let gymHomeLoading = false;
 
 async function home(){
@@ -65,7 +126,12 @@ async function athlete(){let s=section('Check-in de hoje'),k=select(s,kinds.map(
 async function admin(){let s=section('Prescrição individual'),people=await run(db.from('profiles').select('*').eq('coach',false)),a=select(s,people.map(p=>[p.id,p.name])),f=select(s,[1,2,3].map(x=>[x,'Fase '+x])),k=select(s,kinds.map(x=>[x,x])),t=field(s,'number','Meta de registros');btn(s,'Salvar meta',async()=>{await run(db.from('goals').upsert({athlete:a.value,phase:+f.value,kind:k.value,target:+t.value}));alert('Meta salva')});let q=section('Validação');for(let c of await run(db.from('checkins').select('*').eq('status','pending'))){let p=el('section',undefined,q);el('p',`${people.find(x=>x.id===c.athlete)?.name} · ${c.day} · ${c.kind}`,p);if(c.photo)btn(p,'Ver foto privada',async()=>{let d=await run(db.storage.from('proofs').createSignedUrl(c.photo,60));let im=el('img',undefined,p);im.src=d.signedUrl});for(let [status,label] of [['approved','Aprovar'],['returned','Devolver']])btn(p,label,async()=>{await run(db.from('checkins').update({status}).eq('id',c.id));home()})}}
 async function ranking(){let s=section('Leaderboard'),rows=await run(db.rpc('ranking'));let last=null,pos=0;rows.forEach((r,i)=>{if(r.xp!==last)pos=i+1;last=r.xp;let x=Number(r.xp);el('p',`${pos}º · ${r.name} · ${x.toFixed(1)} XP · ${x>=3600?'LEGEND':x>=3000?'ELITE':x>=2000?'WARRIOR':x>=1000?'IRON':'ROOKIE'}`,s);let bar=el('progress',undefined,s);bar.max=1800;bar.value=x});}
 async function feed(){let s=section('Comunidade'),body=el('textarea',undefined,s);body.placeholder='Compartilhe sua evolução';btn(s,'Publicar',async()=>{await run(db.from('posts').insert({athlete:user.id,body:body.value}));home()});let names=await run(db.from('profiles').select('id,name'));let name=id=>names.find(n=>n.id===id)?.name||'Atleta';for(let p of await run(db.from('posts').select('*,likes(*),comments(*)').order('created',{ascending:false}))){let b=el('section',undefined,s);el('strong',name(p.athlete),b);el('p',p.body,b);let liked=p.likes.some(l=>l.athlete===user.id);btn(b,`${liked?'Descurtir':'Curtir'} (${p.likes.length})`,async()=>{await run(liked?db.from('likes').delete().eq('post',p.id).eq('athlete',user.id):db.from('likes').insert({post:p.id,athlete:user.id}));home()});for(let c of p.comments){el('p',name(c.athlete)+': '+c.body,b);if(profile.coach||c.athlete===user.id)btn(b,'Excluir comentário',async()=>{await run(db.from('comments').delete().eq('id',c.id));home()})}let c=field(b,'text','Comentar');btn(b,'Enviar comentário',async()=>{await run(db.from('comments').insert({post:p.id,athlete:user.id,body:c.value}));home()});if(profile.coach||p.athlete===user.id)btn(b,'Excluir publicação',async()=>{await run(db.from('posts').delete().eq('id',p.id));home()})}}
-db.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY')setTimeout(()=>{root.replaceChildren();let s=section('Definir senha'),p=field(s,'password','Nova senha');btn(s,'Salvar',async()=>{await run(db.auth.updateUser({password:p.value}));start()})},0)})
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==='PASSWORD_RECOVERY'&&session?.user){gcRecoveryMode=true;gcRecoveryUser=session.user.id;gcAuthCallbackError=false;
+  // A recovery callback must take priority over the normal startup.
+  setTimeout(()=>{if(gcRecoveryMode&&!root.querySelector('.gc-recovery-panel'))gcRecoveryScreen().catch(()=>gcRequestRecovery())},0);
+ }
+})
                                                                                                                                                                                                                                                                                            
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
 
@@ -4307,7 +4373,7 @@ premium = async function(season){
     const action=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;menu.append(b)};
     action('Meu perfil e foto',async()=>{menu.remove();const go=document.querySelector('#gr6-switch button');if(go&&document.body.classList.contains('club-central-mode'))await go.onclick();openHeaderPanel(profilePattern)});
     action('Aparência',()=>{menu.remove();window.GymClubAppearance.open()});
-    action('Alterar senha',async()=>{try{const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin+'/'});if(error)throw error;alert('Confira seu e-mail para redefinir a senha.')}catch(e){alert(e.message)}});
+    action('Alterar senha',async()=>{try{const {error}=await db.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin+'/'});if(error)throw error;alert('Confira o e-mail cadastrado e abra o link mais recente para definir a nova senha.')}catch(e){alert(gcAuthError(e))}});
     action('Sair do aplicativo',async()=>{const {error}=await db.auth.signOut();if(error){alert(error.message);return}location.assign('/')});
     action('Fechar',()=>menu.remove());header.append(menu);
   };
@@ -5700,7 +5766,9 @@ premium = async function(season){
 
   start = async function(){
 
+    if(gcRecoveryMode||gcAuthCallbackError){await gcRecoveryScreen();return;}
     await originalStart();
+    if(gcRecoveryMode||gcAuthCallbackError){await gcRecoveryScreen();return;}
 
     if(!user){
 
@@ -6462,7 +6530,7 @@ premium = async function(season){
    const removeReadyListener=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener('message',onCentralReady);removeReadyListener.disconnect()}});
    removeReadyListener.observe(root,{childList:true});
    const toggle=active=>{document.body.classList.toggle('club-central-mode',active);document.body.classList.toggle('club-challenge-mode',!active);for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none';if(active)fitFrame()};
-   training.onclick=()=>{history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=1021&mode='+(profile.coach?'coach':'athlete');toggle(true)};
+   training.onclick=()=>{history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=1022&mode='+(profile.coach?'coach':'athlete');toggle(true)};
    challenge.onclick=async()=>{
      if(document.body.classList.contains('club-challenge-mode'))return;
      history.replaceState(null,'','/?module=challenge');
@@ -6499,3 +6567,6 @@ premium = async function(season){
 
 /* Fit mobile training to visible space instead of a fixed minimum of 480px. */
 {const style=document.createElement('style');style.textContent='@media(max-width:850px){body.club-central-mode{padding:8px 10px 0!important}body.club-central-mode #app>iframe{height:var(--gc-frame-height,calc(100dvh - 180px))!important;min-height:180px!important;max-width:100%!important;vertical-align:top}body.club-central-mode #gym-premium-header:not([hidden]){margin-bottom:6px!important}body.club-central-mode #gym-premium-header .club-photo-banner{max-height:110px!important;object-fit:contain!important}body.club-central-mode #club-install-slot{margin:0!important}body.club-central-mode #gym-install{margin:4px auto!important;padding:7px 18px!important;min-height:36px!important}}';document.head.append(style);}
+
+/* Keep the password recovery form independent of the legacy challenge/login decoration. */
+{const style=document.createElement('style');style.textContent='body.gym-recovery-mode #gym-bottom-nav,body.gym-recovery-mode #gym-premium-header{display:none!important}body.gym-recovery-mode #app{max-width:420px!important;margin:0 auto!important}#app .gc-recovery-panel{padding:18px!important;border:1px solid #783f49!important;border-radius:14px!important}#app .gc-recovery-panel button{background:#783f49!important;color:#fff!important;border:1px solid #783f49!important;min-height:44px!important;width:100%!important}#app .gc-recovery-panel input{min-height:44px!important;width:100%!important}#app .gc-recovery-panel [role=status]{font-size:13px;line-height:1.5}';document.head.append(style);}
