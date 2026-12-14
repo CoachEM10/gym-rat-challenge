@@ -14,4 +14,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/v12.test.mjs tests/v13-anamnese.test.mjs tests/v131-simplicidade.test.mjs tests/v14-minimal.test.mjs
+      - run: node --test tests/v12.test.mjs tests/v13-anamnese.test.mjs tests/v131-simplicidade.test.mjs tests/v14-minimal.test.mjs tests/v141-offline.test.mjs
