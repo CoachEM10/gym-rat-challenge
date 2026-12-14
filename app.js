@@ -6488,6 +6488,7 @@ premium = async function(season){
  home=async function(){
    if(!user||!profile)return;
    window.GymClubAppearance?.setAccount(user.id);
+   document.body.classList.toggle('gc-student-shell',!profile.coach);
    const wantsChallenge=new URLSearchParams(location.search).get('module')==='challenge';
    if(wantsChallenge){const {data:allowed,error}=await db.rpc('gc_challenge_access');if(error||allowed!==true){document.body.classList.remove('club-central-mode','club-challenge-mode');root.replaceChildren();const panel=section('Gym Rat Challenge');el('p',error?'Não foi possível verificar sua participação.':'O desafio é uma função do Gym Club. Sua participação precisa ser liberada pelo treinador.',panel);btn(panel,'Voltar à Central',async()=>{history.replaceState(null,'','/');await home()});root.dataset.gcReady='challenge-restricted';return;}}
    delete root.dataset.gcReady;
@@ -6508,7 +6509,7 @@ premium = async function(season){
      if(resizeQueued)return;resizeQueued=true;
      requestAnimationFrame(()=>{resizeQueued=false;
        if(!frame.isConnected||frame.style.display==='none')return;
-       if(!matchMedia('(max-width:850px)').matches){frame.style.removeProperty('--gc-frame-height');return}
+       if(!matchMedia('(max-width:850px)').matches||document.body.classList.contains('gc-student-shell')){frame.style.removeProperty('--gc-frame-height');return}
        const viewport=window.visualViewport?.height||window.innerHeight;
        const documentTop=frame.getBoundingClientRect().top+window.scrollY;
        const height=Math.max(180,Math.floor(viewport-documentTop-12));
@@ -6531,7 +6532,7 @@ premium = async function(season){
    const removeReadyListener=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener('message',onCentralReady);removeReadyListener.disconnect()}});
    removeReadyListener.observe(root,{childList:true});
    const toggle=active=>{document.body.classList.toggle('club-central-mode',active);document.body.classList.toggle('club-challenge-mode',!active);for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none';if(active)fitFrame()};
-   training.onclick=()=>{history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=1030&mode='+(profile.coach?'coach':'athlete');toggle(true)};
+   training.onclick=()=>{history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=1031&mode='+(profile.coach?'coach':'athlete');toggle(true)};
    challenge.onclick=async()=>{
      if(document.body.classList.contains('club-challenge-mode'))return;
      history.replaceState(null,'','/?module=challenge');
@@ -6571,3 +6572,16 @@ premium = async function(season){
 
 /* Keep the password recovery form independent of the legacy challenge/login decoration. */
 {const style=document.createElement('style');style.textContent='body.gym-recovery-mode #gym-bottom-nav,body.gym-recovery-mode #gym-premium-header{display:none!important}body.gym-recovery-mode #app{max-width:420px!important;margin:0 auto!important}#app .gc-recovery-panel{padding:18px!important;border:1px solid #783f49!important;border-radius:14px!important}#app .gc-recovery-panel button{background:#783f49!important;color:#fff!important;border:1px solid #783f49!important;min-height:44px!important;width:100%!important}#app .gc-recovery-panel input{min-height:44px!important;width:100%!important}#app .gc-recovery-panel [role=status]{font-size:13px;line-height:1.5}';document.head.append(style);}
+
+/* 10.3.1: mobile student shell — one scrolling surface, stable footer. */
+{const style=document.createElement('style');style.textContent=`
+@media screen and (max-width:850px){
+html:has(body.club-central-mode.gc-student-shell){height:100%;overflow:hidden;overscroll-behavior:none}
+html body.club-central-mode.gc-student-shell{display:flex!important;flex-direction:column!important;box-sizing:border-box!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;overscroll-behavior:none;padding:8px 10px env(safe-area-inset-bottom,0px)!important;margin:0!important}
+body.club-central-mode.gc-student-shell>#gym-premium-header,body.club-central-mode.gc-student-shell>#club-install-slot,body.club-central-mode.gc-student-shell>.club-brand{flex:0 0 auto!important}
+body.club-central-mode.gc-student-shell>.club-brand{display:none!important}
+body.club-central-mode.gc-student-shell>#app{display:flex!important;flex:1 1 0%!important;flex-direction:column;min-height:0!important;min-width:0!important;width:100%!important;height:auto!important;margin:0!important;padding:0!important;overflow:hidden!important}
+body.club-central-mode.gc-student-shell>#app>iframe{display:block;flex:1 1 0%!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;border-radius:0!important}
+body.gc-student-shell.club-challenge-mode #gym-bottom-nav{position:fixed!important;bottom:env(safe-area-inset-bottom,0px)!important;transition:none!important}
+}
+`;document.head.append(style);}
