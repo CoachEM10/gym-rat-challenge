@@ -23,3 +23,24 @@ nav .gc-nav-group[open]>button{width:100%;margin:2px 0;min-height:40px}
 
 nav .gc-nav-group>button[hidden],.gc-nutrition-root [hidden]{display:none!important}
 .gc-simple-report .gc-report-grid article details{padding:6px;margin:6px 0 0}
+
+/* V14 minimal workspace */
+.gc14-context{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid #783f4950;border-radius:10px}
+.gc14-context small{flex:1 1 100%;font-weight:700}.gc14-context button{margin:0;font-size:13px}
+.gc14-student-sections{display:grid!important;grid-template-columns:1fr!important;gap:8px}
+.gc14-student-sections details,.gc14-fold{border:1px solid #783f4955;border-radius:10px;padding:12px;margin:8px 0}
+.gc14-student-sections details summary,.gc14-fold>summary{font-weight:700;cursor:pointer;padding:4px 0}
+.gc14-student-sections details button{display:block;width:100%;text-align:left;margin:6px 0}
+.gc14-student-sections details:not([open])>button{display:none}
+nav .gc14-search-hidden{display:none!important}
+nav .gc-grouped-menu>input[type=search]{width:100%;margin:5px 0 8px;min-width:0;padding:8px}
+.gc14-steps{display:grid;gap:8px;margin:12px 0}
+.gc14-steps button{text-align:left;margin:0}
+.gc14-fold:not([open])>:not(summary){display:none!important}
+
+.gc14-day{display:grid;gap:8px}.gc14-day button{text-align:left;margin:0}
+.gc14-report-levels{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.gc14-report-levels button{flex:1;margin:0}.gc14-report-levels button[aria-pressed=true]{background:#783f49!important;color:#fff!important}
+.gc-report-grid [hidden],.gc-anam-report [hidden]{display:none!important}
+.gc14-context button:focus-visible,.gc14-report-levels button:focus-visible{outline:2px solid #a35969;outline-offset:2px}
+
+.gc14-exercise-cover{max-width:100%;max-height:260px;display:block;margin:10px auto;border-radius:10px;object-fit:contain}.gc14-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.gc14-week div{padding:7px 2px;border:1px solid #783f4950;border-radius:8px}.gc14-week div[data-done=true] strong{color:#43b878}.gc14-week small,.gc14-week strong{display:block}

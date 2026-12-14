@@ -100,24 +100,23 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
   el('small','Treino de hoje',hero);el('h3',plan?'Treino '+letter:'Sem treino previsto',hero);
   if(plan&&p.modality)btn(hero,'Abrir treino',()=>perf(id,plan,letter,p.modality));else btn(hero,'Abrir atendimento',()=>openWorkout(p));
   const grid=el('div',null,section);grid.className='gc10-student-grid';
-  for(const [name,action] of [['Prescrição',()=>show('Prescrição','Todos',id)],['Evolução',()=>show('Histórico','Todos',id)],['Anamnese',()=>show('Anamnese','Todos',id)],['Avaliação',()=>show('Avaliação','Todos',id)],['Histórico',()=>show('Histórico','Todos',id)],['Feedback',()=>openWorkout(p)]]){
-    btn(grid,name,action);
-  }
-  const challenge=el('article',null,section);el('h3','Gym Rat Challenge',challenge);
+  const groups=[['Treinamento',[['Montar treino','Prescrição'],['Histórico de cargas e treinos','Histórico'],['Planejamento de treinos','Periodização']]],['Saúde e avaliação',[['Anamnese e relatório','Anamnese'],['Avaliação física e fotos','Avaliação']]],['Dieta',[['Plano alimentar e anamnese','Nutrição']]],['Evolução',[['Acompanhamento semanal','Acompanhamento'],['Análise de evolução','Inteligência']]],['Gestão e comunicação',[['Mensagens','Mensagens'],['Mensalidades','Financeiro']]]];
+  grid.classList.add('gc14-student-sections');for(const [name,actions] of groups){const d=el('details',null,grid);el('summary',name,d);for(const [label,target] of actions)btn(d,label,()=>show(target,'Todos',id))}grid.addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS'&&e.target.open)for(const d of grid.querySelectorAll(':scope > details[open]'))if(d!==e.target)d.open=false},true);
+  const challenge=el('details',null,section);challenge.className='gc14-fold';el('summary','Participação no desafio',challenge);
   const access=el('p','Verificando participação…',challenge);
   try{let member=await run(db.from('gc_challenge_members').select('active').eq('athlete',id).maybeSingle());let active=member?.active===true;
    const change=btn(challenge,'',async()=>{const next=!active;if(!confirm(next?'Liberar participação no desafio para este aluno?':'Desativar a participação? O histórico será preservado.'))return;await run(db.rpc('gc_set_challenge',{p_athlete:id,p_active:next}));active=next;render()});
    function render(){access.textContent=active?'Participação ativa':'Não participa do desafio';change.textContent=active?'Desativar desafio':'Liberar desafio'}render();
    el('small','A conta Gym Club e os treinos permanecem ativos independentemente do desafio.',challenge);
   }catch(e){access.textContent='Não foi possível verificar a participação.'}
-  const freq=el('article',null,section);el('h3','Frequência semanal',freq);
+  const freq=el('details',null,section);freq.className='gc14-fold';el('summary','Frequência semanal',freq);
   const monday=new Date();monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
   const end=new Date(monday);end.setDate(end.getDate()+7);
   const sessions=await run(db.from('gr6_sessions').select('performed_at').eq('athlete',id).gte('performed_at',monday.toISOString()).lt('performed_at',end.toISOString()));
   if(!section.isConnected)return;
   const days=new Set(sessions.map(r=>localDay(new Date(r.performed_at))));const week=el('div',null,freq);week.className='gc10-week';
   for(let i=0;i<7;i++){const d=new Date(monday);d.setDate(d.getDate()+i);const cell=el('div',null,week);el('small',['S','T','Q','Q','S','S','D'][i],cell);const mark=el('span',days.has(localDay(d))?'✓':'–',cell);mark.className=days.has(localDay(d))?'gc10-week-done':'gc10-week-empty';mark.setAttribute('aria-label',d.toLocaleDateString('pt-BR')+(days.has(localDay(d))?' treino registrado':' sem registro'))}
-  if(p.modality==='personal')await appointments(section,id);
+  if(p.modality==='personal'){const agenda=el('details',null,section);agenda.className='gc14-fold';el('summary','Agenda do aluno',agenda);await appointments(agenda,id)}
  }
  async function alerts(parent,sessions){
   const panel=el('section',null,parent);panel.className='gc10-alerts';el('h2','Notificações inteligentes',panel);

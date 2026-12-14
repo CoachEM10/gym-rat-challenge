@@ -151,19 +151,19 @@ export async function createReportPDF(report,name,date,notes=''){
  const count=pdf.getNumberOfPages();for(let i=1;i<=count;i++){pdf.setPage(i);stroke(C.line);pdf.setLineWidth(.3);pdf.line(14,283,196,283);write('GYM CLUB  |  Documento individual e confidencial',14,289,{size:8,color:C.muted});write(String(i).padStart(2,'0')+' / '+String(count).padStart(2,'0'),196,289,{size:8,color:C.muted,align:'right'})}
  return pdf;
 }
-export function renderAnamReport(parent,{row,name,el,btn}){
+export function renderAnamReport(parent,{row,name,el,btn,student=false}){
  parent.replaceChildren();if(!row){el('p','O relatório será gerado automaticamente assim que uma anamnese for salva.',parent);return}
  const report=buildReport(row.answers),date=new Date(row.created_at).toLocaleDateString('pt-BR');
  const h=el('div',null,parent);h.className='gc-report-intro';makeIcon(h,el);const copy=el('div',null,h);el('h3','Relatório científico de acompanhamento',copy);el('p',name+' · '+date,copy);el('small','Triagem por indicadores, não diagnóstico ou atestado de condição física.',copy);
  el('p','Objetivo: '+report.goal,parent);
  el('small','Dados da própria anamnese · '+report.dateMeasure,parent);
- const grid=el('div',null,parent);grid.className='gc-report-grid';
- for(const c of report.cards){const card=el('article',null,grid);el('h4',c.name==='IMC'?'IMC · índice de massa corporal':c.name==='RCQ'?'RCQ · relação cintura/quadril':c.name,card);el('strong',c.value,card);const status=el('p',c.status,card);status.className='gc-report-status';status.style.borderLeft='4px solid '+palette[c.kind];const detail=el('details',null,card);el('summary','Entenda este resultado',detail);bar(detail,c,el);el('small',c.detail,detail)}
+ const levels=el('div',null,parent);levels.className='gc14-report-levels';const grid=el('div',null,parent);grid.className='gc-report-grid';const levelCards=[];
+ for(const c of report.cards){const card=el('article',null,grid);el('h4',c.name==='IMC'?'IMC · índice de massa corporal':c.name==='RCQ'?'RCQ · relação cintura/quadril':c.name,card);el('strong',c.value,card);const status=el('p',c.status,card);status.className='gc-report-status';status.style.borderLeft='4px solid '+palette[c.kind];const detail=el('details',null,card);el('summary','Entenda este resultado',detail);bar(detail,c,el);el('small',c.detail,detail);levelCards.push({card,detail,c})}
  const priorities=el('details',null,parent);el('summary','Pontos para revisar com o aluno',priorities);const list=el('ul',null,priorities);for(const p of report.priorities)el('li',p,list);
  const sources=el('details',null,parent);el('summary','Referências e critérios científicos',sources);for(const [label,url] of refs){const p=el('p',null,sources);const a=el('a',label,p);a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
- el('p','Confira as medidas e o contexto antes de compartilhar. Nenhuma resposta ausente é presumida. Não gera dieta.',parent);
- const exportBox=el('details',null,parent);el('summary','Baixar ou compartilhar relatório com o aluno',exportBox);el('label','Parecer do treinador (opcional, somente neste PDF)',exportBox);const notes=el('textarea',null,exportBox);notes.maxLength=2500;notes.placeholder='Observações e próximos passos';notes.setAttribute('aria-label','Parecer do treinador');
- const reviewed=el('label',null,exportBox);const check=el('input',null,reviewed);check.type='checkbox';check.style.width='auto';reviewed.append(' Revisei os resultados e confirmo que posso compartilhar o relatório com este aluno.');
+ const options=[];function selectLevel(level){for(let i=0;i<levelCards.length;i++){const {card,detail}=levelCards[i];card.hidden=level==='Resumo'&&i>=4;detail.open=level==='Científico'}priorities.hidden=level==='Resumo';sources.hidden=level!=='Científico';sources.open=level==='Científico';for(const b of options)b.setAttribute('aria-pressed',String(b.textContent===level))}for(const level of ['Resumo','Detalhado','Científico']){const b=btn(levels,level,()=>selectLevel(level));options.push(b)}selectLevel('Resumo');el('p','Confira as medidas e o contexto antes de compartilhar. Nenhuma resposta ausente é presumida. Não gera dieta.',parent);
+ const exportBox=el('details',null,parent);el('summary',student?'Baixar meu relatório':'Baixar ou compartilhar relatório com o aluno',exportBox);el('label',student?'Minhas observações (opcional, somente neste PDF)':'Parecer do treinador (opcional, somente neste PDF)',exportBox);const notes=el('textarea',null,exportBox);notes.maxLength=2500;notes.placeholder='Observações e próximos passos';notes.setAttribute('aria-label','Parecer do treinador');
+ const reviewed=el('label',null,exportBox);const check=el('input',null,reviewed);check.type='checkbox';check.style.width='auto';reviewed.append(student?' Confirmo que desejo exportar meu relatório.':' Revisei os resultados e confirmo que posso compartilhar o relatório com este aluno.');
  const actions=el('div',null,exportBox);actions.className='gc-report-actions';
  const status=el('p','Revise os dados para preparar o PDF individual.',actions);status.setAttribute('role','status');
  let prepared=null;let version=0;
