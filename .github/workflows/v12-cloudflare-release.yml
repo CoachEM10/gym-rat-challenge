@@ -1,0 +1,33 @@
+name: Gym Club V12 Cloudflare release
+on:
+  push:
+    branches: [v6-training]
+    paths: ['.github/workflows/v12-cloudflare-release.yml']
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm live version or invoke existing deploy hook
+        env:
+          DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          live() {
+            curl -fsS --max-time 10 'https://gym-rat-challenge.nazireunv.workers.dev/training/series-v12.js?v=1200' 2>/dev/null | grep -q 'export function seriesPlan'
+          }
+          if live; then echo 'Gym Club V12 asset already available'; exit 0; fi
+          if [[ ! "$DEPLOY_HOOK" =~ ^https://api\.cloudflare\.com/client/v4/(workers/builds|pages/webhooks)/deploy_hooks/[A-Za-z0-9_-]+$ ]]; then
+            echo 'No valid existing Cloudflare deployment hook configured.'; exit 1
+          fi
+          reply=$(curl -fsS --max-time 20 -X POST "$DEPLOY_HOOK" 2>/dev/null) || { echo 'Cloudflare hook request failed'; exit 1; }
+          if ! jq -e '.success == true' >/dev/null <<< "$reply"; then echo 'Cloudflare did not confirm hook acceptance'; exit 1; fi
+          echo 'Cloudflare accepted deployment request.'
+          for n in 1 2 3 4 5 6; do
+            if live; then echo 'Gym Club V12 asset confirmed on public Worker'; exit 0; fi
+            sleep 10
+          done
+          echo 'Build requested, public V12 asset not confirmed.'; exit 1
