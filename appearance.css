@@ -363,3 +363,13 @@ html[data-gc-theme] .gc-report-actions button:disabled{opacity:.46;cursor:not-al
 .gc-risk-legend>div{display:flex;align-items:flex-start;gap:6px;min-width:0;font-size:11px;line-height:1.3}
 .gc-risk-legend i{width:10px;height:10px;flex:none;border-radius:2px;margin-top:2px}
 }
+
+/* Gym Club 10.4.5 — easy-to-read anamnesis */
+@media screen{
+.anam-fields label{font-weight:650;line-height:1.45;margin-bottom:4px}
+.anam-fields .anam-question-help{display:block;line-height:1.45;font-size:12px;opacity:.85;margin:2px 0 10px}
+.anam-fields select,.anam-fields textarea{width:100%;font-size:16px;min-height:46px}
+.anam-fields select{margin-bottom:4px}
+.anam-fields>div{min-width:0}
+.anam-tabs button{white-space:normal;line-height:1.25}
+}
