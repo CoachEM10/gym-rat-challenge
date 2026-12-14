@@ -4,6 +4,7 @@ const refs=[
  ['OMS (2011) — Waist circumference and waist-hip ratio','https://www.who.int/publications/i/item/9789241501491'],
  ['OPAS — Waist-to-Hip Ratio (classificação de risco)','https://recursos.opas.org.br/en/tools/waist-to-hip-ratio'],
  ['OMS (2020) — Physical activity and sedentary behaviour','https://www.who.int/publications/i/item/9789240015128'],
+ ['NICE NG246 — Relação cintura-altura','https://www.nice.org.uk/guidance/ng246/chapter/Identifying-and-assessing-overweight-obesity-and-central-adiposity'],
  ['CDC (2024) — About sleep (faixas etárias)','https://www.cdc.gov/sleep/about/'],
  ['Watson et al. (2015) — AASM/SRS, Sleep 38:843–844','https://pubmed.ncbi.nlm.nih.gov/26039963/'],
  ['Blazey et al. (2023) — Revisão sistemática, IJBNPA 20:133','https://doi.org/10.1186/s12966-023-01532-z']
@@ -56,6 +57,11 @@ export function buildReport(answers={}){
  if(adultActivity&&sleep!==null)cards[2].scale={value:sleep,min:0,max:Math.max(12,sleep),digits:0,segments:[{to:7,color:'#E5B344',label:'Abaixo da referência mínima',range:'< 7 h'},{to:Math.max(12,sleep),color:'#32915E',label:'Atinge mínimo',range:'≥ 7 h'}],note:'Duração isolada não mede qualidade; não há zona de perigo universal nesta régua.'};
  if(adultActivity&&strength!==null)cards[4].scale={value:strength,min:0,max:7,digits:0,segments:[{to:2,color:'#E5B344',label:'Abaixo do mínimo',range:'< 2 dias'},{to:7,color:'#32915E',label:'Atinge mínimo',range:'≥ 2 dias'}],note:'Frequência não determina volume, intensidade ou recuperação.'};
  if(adultActivity&&aero!==null)cards[5].scale={value:aero,min:0,max:Math.max(360,aero+30),digits:0,segments:[{to:150,color:'#E5B344',label:'Abaixo do mínimo',range:'< 150 min'},{to:300,color:'#32915E',label:'Faixa recomendada',range:'150 a < 300 min'},{to:Math.max(360,aero+30),color:'#649B88',label:'Acima da faixa básica',range:'≥ 300 min'}],note:'Minutos equivalentes por semana; acima de 300 não significa perigo.'};
+ const rca=waist!==null&&h!==null?waist/h:null;
+ const rcaApplicable=useAdult&&bmi!==null&&bmi<35;
+ const rcaStatus=rca===null?'Sem dados':!rcaApplicable||rca<.4?'Sem classificação automática':rca<.5?'Faixa de referência':rca<.6?'Risco aumentado':'Risco mais elevado';
+ add('RCA — cintura-altura',rca===null?'—':f(rca,2),rcaStatus,'Cintura dividida pela altura (mesma unidade). NICE NG246: classificação em adultos com IMC abaixo de 35; não classificar gestação ou valores abaixo de 0,40. Não é diagnóstico.',null,rca===null||!rcaApplicable||rca<.4?'neutral':rca<.5?'good':'review');
+ if(rca!==null&&rcaApplicable)cards.at(-1).scale={value:rca,min:.25,max:.9,digits:2,segments:[{to:.4,color:'#8A747C',label:'Sem classificação',range:'< 0,40'},{to:.5,color:'#32915E',label:'Referência',range:'0,40 a < 0,50'},{to:.6,color:'#E5B344',label:'Risco aumentado',range:'0,50 a < 0,60'},{to:.9,color:'#C94B43',label:'Risco mais elevado',range:'≥ 0,60'}],note:'NICE NG246 · Adultos com IMC < 35. Não indica emergência.'};
  const symptoms=norm(get('Saúde','Dor no peito, desmaios ou falta de ar incomum'));
  const negative=/^(nao|nenhum|nenhuma|nunca|nao tenho|nao sinto|nao apresento|sem sintomas)[.!]?$/.test(symptoms);
  const symptomReview=!!symptoms&&!negative;
@@ -131,11 +137,11 @@ export async function createReportPDF(report,name,date,notes=''){
  ensure(66);const top=y;round(14,top,182,64,C.white,C.line);person(36,top+4);
  key(57,top+5,65,'PESO',report.w==null?'—':f(report.w)+' kg');key(126,top+5,65,'ALTURA',report.h==null?'—':f(report.h,0)+' cm');key(57,top+31,65,'CINTURA',report.waist==null?'—':f(report.waist)+' cm');key(126,top+31,65,'QUADRIL',report.hip==null?'—':f(report.hip)+' cm');y=top+70;
  paragraph('Condições da medida: '+report.dateMeasure,{size:9,color:C.muted});
- heading('Indicadores antropométricos');report.cards.slice(0,2).forEach(card);
+ heading('Indicadores antropométricos');[...report.cards.slice(0,2),...report.cards.filter(c=>c.name.startsWith('RCA'))].forEach(card);
  page('02 / SONO, TREINO E RECUPERAÇÃO');
  report.cards.slice(2,6).forEach(card);
  page('03 / HÁBITOS E ACOMPANHAMENTO');
- report.cards.slice(6).forEach(card);
+ report.cards.slice(6).filter(c=>!c.name.startsWith('RCA')).forEach(card);
  heading('Prioridades do acompanhamento');for(let i=0;i<report.priorities.length;i++)paragraph((i+1)+'. '+report.priorities[i],{size:10,space:2});
  if(notes.trim()){heading('Parecer do treinador');paragraph(notes.trim(),{size:11})}
  page('04 / REFERÊNCIAS E CRITÉRIOS');
