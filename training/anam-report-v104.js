@@ -56,21 +56,59 @@ export function buildReport(answers={}){
 const palette={good:'#22734b',review:'#a46721',neutral:'#8a747c'};
 function makeIcon(parent,el){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 76 110');svg.setAttribute('aria-hidden','true');svg.style.cssText='width:55px;height:80px;flex:none';svg.innerHTML='<circle cx="38" cy="15" r="11" fill="#783f49"/><path d="M38 30 L38 65 M17 47 L38 32 L59 47 M38 65 L23 98 M38 65 L53 98" fill="none" stroke="#783f49" stroke-width="10" stroke-linecap="round"/><path d="M23 54h30M21 70h34" stroke="#c7a879" stroke-width="3" stroke-dasharray="4 3"/>';parent.append(svg)}
 function bar(parent,c,el){if(!c.bar)return;const b=c.bar;const track=el('div',null,parent);track.className='gc-report-track';const fill=el('span',null,track);fill.style.width=Math.min(100,b.value/b.max*100)+'%';fill.style.background=palette[c.kind];if(b.target!=null){const marker=el('i',null,track);marker.style.left=Math.min(100,b.target/b.max*100)+'%';marker.title='Referência: '+f(b.target,2)+' '+b.unit}el('small', '0 — '+f(b.max, b.max<2?2:0)+' '+b.unit+(b.target==null?'':' · referência '+f(b.target,b.target<2?2:0)),parent)}
-async function downloadPDF(report,name,date,notes){
+// PDF rendered entirely on the device; no answers are sent to an external PDF service.
+const pdfColors={wine:[120,63,73],deep:[81,35,46],gold:[232,214,184],ink:[35,31,32],muted:[91,80,84],paper:[248,245,241],line:[222,209,210],white:[255,255,255],good:[34,115,75],review:[151,88,25],neutral:[107,97,103]};
+const pdfLabels={good:'Dentro da referência',review:'Revisar',neutral:'Contexto / dados pendentes'};
+export async function createReportPDF(report,name,date,notes=''){
  const {jsPDF}=await import('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm');
- const pdf=new jsPDF();let y=0;
- const header=()=>{pdf.setFillColor(81,35,46);pdf.rect(0,0,210,22,'F');pdf.setTextColor(255);pdf.setFont('helvetica','bold');pdf.setFontSize(14);pdf.text('EM SQUAD | GYM CLUB',13,14);y=32};
- const ensure=h=>{if(y+h>281){pdf.addPage();header()}};
- function text(t,size=10,bold=false,color=[25,25,25]){pdf.setFont('helvetica',bold?'bold':'normal');pdf.setFontSize(size);pdf.setTextColor(...color);for(const line of pdf.splitTextToSize(String(t),184)){ensure(size*.43+2);pdf.text(line,13,y);y+=size*.43+2}}
- header();pdf.setFillColor(120,63,73);pdf.circle(187,32,3,'F');pdf.setDrawColor(120,63,73);pdf.setLineWidth(2.5);pdf.line(187,37,187,48);pdf.line(187,38,181,43);pdf.line(187,38,193,43);pdf.line(187,48,182,56);pdf.line(187,48,192,56);pdf.setDrawColor(199,168,121);pdf.setLineWidth(.7);pdf.line(180,45,194,45);text('Relatório de anamnese',15,true);text('Triagem e acompanhamento',10);text(name+' · '+date,11,true);y=Math.max(y,61);text('Objetivo: '+report.goal);text('Medidas autorrelatadas: '+report.dateMeasure);
- text('Peso: '+f(report.w)+' kg | Altura: '+f(report.h)+' cm | Cintura: '+f(report.waist)+' cm | Quadril: '+f(report.hip)+' cm');
- text('Indicadores individuais',13,true);
- for(const c of report.cards){ensure(43);text(c.name+'  |  '+c.value,12,true,[81,35,46]);text(c.status,10,true);if(c.bar){let b=c.bar;pdf.setFillColor(234,229,225);pdf.roundedRect(13,y,184,3,1,1,'F');const rgb=c.kind==='good'?[34,115,75]:c.kind==='review'?[164,103,33]:[138,116,124];pdf.setFillColor(...rgb);pdf.rect(13,y,184*Math.min(1,b.value/b.max),3,'F');if(b.target!=null){pdf.setDrawColor(20);const x=13+184*Math.min(1,b.target/b.max);pdf.line(x,y-1,x,y+4)}y+=8;text('Escala: 0 a '+f(b.max,b.max<2?2:0)+' '+b.unit+(b.target==null?'':' | Referência '+f(b.target,b.target<2?2:0)),8)}text(c.detail,9);y+=3}
- text('Prioridades de acompanhamento',13,true);for(const p of report.priorities)text('• '+p);
- if(notes.trim()){text('Parecer do treinador',13,true);text(notes.trim())}
- text('Limitações',13,true);text('Gerado de respostas autorrelatadas. Sem diagnóstico, escore global de saúde ou prescrição alimentar. Não substitui avaliação clínica. Classificações adultas não se aplicam automaticamente a crianças e gestantes. Medidas e protocolos devem ser confirmados.');
- text('Referências científicas',13,true);for(const [label,url] of refs){text(label,9,true);text(url,8);y+=1}
- pdf.save('Gym-Club-relatorio-anamnese.pdf');
+ const pdf=new jsPDF({unit:'mm',format:'a4',compress:true});
+ pdf.setProperties({title:'Gym Club | Relatório de acompanhamento',subject:'Indicadores da anamnese',author:'EM Squad | Gym Club'});
+ const C=pdfColors;let y=0,section='';
+ const fill=c=>pdf.setFillColor(...c),stroke=c=>pdf.setDrawColor(...c),ink=c=>pdf.setTextColor(...c);
+ function lines(t,w,size=10,bold=false){pdf.setFont('helvetica',bold?'bold':'normal');pdf.setFontSize(size);return pdf.splitTextToSize(String(t??''),w)}
+ function write(t,x,yy,{size=10,bold=false,color=C.ink,align='left'}={}){pdf.setFont('helvetica',bold?'bold':'normal');pdf.setFontSize(size);ink(color);pdf.text(String(t),x,yy,{align});}
+ function round(x,yy,w,h,c,border=null){fill(c);if(border){stroke(border);pdf.setLineWidth(.3)}pdf.roundedRect(x,yy,w,h,2.5,2.5,border?'FD':'F')}
+ function header(title,sub){
+  section=title;fill(C.paper);pdf.rect(0,0,210,297,'F');fill(C.deep);pdf.rect(0,0,210,34,'F');fill(C.gold);pdf.rect(0,34,210,1.2,'F');
+  write('GC',14,17,{size:24,bold:true,color:C.gold});write('GYM CLUB',41,12,{size:12,bold:true,color:C.white});write('EM SQUAD  |  ACOMPANHAMENTO INDIVIDUAL',41,19,{size:8,color:C.gold});
+  write(title,14,29,{size:11,bold:true,color:C.white});write(sub,14,43,{size:9,color:C.muted});y=51;
+ }
+ function page(title,sub='Relatório de anamnese • uso individual'){pdf.addPage();header(title,sub)}
+ function ensure(h){if(y+h>274)page(section+' (continuação)')}
+ function paragraph(t,{size=10,bold=false,color=C.ink,space=3}={}){const l=lines(t,182,size,bold);for(const x of l){ensure(6);write(x,14,y,{size,bold,color});y+=size*.43+1}y+=space}
+ function heading(t){ensure(14);y+=3;write(t,14,y,{size:13,bold:true,color:C.deep});y+=6}
+ function key(x,yy,w,label,val){round(x,yy,w,23,C.white,C.line);write(label,x+4,yy+7,{size:8,bold:true,color:C.muted});write(val,x+4,yy+17,{size:15,bold:true,color:C.deep})}
+ function person(x,yy){
+  fill(C.wine);pdf.circle(x,yy+7,4.6,'F');stroke(C.wine);pdf.setLineWidth(3.8);pdf.setLineCap('round');pdf.line(x,yy+15,x,yy+35);pdf.line(x,yy+16,x-12,yy+25);pdf.line(x,yy+16,x+12,yy+25);pdf.line(x,yy+35,x-8,yy+52);pdf.line(x,yy+35,x+8,yy+52);stroke(C.gold);pdf.setLineWidth(1);pdf.line(x-8,yy+28,x+8,yy+28);pdf.line(x-9,yy+36,x+9,yy+36);pdf.setLineCap('butt');
+ }
+ function card(c){
+  const detail=lines(c.detail,172,9),status=lines(c.status,172,9,true),barH=c.bar?13:0;
+  const h=23+status.length*4+detail.length*4+barH;ensure(h+5);
+  round(14,y,182,h,C.white,C.line);fill(C[c.kind]||C.neutral);pdf.rect(14,y+4,2.2,h-8,'F');
+  write(c.name,20,y+7,{size:11,bold:true,color:C.deep});write(c.value,20,y+16,{size:16,bold:true});
+  let pos=y+22;for(const l of status){write(l,20,pos,{size:9,bold:true,color:C[c.kind]||C.neutral});pos+=4}
+  if(c.bar){const b=c.bar,w=169;round(20,pos,w,3,C.line);fill(C[c.kind]||C.neutral);pdf.rect(20,pos,w*Math.max(0,Math.min(1,b.value/b.max)),3,'F');if(b.target!=null){stroke(C.ink);pdf.setLineWidth(.45);const x=20+w*Math.min(1,b.target/b.max);pdf.line(x,pos-1.5,x,pos+4.5)}pos+=8;write('Escala: 0 a '+f(b.max,b.max<2?2:0)+' '+b.unit+(b.target==null?'':' | Referência: '+f(b.target,b.target<2?2:0)),20,pos,{size:8,color:C.muted});pos+=5}
+  for(const l of detail){write(l,20,pos,{size:9,color:C.muted});pos+=4}y+=h+5;
+ }
+ header('01 / PERFIL E ANTROPOMETRIA','Dados informados na anamnese de '+date);
+ paragraph(name,{size:19,bold:true,color:C.deep,space:2});
+ paragraph('Objetivo: '+report.goal,{size:10,space:4});
+ ensure(66);const top=y;round(14,top,182,64,C.white,C.line);person(36,top+4);
+ key(57,top+5,65,'PESO',report.w==null?'—':f(report.w)+' kg');key(126,top+5,65,'ALTURA',report.h==null?'—':f(report.h,0)+' cm');key(57,top+31,65,'CINTURA',report.waist==null?'—':f(report.waist)+' cm');key(126,top+31,65,'QUADRIL',report.hip==null?'—':f(report.hip)+' cm');y=top+70;
+ paragraph('Condições da medida: '+report.dateMeasure,{size:9,color:C.muted});
+ heading('Indicadores antropométricos');report.cards.slice(0,2).forEach(card);
+ page('02 / SONO, TREINO E RECUPERAÇÃO');
+ report.cards.slice(2,6).forEach(card);
+ page('03 / HÁBITOS E ACOMPANHAMENTO');
+ report.cards.slice(6).forEach(card);
+ heading('Prioridades do acompanhamento');for(let i=0;i<report.priorities.length;i++)paragraph((i+1)+'. '+report.priorities[i],{size:10,space:2});
+ if(notes.trim()){heading('Parecer do treinador');paragraph(notes.trim(),{size:11})}
+ page('04 / REFERÊNCIAS E CRITÉRIOS');
+ paragraph('Leitura dos resultados',{size:13,bold:true,color:C.deep});paragraph('Verde: indicador dentro da referência adotada. Âmbar: indicador que merece revisão. Cinza: informação contextual, insuficiente ou sem corte validado. As cores não representam diagnóstico ou escore geral de saúde.');
+ paragraph('Dados autorrelatados, sujeitos a confirmação. O IMC não distingue músculo de gordura. O RCQ depende de medidas corretas e da referência antropométrica aplicável. Não prescreve dieta, não atesta aptidão e não substitui avaliação clínica.',{size:10});
+ heading('Fontes científicas');for(let i=0;i<refs.length;i++){paragraph((i+1)+'. '+refs[i][0],{size:10,bold:true,space:0});paragraph(refs[i][1],{size:8,color:C.muted,space:3})}
+ const count=pdf.getNumberOfPages();for(let i=1;i<=count;i++){pdf.setPage(i);stroke(C.line);pdf.setLineWidth(.3);pdf.line(14,283,196,283);write('GYM CLUB  |  Documento individual e confidencial',14,289,{size:8,color:C.muted});write(String(i).padStart(2,'0')+' / '+String(count).padStart(2,'0'),196,289,{size:8,color:C.muted,align:'right'})}
+ return pdf;
 }
 export function renderAnamReport(parent,{row,name,el,btn}){
  parent.replaceChildren();if(!row){el('p','O relatório será gerado automaticamente assim que uma anamnese for salva.',parent);return}
@@ -85,5 +123,15 @@ export function renderAnamReport(parent,{row,name,el,btn}){
  el('p','Confira as medidas e o contexto antes de compartilhar. Nenhuma resposta ausente é presumida. Não gera dieta.',parent);
  el('label','Parecer do treinador (opcional, somente neste PDF)',parent);const notes=el('textarea',null,parent);notes.maxLength=2500;notes.placeholder='Observações e próximos passos';notes.setAttribute('aria-label','Parecer do treinador');
  const reviewed=el('label',null,parent);const check=el('input',null,reviewed);check.type='checkbox';check.style.width='auto';reviewed.append(' Revisei os resultados e confirmo que posso compartilhar o relatório com este aluno.');
- btn(parent,'Baixar relatório científico (PDF)',async()=>{if(!check.checked)throw Error('Revise o relatório antes de exportar.');await downloadPDF(report,name,date,notes.value)});
+ const actions=el('div',null,parent);actions.className='gc-report-actions';
+ const status=el('p','Revise os dados para preparar o PDF individual.',actions);status.setAttribute('role','status');
+ let prepared=null;let version=0;
+ const safeName=String(name||'aluno').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'aluno';
+ const filename='Gym-Club-Relatorio-'+safeName+'-'+date.replace(/\//g,'-')+'.pdf';
+ function invalidate(){version++;prepared=null;download.disabled=true;share.disabled=true;status.textContent='Revise os dados e prepare o PDF novamente.'}
+ const prepare=btn(actions,'Preparar relatório em PDF',async()=>{if(!check.checked)throw Error('Revise o relatório antes de exportar.');const v=++version;prepared=null;download.disabled=true;share.disabled=true;status.textContent='Gerando relatório…';try{const pdf=await createReportPDF(report,name,date,notes.value);if(v!==version||!parent.isConnected||!check.checked)return;const blob=pdf.output('blob');const file=new File([blob],filename,{type:'application/pdf'});prepared={pdf,file};download.disabled=false;share.disabled=!(typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[file]}));status.textContent=share.disabled?'PDF pronto. Baixe o arquivo e envie pelo WhatsApp ou e-mail.':'PDF pronto. Baixe ou compartilhe o arquivo pelo menu do celular.'}catch(e){status.textContent='Não foi possível gerar o PDF. Tente novamente com conexão à internet.';throw e}});
+ const download=btn(actions,'Baixar PDF',()=>{if(!check.checked||!prepared)throw Error('Prepare o relatório primeiro.');prepared.pdf.save(filename)});
+ const share=btn(actions,'Compartilhar PDF',async()=>{if(!check.checked||!prepared)throw Error('Prepare o relatório primeiro.');try{await navigator.share({files:[prepared.file],title:'Gym Club — Relatório individual'});status.textContent='Arquivo encaminhado ao aplicativo de compartilhamento.'}catch(e){if(e.name==='AbortError')return;status.textContent='Compartilhamento indisponível. Baixe o PDF e anexe no WhatsApp.'}});
+ download.disabled=true;share.disabled=true;notes.addEventListener('input',invalidate);check.addEventListener('change',invalidate);
+ el('small','O arquivo não é enviado automaticamente. Selecione a aluna correta no WhatsApp ou no aplicativo de sua preferência.',actions);
 }
