@@ -10,7 +10,7 @@ const refs=[
 const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const f=(v,d=1)=>v==null?'Não informado':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 function read(x,min,max,units=''){
- const m=norm(x).match(new RegExp('^(\\d+(?:[.,]\\d+)?)\\s*(?:'+(units||'')+')$','i'));
+ const m=norm(x).match(new RegExp('^(\\d+(?:[.,]\\d+)?)\\s*(?:'+(units||'')+')?$','i'));
  if(!m)return null;const v=Number(m[1].replace(',','.'));return v>=min&&v<=max?v:null;
 }
 export function buildReport(answers={}){
@@ -62,7 +62,7 @@ async function downloadPDF(report,name,date,notes){
  const header=()=>{pdf.setFillColor(81,35,46);pdf.rect(0,0,210,22,'F');pdf.setTextColor(255);pdf.setFont('helvetica','bold');pdf.setFontSize(14);pdf.text('EM SQUAD | GYM CLUB',13,14);y=32};
  const ensure=h=>{if(y+h>281){pdf.addPage();header()}};
  function text(t,size=10,bold=false,color=[25,25,25]){pdf.setFont('helvetica',bold?'bold':'normal');pdf.setFontSize(size);pdf.setTextColor(...color);for(const line of pdf.splitTextToSize(String(t),184)){ensure(size*.43+2);pdf.text(line,13,y);y+=size*.43+2}}
- header();text('Relatório de anamnese | Triagem e acompanhamento',15,true);text(name+' · '+date,11,true);text('Objetivo: '+report.goal);text('Medidas autorrelatadas: '+report.dateMeasure);
+ header();pdf.setFillColor(120,63,73);pdf.circle(187,32,3,'F');pdf.setDrawColor(120,63,73);pdf.setLineWidth(2.5);pdf.line(187,37,187,48);pdf.line(187,38,181,43);pdf.line(187,38,193,43);pdf.line(187,48,182,56);pdf.line(187,48,192,56);pdf.setDrawColor(199,168,121);pdf.setLineWidth(.7);pdf.line(180,45,194,45);text('Relatório de anamnese',15,true);text('Triagem e acompanhamento',10);text(name+' · '+date,11,true);y=Math.max(y,61);text('Objetivo: '+report.goal);text('Medidas autorrelatadas: '+report.dateMeasure);
  text('Peso: '+f(report.w)+' kg | Altura: '+f(report.h)+' cm | Cintura: '+f(report.waist)+' cm | Quadril: '+f(report.hip)+' cm');
  text('Indicadores individuais',13,true);
  for(const c of report.cards){ensure(43);text(c.name+'  |  '+c.value,12,true,[81,35,46]);text(c.status,10,true);if(c.bar){let b=c.bar;pdf.setFillColor(234,229,225);pdf.roundedRect(13,y,184,3,1,1,'F');const rgb=c.kind==='good'?[34,115,75]:c.kind==='review'?[164,103,33]:[138,116,124];pdf.setFillColor(...rgb);pdf.rect(13,y,184*Math.min(1,b.value/b.max),3,'F');if(b.target!=null){pdf.setDrawColor(20);const x=13+184*Math.min(1,b.target/b.max);pdf.line(x,y-1,x,y+4)}y+=8;text('Escala: 0 a '+f(b.max,b.max<2?2:0)+' '+b.unit+(b.target==null?'':' | Referência '+f(b.target,b.target<2?2:0)),8)}text(c.detail,9);y+=3}
