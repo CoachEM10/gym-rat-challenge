@@ -37,3 +37,8 @@ nav .gc-grouped-menu>input[type=search]{width:100%;margin:5px 0 8px;min-width:0;
 .gc14-steps{display:grid;gap:8px;margin:12px 0}
 .gc14-steps button{text-align:left;margin:0}
 .gc14-fold:not([open])>:not(summary){display:none!important}
+
+.gc14-day{display:grid;gap:8px}.gc14-day button{text-align:left;margin:0}
+.gc14-report-levels{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.gc14-report-levels button{flex:1;margin:0}.gc14-report-levels button[aria-pressed=true]{background:#783f49!important;color:#fff!important}
+.gc-report-grid [hidden],.gc-anam-report [hidden]{display:none!important}
+.gc14-context button:focus-visible,.gc14-report-levels button:focus-visible{outline:2px solid #a35969;outline-offset:2px}
