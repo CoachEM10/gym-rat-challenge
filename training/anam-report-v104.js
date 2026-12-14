@@ -2,6 +2,7 @@
 const refs=[
  ['CDC (2024) — Adult BMI Categories','https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html'],
  ['OMS (2011) — Waist circumference and waist-hip ratio','https://www.who.int/publications/i/item/9789241501491'],
+ ['OPAS — Waist-to-Hip Ratio (classificação de risco)','https://recursos.opas.org.br/en/tools/waist-to-hip-ratio'],
  ['OMS (2020) — Physical activity and sedentary behaviour','https://www.who.int/publications/i/item/9789240015128'],
  ['CDC (2024) — About sleep (faixas etárias)','https://www.cdc.gov/sleep/about/'],
  ['Watson et al. (2015) — AASM/SRS, Sleep 38:843–844','https://pubmed.ncbi.nlm.nih.gov/26039963/'],
@@ -29,10 +30,21 @@ export function buildReport(answers={}){
  const missing='Completar ou confirmar a informação antes de interpretar.';
  const cards=[];
  function add(name,value,status,detail,bar=null,kind='neutral'){cards.push({name,value,status,detail,bar,kind})}
- const bmiLabel=bmi===null?'':bmi<18.5?'Abaixo da faixa de referência':bmi<25?'Faixa de referência':bmi<30?'Sobrepeso (classificação IMC)':'Faixa de obesidade (IMC)';
+ const bmiLabel=bmi===null?'':bmi<18.5?'Abaixo da faixa de referência':bmi<25?'Faixa de referência':bmi<30?'Sobrepeso':bmi<35?'Obesidade classe I':bmi<40?'Obesidade classe II':'Obesidade classe III';
  add('IMC',bmi===null?'—':f(bmi)+' kg/m²',bmi===null?'Sem dados':!useAdult?'Sem classificação automática':bmiLabel,bmi===null?missing:!useAdult?'Referências adultas a partir de 20 anos; gestação exige avaliação específica.':'Triagem, não diagnóstico; não distingue músculo e gordura. Interpretar junto de medidas e contexto.',bmi===null?null:{value:bmi,max:45,target:null,unit:'kg/m²'},bmi===null||!useAdult?'neutral':bmi>=18.5&&bmi<25?'good':'review');
- const cutoff=sex==='masculina'?0.90:sex==='feminina'?0.85:null;
- add('RCQ',wh===null?'—':f(wh,2),wh===null?'Sem dados':!useAdult||cutoff===null?'Sem classificação automática':wh>=cutoff?'Acima do limiar de triagem':'Abaixo do limiar de triagem',wh===null?missing:!useAdult||cutoff===null?'Confirme idade, referência antropométrica e condições de medida; não inferimos sexo.':'Cintura ÷ quadril. Limiar OMS '+f(cutoff,2)+'; risco varia com população e contexto. Não é diagnóstico.',wh===null?null:{value:wh,max:1.3,target:useAdult?cutoff:null,unit:''},wh===null||!useAdult||cutoff===null?'neutral':wh>=cutoff?'review':'good');
+ const cutoff=sex==='masculina'?0.90:sex==='feminina'?0.85:null,high=sex==='masculina'?1.00:sex==='feminina'?0.90:null;
+ add('RCQ',wh===null?'—':f(wh,2),wh===null?'Sem dados':!useAdult||cutoff===null?'Sem classificação automática':wh>=high?'Risco substancialmente aumentado':wh>=cutoff?'Risco aumentado':'Faixa de menor risco',wh===null?missing:!useAdult||cutoff===null?'Confirme idade, referência antropométrica e condições de medida; não inferimos sexo.':'Cintura ÷ quadril. Faixas OPAS: menor risco abaixo de '+f(cutoff,2)+', aumentado a partir de '+f(cutoff,2)+' e substancialmente aumentado a partir de '+f(high,2)+'. Não é diagnóstico.',wh===null?null:{value:wh,max:1.3,target:useAdult?cutoff:null,unit:''},wh===null||!useAdult||cutoff===null?'neutral':wh>=cutoff?'review':'good');
+ if(useAdult&&bmi!==null)cards[0].scale={value:bmi,min:10,max:50,digits:1,segments:[
+ {to:18.5,color:'#D9A13C',label:'Baixo peso',range:'< 18,5'},
+ {to:25,color:'#32915E',label:'Referência',range:'18,5 a < 25'},
+ {to:30,color:'#E5C34D',label:'Sobrepeso',range:'25 a < 30'},
+ {to:35,color:'#E59136',label:'Obesidade I',range:'30 a < 35'},
+ {to:40,color:'#C94B43',label:'Obesidade II',range:'35 a < 40'},
+ {to:50,color:'#8F263C',label:'Obesidade III',range:'≥ 40'}],note:'Faixa de referência: 18,5 a < 25 kg/m². Limites da régua são apenas visuais.'};
+ if(useAdult&&wh!==null&&cutoff!==null)cards[1].scale={value:wh,min:.5,max:1.2,digits:2,segments:[
+ {to:cutoff,color:'#32915E',label:'Menor risco',range:'< '+f(cutoff,2)},
+ {to:high,color:'#E5B344',label:'Risco aumentado',range:f(cutoff,2)+' a < '+f(high,2)},
+ {to:1.2,color:'#C94B43',label:'Risco substancialmente aumentado',range:'≥ '+f(high,2)}],note:'Referência '+sex+' (OPAS). Não há limite mínimo ideal universal; limites da régua são visuais.'};
  let sleepMin=age===null||age<18?null:age>=65?7:7;
  add('Sono — duração',sleep===null?'—':f(sleep)+' h/noite',sleep===null?'Sem dados':sleepMin===null?'Sem referência etária':sleep<sleepMin?'Abaixo da referência mínima':'Atinge a referência mínima',sleep===null?missing:'Adultos: em geral pelo menos 7 horas; necessidades variam com idade, recuperação e saúde. Duração isolada não garante sono adequado.',sleep===null?null:{value:sleep,max:12,target:sleepMin,unit:'h'},sleep===null||sleepMin===null?'neutral':sleep<sleepMin?'review':'good');
  add('Sono — qualidade percebida',quality===null?'—':f(quality,0)+'/10','Autorrelato, sem corte clínico',quality===null?missing:'Investigar despertares, sonolência e regularidade; a escala não é instrumento clínico validado.',quality===null?null:{value:quality,max:10,target:null,unit:'/10'});
@@ -55,7 +67,17 @@ export function buildReport(answers={}){
 }
 const palette={good:'#22734b',review:'#a46721',neutral:'#8a747c'};
 function makeIcon(parent,el){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 76 110');svg.setAttribute('aria-hidden','true');svg.style.cssText='width:55px;height:80px;flex:none';svg.innerHTML='<circle cx="38" cy="15" r="11" fill="#783f49"/><path d="M38 30 L38 65 M17 47 L38 32 L59 47 M38 65 L23 98 M38 65 L53 98" fill="none" stroke="#783f49" stroke-width="10" stroke-linecap="round"/><path d="M23 54h30M21 70h34" stroke="#c7a879" stroke-width="3" stroke-dasharray="4 3"/>';parent.append(svg)}
-function bar(parent,c,el){if(!c.bar)return;const b=c.bar;const track=el('div',null,parent);track.className='gc-report-track';const fill=el('span',null,track);fill.style.width=Math.min(100,b.value/b.max*100)+'%';fill.style.background=palette[c.kind];if(b.target!=null){const marker=el('i',null,track);marker.style.left=Math.min(100,b.target/b.max*100)+'%';marker.title='Referência: '+f(b.target,2)+' '+b.unit}el('small', '0 — '+f(b.max, b.max<2?2:0)+' '+b.unit+(b.target==null?'':' · referência '+f(b.target,b.target<2?2:0)),parent)}
+const scalePosition=(value,scale)=>Math.max(0,Math.min(1,(value-scale.min)/(scale.max-scale.min)));
+function riskScale(parent,scale,el){
+ const block=el('div',null,parent);block.className='gc-risk-scale';
+ const track=el('div',null,block);track.className='gc-risk-track';
+ let prev=scale.min;for(const seg of scale.segments){const n=el('span',null,track);n.style.width=(seg.to-prev)/(scale.max-scale.min)*100+'%';n.style.background=seg.color;prev=seg.to}
+ const marker=el('i',null,track);marker.className='gc-risk-marker';marker.style.left=scalePosition(scale.value,scale)*100+'%';marker.title='Resultado: '+f(scale.value,scale.digits);
+ const ticks=el('div',null,block);ticks.className='gc-risk-ticks';for(const seg of scale.segments.slice(0,-1)){const t=el('span',f(seg.to,scale.digits),ticks);t.style.left=scalePosition(seg.to,scale)*100+'%'}
+ const legend=el('div',null,block);legend.className='gc-risk-legend';for(const seg of scale.segments){const item=el('div',null,legend);const swatch=el('i',null,item);swatch.style.background=seg.color;el('span',seg.label+' · '+seg.range,item)}
+ el('small',scale.note,block);
+}
+function bar(parent,c,el){if(c.scale){riskScale(parent,c.scale,el);return}if(!c.bar)return;const b=c.bar;const track=el('div',null,parent);track.className='gc-report-track';const fill=el('span',null,track);fill.style.width=Math.min(100,b.value/b.max*100)+'%';fill.style.background=palette[c.kind];if(b.target!=null){const marker=el('i',null,track);marker.style.left=Math.min(100,b.target/b.max*100)+'%';marker.title='Referência: '+f(b.target,2)+' '+b.unit}el('small', '0 — '+f(b.max, b.max<2?2:0)+' '+b.unit+(b.target==null?'':' · referência '+f(b.target,b.target<2?2:0)),parent)}
 // PDF rendered entirely on the device; no answers are sent to an external PDF service.
 const pdfColors={wine:[120,63,73],deep:[81,35,46],gold:[232,214,184],ink:[35,31,32],muted:[91,80,84],paper:[248,245,241],line:[222,209,210],white:[255,255,255],good:[34,115,75],review:[151,88,25],neutral:[107,97,103]};
 const pdfLabels={good:'Dentro da referência',review:'Revisar',neutral:'Contexto / dados pendentes'};
@@ -82,12 +104,21 @@ export async function createReportPDF(report,name,date,notes=''){
   fill(C.wine);pdf.circle(x,yy+7,4.6,'F');stroke(C.wine);pdf.setLineWidth(3.8);pdf.setLineCap('round');pdf.line(x,yy+15,x,yy+35);pdf.line(x,yy+16,x-12,yy+25);pdf.line(x,yy+16,x+12,yy+25);pdf.line(x,yy+35,x-8,yy+52);pdf.line(x,yy+35,x+8,yy+52);stroke(C.gold);pdf.setLineWidth(1);pdf.line(x-8,yy+28,x+8,yy+28);pdf.line(x-9,yy+36,x+9,yy+36);pdf.setLineCap('butt');
  }
  function card(c){
-  const detail=lines(c.detail,172,9),status=lines(c.status,172,9,true),barH=c.bar?13:0;
+  const detail=lines(c.detail,172,9),status=lines(c.status,172,9,true),scaleNote=c.scale?lines(c.scale.note,169,8):[],barH=c.scale?18+c.scale.segments.length*4+scaleNote.length*4:c.bar?13:0;
   const h=23+status.length*4+detail.length*4+barH;ensure(h+5);
   round(14,y,182,h,C.white,C.line);fill(C[c.kind]||C.neutral);pdf.rect(14,y+4,2.2,h-8,'F');
   write(c.name,20,y+7,{size:11,bold:true,color:C.deep});write(c.value,20,y+16,{size:16,bold:true});
   let pos=y+22;for(const l of status){write(l,20,pos,{size:9,bold:true,color:C[c.kind]||C.neutral});pos+=4}
-  if(c.bar){const b=c.bar,w=169;round(20,pos,w,3,C.line);fill(C[c.kind]||C.neutral);pdf.rect(20,pos,w*Math.max(0,Math.min(1,b.value/b.max)),3,'F');if(b.target!=null){stroke(C.ink);pdf.setLineWidth(.45);const x=20+w*Math.min(1,b.target/b.max);pdf.line(x,pos-1.5,x,pos+4.5)}pos+=8;write('Escala: 0 a '+f(b.max,b.max<2?2:0)+' '+b.unit+(b.target==null?'':' | Referência: '+f(b.target,b.target<2?2:0)),20,pos,{size:8,color:C.muted});pos+=5}
+  if(c.scale){
+   const b=c.scale,w=169,x=20;let prev=b.min;
+   for(const seg of b.segments){fill(seg.color.slice(1).match(/../g).map(t=>parseInt(t,16)));pdf.rect(x+w*scalePosition(prev,b),pos+2,w*(seg.to-prev)/(b.max-b.min),4,'F');prev=seg.to}
+   const marker=x+w*scalePosition(b.value,b);stroke(C.ink);pdf.setLineWidth(.7);pdf.line(marker,pos,marker,pos+8);fill(C.ink);pdf.triangle(marker-1.7,pos-1,marker+1.7,pos-1,marker,pos+2,'F');
+   for(const seg of b.segments.slice(0,-1))write(f(seg.to,b.digits),x+w*scalePosition(seg.to,b),pos+11,{size:8,color:C.muted,align:'center'});
+   pos+=17;
+   for(const seg of b.segments){fill(seg.color.slice(1).match(/../g).map(t=>parseInt(t,16)));pdf.rect(x,pos-2.5,3,3,'F');write(seg.label+' | '+seg.range,x+5,pos,{size:8,color:C.ink});pos+=4}
+   for(const l of scaleNote){write(l,x,pos,{size:8,color:C.muted});pos+=4}
+   pos+=1;
+  }else if(c.bar){const b=c.bar,w=169;round(20,pos,w,3,C.line);fill(C[c.kind]||C.neutral);pdf.rect(20,pos,w*Math.max(0,Math.min(1,b.value/b.max)),3,'F');if(b.target!=null){stroke(C.ink);pdf.setLineWidth(.45);const x=20+w*Math.min(1,b.target/b.max);pdf.line(x,pos-1.5,x,pos+4.5)}pos+=8;write('Escala: 0 a '+f(b.max,b.max<2?2:0)+' '+b.unit+(b.target==null?'':' | Referência: '+f(b.target,b.target<2?2:0)),20,pos,{size:8,color:C.muted});pos+=5}
   for(const l of detail){write(l,20,pos,{size:9,color:C.muted});pos+=4}y+=h+5;
  }
  header('01 / PERFIL E ANTROPOMETRIA','Dados informados na anamnese de '+date);
@@ -104,7 +135,7 @@ export async function createReportPDF(report,name,date,notes=''){
  heading('Prioridades do acompanhamento');for(let i=0;i<report.priorities.length;i++)paragraph((i+1)+'. '+report.priorities[i],{size:10,space:2});
  if(notes.trim()){heading('Parecer do treinador');paragraph(notes.trim(),{size:11})}
  page('04 / REFERÊNCIAS E CRITÉRIOS');
- paragraph('Leitura dos resultados',{size:13,bold:true,color:C.deep});paragraph('Verde: indicador dentro da referência adotada. Âmbar: indicador que merece revisão. Cinza: informação contextual, insuficiente ou sem corte validado. As cores não representam diagnóstico ou escore geral de saúde.');
+ paragraph('Leitura dos resultados',{size:13,bold:true,color:C.deep});paragraph('Verde: faixa de referência ou menor risco. Amarelo, laranja e vermelho: categorias de atenção crescente conforme o indicador; baixo peso também merece revisão. Cinza: informação contextual, insuficiente ou sem corte validado. As cores não indicam emergência, diagnóstico ou escore geral de saúde.');
  paragraph('Dados autorrelatados, sujeitos a confirmação. O IMC não distingue músculo de gordura. O RCQ depende de medidas corretas e da referência antropométrica aplicável. Não prescreve dieta, não atesta aptidão e não substitui avaliação clínica.',{size:10});
  heading('Fontes científicas');for(let i=0;i<refs.length;i++){paragraph((i+1)+'. '+refs[i][0],{size:10,bold:true,space:0});paragraph(refs[i][1],{size:8,color:C.muted,space:3})}
  const count=pdf.getNumberOfPages();for(let i=1;i<=count;i++){pdf.setPage(i);stroke(C.line);pdf.setLineWidth(.3);pdf.line(14,283,196,283);write('GYM CLUB  |  Documento individual e confidencial',14,289,{size:8,color:C.muted});write(String(i).padStart(2,'0')+' / '+String(count).padStart(2,'0'),196,289,{size:8,color:C.muted,align:'right'})}
