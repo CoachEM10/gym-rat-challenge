@@ -23,3 +23,20 @@ export function calendarPage({el,btn,sel,sec,people,plans,show,selected}){
  pick.onchange=yearPick.onchange=monthPick.onchange=draw;draw();
 }
 export function draftStore(id){const key='gymclub-prescription-v110:'+id;return {load(){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}},save(value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}},clear(){try{localStorage.removeItem(key)}catch{}}}}
+
+export async function messagesPage({db,run,el,btn,sel,sec,user,coach,people,selected}){
+ const root=sec('Mensagens');el('p','Conversa privada entre aluno e equipe de treinamento. Não é canal de urgência. Atualize para consultar novas mensagens.',root);
+ const pick=coach?sel(root,'Aluno',[['','Selecione'],...people.map(p=>[p.id,p.name])]):null;if(pick&&people.some(p=>p.id===selected))pick.value=selected;
+ const area=el('div',null,root);let version=0;
+ async function load(){
+  const token=++version,id=coach?pick.value:user.id;area.replaceChildren();if(!id)return;
+  const rows=await run(db.from('gc_messages').select('id,sender,body,created_at').eq('athlete',id).order('created_at',{ascending:false}).limit(100));
+  if(token!==version||!root.isConnected)return;
+  const toolbar=el('div',null,area);btn(toolbar,'Atualizar mensagens',load);el('small','Últimas 100 mensagens',toolbar);
+  const list=el('div',null,area);list.className='gc-msg-list';if(!rows.length)el('p','Nenhuma mensagem ainda.',list);
+  for(const r of rows.reverse()){let bubble=el('div',null,list);bubble.className='gc-msg-bubble'+(r.sender===user.id?' gc-msg-mine':'');el('small',(r.sender===user.id?'Você':r.sender===id?'Aluno':'Treinador')+' · '+new Date(r.created_at).toLocaleString('pt-BR'),bubble);el('p',r.body,bubble)}
+  const input=el('textarea',null,area);input.maxLength=2000;input.placeholder='Escreva sua mensagem';input.setAttribute('aria-label','Mensagem');
+  btn(area,'Enviar',async()=>{const body=input.value.trim();if(!body)throw Error('Escreva uma mensagem.');await run(db.from('gc_messages').insert({athlete:id,body}));if(token===version&&root.isConnected)await load()});
+ }
+ if(pick)pick.onchange=()=>load().catch(e=>alert(e.message));await load();
+}
