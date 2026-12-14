@@ -392,3 +392,11 @@ html[data-gc-theme] .gc-cycle-card a{display:block;background:#783f49!important;
 .gc-intel-priority{border-color:#c94b43}
 .gc-intel-review{border-color:#d9a13c}
 }
+
+/* Gym Club Professional 11.0 — periodization, templates and messages */
+@media screen{
+.gc-period-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}.gc-period-grid>article{margin:0}
+.gc-period-item{border-left:4px solid #a69a91;padding:8px 10px;margin:8px 0;overflow-wrap:anywhere}.gc-period-item strong,.gc-period-item small{display:block}.gc-period-active{border-color:#3b8e60}.gc-period-future{border-color:#c7a879}.gc-period-ended{opacity:.8}
+.gc-period-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}.gc-period-days>div{min-height:34px;border:1px solid var(--gc-border);border-radius:6px;text-align:center;padding:4px}.gc-period-days small{display:block;font-size:10px}.gc-period-day-active{background:#783f49!important;color:#fff!important}.gc-period-day-active small{color:#fff!important}.gc-period-days [aria-current=date]{outline:2px solid #c7a879}
+.gc-msg-list{display:flex;flex-direction:column;gap:9px;margin:14px 0}.gc-msg-bubble{max-width:90%;align-self:flex-start;border:1px solid var(--gc-border);background:var(--gc-card);padding:10px;border-radius:12px;overflow-wrap:anywhere}.gc-msg-bubble p{margin:4px 0 0;white-space:pre-wrap}.gc-msg-mine{align-self:flex-end;background:#783f49!important;color:#fff!important}.gc-msg-mine small{color:#fff!important}
+}
