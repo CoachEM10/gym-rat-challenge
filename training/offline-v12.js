@@ -11,7 +11,7 @@ export async function submitWorkout(db,author,payload){
  if(!existing){const result=await db.from('gr6_sessions').insert(payload);if(result.error){const retry=await check();if(retry.error||!same(retry.data))throw result.error}}
 }
 export async function flushWorkouts(db,author,report=()=>{}){
- if(!author||!navigator.onLine)return;const keys=Object.keys(localStorage).filter(k=>k.startsWith(prefix+author+':'));
+ if(!author||!navigator.onLine)return;let keys;try{keys=Object.keys(localStorage).filter(k=>k.startsWith(prefix+author+':'))}catch{return}
  for(const key of keys){let entry;try{entry=JSON.parse(localStorage.getItem(key)||'null')}catch{continue}if(!entry||entry.author!==author||key!==storageKey(author,entry.payload?.id))continue;
- try{await submitWorkout(db,author,entry.payload);localStorage.removeItem(key);report('Treino pendente sincronizado.')}catch{report('Envio pendente. Não exclua os dados deste dispositivo.');}}
+ try{await submitWorkout(db,author,entry.payload);localStorage.removeItem(key);try{await db.from('gc_session_drafts').update({finalized:true,updated_at:new Date().toISOString()}).eq('id',entry.payload.id).eq('author',author)}catch{}report('Treino pendente sincronizado.',entry.payload.id)}catch{report('Envio pendente. Não exclua os dados deste dispositivo.',entry.payload.id);}}
 }
