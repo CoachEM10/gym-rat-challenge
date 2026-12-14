@@ -8,7 +8,7 @@ const run=async q=>{let {data,error}=await q;if(error)throw Error(error.message)
 const btn=(p,t,fn)=>{let b=el('button',t,p);b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){alert(e.message)}finally{b.disabled=false}};return b};
 const select=(p,values)=>{let s=el('select',undefined,p);for(let [v,t] of values){let o=el('option',t,s);o.value=v}return s};
 const section=t=>{let s=el('section');el('h2',t,s);return s};
-async function start(){delete root.dataset.gcReady;document.body.classList.remove('club-central-mode','club-challenge-mode');root.replaceChildren();profile=null;user=(await db.auth.getSession()).data.session?.user;if(!user){let s=section('Acesso individual'),e=field(s,'email','E-mail'),p=field(s,'password','Senha');btn(s,'Entrar',async()=>{await run(db.auth.signInWithPassword({email:e.value,password:p.value}));await start()});btn(s,'Primeiro acesso / recuperar senha',async()=>{await run(db.auth.resetPasswordForEmail(e.value,{redirectTo:location.origin+location.pathname}));alert('Confira seu e-mail')});return}profile=await run(db.from('profiles').select('*').eq('id',user.id).maybeSingle());if(!profile){el('p','Aguardando cadastro pelo treinador.');btn(root,'Sair',async()=>{await db.auth.signOut();start()});return}await home()}
+async function start(){delete root.dataset.gcReady;document.body.classList.remove('club-central-mode','club-challenge-mode');root.replaceChildren();profile=null;user=(await db.auth.getSession()).data.session?.user;if(!user){let s=section('Acesso individual'),e=field(s,'email','E-mail'),p=field(s,'password','Senha');btn(s,'Entrar',async()=>{await run(db.auth.signInWithPassword({email:e.value,password:p.value}));await start()});btn(s,'Esqueci minha senha',async()=>{await run(db.auth.resetPasswordForEmail(e.value,{redirectTo:location.origin+location.pathname}));alert('Confira seu e-mail')});return}profile=await run(db.from('profiles').select('*').eq('id',user.id).maybeSingle());if(!profile){el('p','Aguardando cadastro pelo treinador.');btn(root,'Sair',async()=>{await db.auth.signOut();start()});return}await home()}
 let gymHomeLoading = false;
 
 async function home(){
@@ -3587,7 +3587,7 @@ premium = async function(season){
         'input[type="password"]'
       );
 
-      if(!email || !password) return;
+      if(!email || !password || panel.querySelector('#gym-registration-form')) return;
 
       panel.classList.add('gym-neon-login');
 
@@ -3616,7 +3616,7 @@ premium = async function(season){
 
       password.placeholder='Senha';
 
-      panel.querySelectorAll('button')
+      panel.querySelectorAll(':scope > button')
         .forEach(button=>{
 
           if(/^(entrar|login|acessar)$/i.test(
@@ -3625,7 +3625,7 @@ premium = async function(season){
 
             button.classList.add('gym-neon-enter');
 
-            button.textContent='ENTRAR NO DESAFIO';
+            if(button.textContent!=='Entrar')button.textContent='Entrar';
 
           }
 
@@ -5624,7 +5624,7 @@ premium = async function(season){
 
     form.id = 'gym-registration-form';
 
-    el('h2','TORNE-SE UMA ATLETA',form);
+    el('h2','Crie sua conta',form);
 
     const name = field(form,'text','Nome completo');
     const phone = field(form,'tel','WhatsApp');
@@ -5653,7 +5653,7 @@ premium = async function(season){
     const password = field(form,'password','Criar senha');
     const confirm = field(form,'password','Confirmar senha');
 
-    btn(form,'CRIAR MINHA CONTA',async()=>{
+    btn(form,'Cadastrar-se',async()=>{
 
       if(name.value.trim().length < 3){
         throw Error('Informe seu nome completo');
@@ -5710,7 +5710,7 @@ premium = async function(season){
 
       const register = btn(
         panel,
-        'AINDA NAO TENHO CONTA',
+        'Cadastrar-se',
         async()=>{
 
           panel.replaceChildren();
@@ -5720,6 +5720,7 @@ premium = async function(season){
         }
       );
 
+      register.dataset.gcRegister='true';
       register.style.cssText = `
         width:100%;
         background:transparent;
@@ -5730,6 +5731,9 @@ premium = async function(season){
         font-weight:700;
       `;
 
+      if(new URLSearchParams(location.search).get('cadastro')==='1'){
+        const url=new URL(location.href);url.searchParams.delete('cadastro');history.replaceState(null,'',url.pathname+url.search+url.hash);register.click();
+      }
       return;
 
     }
@@ -5763,7 +5767,7 @@ premium = async function(season){
 
     root.replaceChildren();
 
-    const panel = section('CADASTRO GYM RAT V5');
+    const panel = section('Cadastro Gym Club');root.dataset.gcReady='registration';
 
     if(!request){
 
@@ -5771,11 +5775,11 @@ premium = async function(season){
 
     }else if(request.status === 'pending'){
 
-      el('h2','CADASTRO EM ANALISE',panel);
+      el('h2','Cadastro em análise',panel);
 
       el('p','Ola, '+request.name+'!',panel);
 
-      el('p','Sua solicitacao foi recebida. Aguarde a aprovacao do treinador.',panel);
+      el('p','Seu cadastro foi recebido. Após a aprovação do treinador, entre no Gym Club e responda à anamnese na Central.',panel);
 
       btn(panel,'VERIFICAR APROVACAO',start);
 
@@ -6001,7 +6005,7 @@ premium = async function(season){
     );
 
     const register = buttons.find(b=>
-      b.textContent.trim() === 'AINDA NAO TENHO CONTA'
+      b.dataset.gcRegister==='true'
     );
 
     const back = buttons.find(b=>
@@ -6023,7 +6027,7 @@ premium = async function(season){
 
     const registerTab = document.createElement('button');
 
-    registerTab.textContent = 'Criar conta';
+    registerTab.textContent = 'Cadastrar-se';
     registerTab.type = 'button';
 
     tabs.append(loginTab,registerTab);
@@ -6068,11 +6072,11 @@ premium = async function(season){
       register.style.display = 'none';
 
       const recovery = buttons.find(b=>
-        /recuperar senha/i.test(b.textContent)
+        /recuperar senha|esqueci minha senha/i.test(b.textContent)
       );
 
       const enter = buttons.find(b=>
-        /^(entrar|entrar no desafio)$/i.test(
+        /^entrar$/i.test(
           b.textContent.trim()
         )
       );
@@ -6458,7 +6462,7 @@ premium = async function(season){
    const removeReadyListener=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener('message',onCentralReady);removeReadyListener.disconnect()}});
    removeReadyListener.observe(root,{childList:true});
    const toggle=active=>{document.body.classList.toggle('club-central-mode',active);document.body.classList.toggle('club-challenge-mode',!active);for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none';if(active)fitFrame()};
-   training.onclick=()=>{history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=1020&mode='+(profile.coach?'coach':'athlete');toggle(true)};
+   training.onclick=()=>{history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=1021&mode='+(profile.coach?'coach':'athlete');toggle(true)};
    challenge.onclick=async()=>{
      if(document.body.classList.contains('club-challenge-mode'))return;
      history.replaceState(null,'','/?module=challenge');
