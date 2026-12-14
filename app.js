@@ -24,7 +24,7 @@ function gcAuthError(error){
  return 'Não foi possível concluir. Verifique sua conexão e tente novamente.';
 }
 function gcClearAuthURL(){
- const url=new URL(location.href);for(const k of ['type','error','error_code','error_description','code','token_hash','access_token','refresh_token','expires_in','expires_at','token_type'])url.searchParams.delete(k);
+ const url=new globalThis.URL(location.href);for(const k of ['type','error','error_code','error_description','code','token_hash','access_token','refresh_token','expires_in','expires_at','token_type'])url.searchParams.delete(k);
  url.hash='';history.replaceState(null,'',url.pathname+url.search);
 }
 function gcAuthPanel(title){
@@ -123,7 +123,7 @@ async function home(){
   }
 }
 async function athlete(){let s=section('Check-in de hoje'),k=select(s,kinds.map(x=>[x,x])),photo=field(s,'file');photo.accept='image/jpeg,image/png,image/webp';el('small','Foto obrigatória para musculação e cardio. Prazo: 23h59 de Brasília.',s);btn(s,'Enviar',async()=>{let path=null;if(photo.files[0]){let f=photo.files[0];path=user.id+'/'+crypto.randomUUID();await run(db.storage.from('proofs').upload(path,f,{contentType:f.type}))}await run(db.rpc('submit_checkin',{k:k.value,p:path}));await home()});let goals=await run(db.from('goals').select('*'));for(let g of goals)el('p',`Fase ${g.phase} · ${g.kind}: ${g.target} registros`,s);let h=section('Histórico');for(let c of await run(db.from('checkins').select('*').order('day',{ascending:false})))el('p',`${c.day} · ${c.kind} · ${ {pending:'Pendente',approved:'Aprovado',returned:'Devolvido'}[c.status]}`,h)}
-async function admin(){let s=section('Prescrição individual'),people=await run(db.from('profiles').select('*').eq('coach',false)),a=select(s,people.map(p=>[p.id,p.name])),f=select(s,[1,2,3].map(x=>[x,'Fase '+x])),k=select(s,kinds.map(x=>[x,x])),t=field(s,'number','Meta de registros');btn(s,'Salvar meta',async()=>{await run(db.from('goals').upsert({athlete:a.value,phase:+f.value,kind:k.value,target:+t.value}));alert('Meta salva')});let q=section('Validação');for(let c of await run(db.from('checkins').select('*').eq('status','pending'))){let p=el('section',undefined,q);el('p',`${people.find(x=>x.id===c.athlete)?.name} · ${c.day} · ${c.kind}`,p);if(c.photo)btn(p,'Ver foto privada',async()=>{let d=await run(db.storage.from('proofs').createSignedUrl(c.photo,60));let im=el('img',undefined,p);im.src=d.signedUrl});for(let [status,label] of [['approved','Aprovar'],['returned','Devolver']])btn(p,label,async()=>{await run(db.from('checkins').update({status}).eq('id',c.id));home()})}}
+async function admin(){let s=section('Prescrição individual'),people=await run(db.from('profiles').select('*,gc_challenge_members!inner(active)').eq('coach',false).eq('gc_challenge_members.active',true)),a=select(s,people.map(p=>[p.id,p.name])),f=select(s,[1,2,3].map(x=>[x,'Fase '+x])),k=select(s,kinds.map(x=>[x,x])),t=field(s,'number','Meta de registros');btn(s,'Salvar meta',async()=>{await run(db.from('goals').upsert({athlete:a.value,phase:+f.value,kind:k.value,target:+t.value}));alert('Meta salva')});let q=section('Validação');for(let c of await run(db.from('checkins').select('*').eq('status','pending'))){let p=el('section',undefined,q);el('p',`${people.find(x=>x.id===c.athlete)?.name} · ${c.day} · ${c.kind}`,p);if(c.photo)btn(p,'Ver foto privada',async()=>{let d=await run(db.storage.from('proofs').createSignedUrl(c.photo,60));let im=el('img',undefined,p);im.src=d.signedUrl});for(let [status,label] of [['approved','Aprovar'],['returned','Devolver']])btn(p,label,async()=>{await run(db.from('checkins').update({status}).eq('id',c.id));home()})}}
 async function ranking(){let s=section('Leaderboard'),rows=await run(db.rpc('ranking'));let last=null,pos=0;rows.forEach((r,i)=>{if(r.xp!==last)pos=i+1;last=r.xp;let x=Number(r.xp);el('p',`${pos}º · ${r.name} · ${x.toFixed(1)} XP · ${x>=3600?'LEGEND':x>=3000?'ELITE':x>=2000?'WARRIOR':x>=1000?'IRON':'ROOKIE'}`,s);let bar=el('progress',undefined,s);bar.max=1800;bar.value=x});}
 async function feed(){let s=section('Comunidade'),body=el('textarea',undefined,s);body.placeholder='Compartilhe sua evolução';btn(s,'Publicar',async()=>{await run(db.from('posts').insert({athlete:user.id,body:body.value}));home()});let names=await run(db.from('profiles').select('id,name'));let name=id=>names.find(n=>n.id===id)?.name||'Atleta';for(let p of await run(db.from('posts').select('*,likes(*),comments(*)').order('created',{ascending:false}))){let b=el('section',undefined,s);el('strong',name(p.athlete),b);el('p',p.body,b);let liked=p.likes.some(l=>l.athlete===user.id);btn(b,`${liked?'Descurtir':'Curtir'} (${p.likes.length})`,async()=>{await run(liked?db.from('likes').delete().eq('post',p.id).eq('athlete',user.id):db.from('likes').insert({post:p.id,athlete:user.id}));home()});for(let c of p.comments){el('p',name(c.athlete)+': '+c.body,b);if(profile.coach||c.athlete===user.id)btn(b,'Excluir comentário',async()=>{await run(db.from('comments').delete().eq('id',c.id));home()})}let c=field(b,'text','Comentar');btn(b,'Enviar comentário',async()=>{await run(db.from('comments').insert({post:p.id,athlete:user.id,body:c.value}));home()});if(profile.coach||p.athlete===user.id)btn(b,'Excluir publicação',async()=>{await run(db.from('posts').delete().eq('id',p.id));home()})}}
 db.auth.onAuthStateChange((event,session)=>{
@@ -5800,7 +5800,7 @@ premium = async function(season){
       `;
 
       if(new URLSearchParams(location.search).get('cadastro')==='1'){
-        const url=new URL(location.href);url.searchParams.delete('cadastro');history.replaceState(null,'',url.pathname+url.search+url.hash);register.click();
+        const url=new globalThis.URL(location.href);url.searchParams.delete('cadastro');history.replaceState(null,'',url.pathname+url.search+url.hash);register.click();
       }
       return;
 
@@ -6397,8 +6397,8 @@ premium = async function(season){
 
         const people = await run(
           db.from('profiles')
-            .select('id')
-            .eq('coach',false)
+            .select('id,gc_challenge_members!inner(active)')
+            .eq('coach',false).eq('gc_challenge_members.active',true)
         );
 
         const rows = [];
@@ -6489,6 +6489,7 @@ premium = async function(season){
    if(!user||!profile)return;
    window.GymClubAppearance?.setAccount(user.id);
    const wantsChallenge=new URLSearchParams(location.search).get('module')==='challenge';
+   if(wantsChallenge){const {data:allowed,error}=await db.rpc('gc_challenge_access');if(error||allowed!==true){document.body.classList.remove('club-central-mode','club-challenge-mode');root.replaceChildren();const panel=section('Gym Rat Challenge');el('p',error?'Não foi possível verificar sua participação.':'O desafio é uma função do Gym Club. Sua participação precisa ser liberada pelo treinador.',panel);btn(panel,'Voltar à Central',async()=>{history.replaceState(null,'','/');await home()});root.dataset.gcReady='challenge-restricted';return;}}
    delete root.dataset.gcReady;
    document.body.classList.toggle('club-central-mode',!wantsChallenge);
    document.body.classList.toggle('club-challenge-mode',wantsChallenge);
@@ -6530,7 +6531,7 @@ premium = async function(season){
    const removeReadyListener=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener('message',onCentralReady);removeReadyListener.disconnect()}});
    removeReadyListener.observe(root,{childList:true});
    const toggle=active=>{document.body.classList.toggle('club-central-mode',active);document.body.classList.toggle('club-challenge-mode',!active);for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none';if(active)fitFrame()};
-   training.onclick=()=>{history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=1022&mode='+(profile.coach?'coach':'athlete');toggle(true)};
+   training.onclick=()=>{history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=1030&mode='+(profile.coach?'coach':'athlete');toggle(true)};
    challenge.onclick=async()=>{
      if(document.body.classList.contains('club-challenge-mode'))return;
      history.replaceState(null,'','/?module=challenge');
