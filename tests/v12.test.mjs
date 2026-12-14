@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const moduleOf=async p=>import('data:text/javascript;base64,'+Buffer.from(read(p)).toString('base64'));
+const {seriesPlan,seriesText,validCount}=await moduleOf('training/series-v12.js');
+test('legacy plans remain compatible',()=>{const x={sets:3,reps:'8–12',rir:2,rest:60};assert.equal(validCount(x),3);assert.equal(seriesPlan(x,1).reps,'8–12');assert.equal(seriesPlan(x,1).rest,60)});
+test('independent warmups excluded and overrides survive serialization',()=>{const x=JSON.parse(JSON.stringify({sets:4,reps:'8–10',rest:90,rir:2,seriesPlan:[{seriesType:'warmup',intensity:'light',reps:'12–15',rest:30,rir:4},{seriesType:'prep',intensity:'moderate',reps:'10–12'},{seriesType:'valid',intensity:'main'},{seriesType:'valid',intensity:'high',rir:1,note:'Manter técnica'}]}));assert.equal(validCount(x),2);assert.equal(seriesPlan(x,0).rest,30);assert.equal(seriesPlan(x,3).rir,1);assert.match(seriesText(x,3),/Manter técnica/);assert.equal(seriesPlan(x,2).reps,'8–10')});
+test('unknown intensity safely falls back',()=>assert.equal(seriesPlan({seriesPlan:[{intensity:'bogus'}]},0).intensity,'default'));
+test('syntax of changed modules and inline training script',()=>{for(const file of ['training/series-v12.js','training/coach-v12.js','training/offline-v12.js','training/performance.js','training/intelligence-v108.js','training/session-drafts.js','training/periodization-v110.js','training/index.html']){const src=read(file);const chunks=file.endsWith('.html')?[...src.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim()):[src];assert.ok(chunks.length,file);for(const chunk of chunks){const out=spawnSync(process.execPath,['--input-type=module','--check'],{input:chunk,encoding:'utf8'});assert.equal(out.status,0,file+' '+out.stderr)}}});
+test('outbox respects account scope and idempotent queuing',async()=>{const mem=new Map();globalThis.localStorage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};const {queueWorkout,pendingWorkout}=await moduleOf('training/offline-v12.js');const p={id:'session-1',athlete:'a',plan_id:'p',sets:[]};queueWorkout('coach1',p);queueWorkout('coach1',{...p,sets:[1]});assert.deepEqual(pendingWorkout('coach1','session-1').payload.sets,[]);assert.equal(pendingWorkout('coach2','session-1'),null)});
