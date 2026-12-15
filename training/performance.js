@@ -1,3 +1,4 @@
+import {renderExerciseTrend} from './personal-tempo-v241.js?v=2410';
 import {watchDrafts} from './session-drafts.js?v=1200';
 import {seriesPlan} from './series-v12.js?v=1200';
 const day=t=>new Date(t).toLocaleDateString('sv-SE'), now=()=>day(Date.now())
@@ -40,7 +41,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  const hero=box(s,'lead')
  hero.classList.add('gc-modality-header')
  const personal=modality==='personal'
- el('h3',coach?(personal?'Atendimento presencial':'Acompanhamento online'):'Meu acompanhamento',hero)
+ el('h3',coach?(personal?'Central de treino presencial':'Acompanhamento online'):'Meu acompanhamento',hero)
  const types=await run(db.from('gc_attendance').select('athlete,modality'))
  if(!s.isConnected)return
  const assigned=new Map(types.map(t=>[t.athlete,t.modality]))
@@ -106,15 +107,16 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  let count=0
  for(let p of available){
  const items=p.days.filter(x=>!x.phaseStart||(x.phaseStart<=now()&&x.phaseEnd>=now()))
- for(let d of new Set(items.map(x=>x.day))){
+ const todayLetter=p.days.find(x=>Array.isArray(x.week))?.week?.[(new Date().getDay()+6)%7];const ordered=[...new Set(items.map(x=>x.day))].sort((a,b)=>Number(b===todayLetter)-Number(a===todayLetter));if(personal&&!letter&&(!todayLetter||todayLetter==='Descanso'||!ordered.includes(todayLetter)))el('small','Sem treino previsto para hoje nesta ficha. Você pode consultar os outros treinos.',start);
+ for(let d of ordered){
  if(letter&&d!==letter)continue
  count++
- let a=group(start,p.title+' · Treino '+d);a.open=!!letter||count===1
+ let a=group(start,p.title+' · Treino '+d);a.open=!!letter||(personal?d===todayLetter:count===1);if(personal&&d===todayLetter)el('strong','Previsto para hoje',a)
  const previous=history.find(r=>r.plan_id===p.id&&r.performance?.day===d)||history.find(r=>r.performance?.day===d);
- if(previous){let report=group(a,'Treino anterior · '+date(previous.performed_at));report.className='previous-workout';report.open=true;el('p',fmt(total([previous]).volume)+' kg de volume válido',report);for(let x of previous.sets||[])el('small',x.name+' · '+(x.kind==='cardio'?Math.round(x.seconds/60)+' min':x.reps+' reps × '+x.kg+' kg'),box(report,'history-line'));}
+ if(previous){let report=group(a,'Treino anterior · '+date(previous.performed_at));report.className='previous-workout';report.open=!personal;el('p',fmt(total([previous]).volume)+' kg de volume válido',report);for(let x of previous.sets||[])el('small',x.name+' · '+(x.kind==='cardio'?Math.round(x.seconds/60)+' min':x.reps+' reps × '+x.kg+' kg'),box(report,'history-line'));}
 
  for(let x of items.filter(x=>x.day===d)){
- el('h3',x.name,a);el('small',x.kind==='cardio'?'Cardio':x.sets+' × '+x.reps+' · RIR '+(x.rir??'—')+' '+target(x,history),a)
+ el('h3',x.name,a);el('small',x.kind==='cardio'?'Cardio':x.sets+' × '+x.reps+' · RIR '+(x.rir??'—')+' '+target(x,history),a);if(personal&&x.kind!=='cardio')renderExerciseTrend(a,{el,btn,sel,history,exercise:x})
  }
  action(a,'Iniciar treino '+d,()=>{
  if(!check&&!confirm('Iniciar sem registrar a disposição de hoje?'))return
@@ -237,7 +239,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  if(mine.some(p=>p.starts<=d&&p.ends>=d&&p.days.some(x=>x.week?.[(t.getDay()+6)%7]===x.day&&(!x.phaseStart||(x.phaseStart<=d&&x.phaseEnd>=d)))))planned.add(d)
  }
  const met=new Set(rows.map(r=>day(r.performed_at)).filter(d=>planned.has(d))).size
- const metrics=[['Volume',fmt(a.volume)+' kg',fmt(b.volume)+' kg'],['Repetições',a.reps,b.reps],['Séries válidas',a.sets,b.sets],['Dias treinados',a.days,b.days],['Dias previstos cumpridos',planned.size?met+' / '+planned.size:'Sem agenda'],['Recordes de carga',records.size]]
+ const metrics=[['Volume',fmt(a.volume)+' kg',fmt(b.volume)+' kg'],['Repetições',a.reps,b.reps],['Séries válidas',a.sets,b.sets],['Dias treinados',a.days,b.days],['Dias previstos cumpridos',planned.size?met+' / '+planned.size:'Sem treino previsto'],['Recordes de carga',records.size]]
  const tiles=box(dash,'tiles')
  for(let [l,n,o] of metrics){let tile=box(tiles,'tile');el('small',l,tile);el('b',n,tile);if(o!=null)el('small',prev.length?'Mês anterior · '+o:'Sem mês anterior',tile)}
  if(!rows.length)el('p','Ainda não há sessões neste mês.',dash)

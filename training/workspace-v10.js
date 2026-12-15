@@ -1,5 +1,4 @@
 /* Gym Club 10.1 — recurring appointments and reminder preferences */
-import {reminderSettings} from './reminders.js?v=1010';
 export const localDay=(d=new Date())=>d.toLocaleDateString('sv-SE');
 const dateTime=(v)=>new Date(v).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const hour=v=>new Date(v).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -116,7 +115,7 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
   if(!section.isConnected)return;
   const days=new Set(sessions.map(r=>localDay(new Date(r.performed_at))));const week=el('div',null,freq);week.className='gc10-week';
   for(let i=0;i<7;i++){const d=new Date(monday);d.setDate(d.getDate()+i);const cell=el('div',null,week);el('small',['S','T','Q','Q','S','S','D'][i],cell);const mark=el('span',days.has(localDay(d))?'✓':'–',cell);mark.className=days.has(localDay(d))?'gc10-week-done':'gc10-week-empty';mark.setAttribute('aria-label',d.toLocaleDateString('pt-BR')+(days.has(localDay(d))?' treino registrado':' sem registro'))}
-  if(p.modality==='personal'){const agenda=el('details',null,section);agenda.className='gc14-fold';el('summary','Agenda do aluno',agenda);await appointments(agenda,id)}
+  
  }
  async function alerts(parent,sessions){
   const panel=el('section',null,parent);panel.className='gc10-alerts';el('h2','Notificações inteligentes',panel);
@@ -131,13 +130,8 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
    const reviews=await run(db.from('gc_followup').select('created_at').eq('athlete',user.id).eq('kind','review').gte('created_at',new Date(Date.now()-7*86400000).toISOString()).limit(1));
    if(reviews.length)btn(panel,'Orientação recente do treinador',()=>show('Performance'));
   }
-  if(coach||ownModality==='personal'){
-  const from=new Date();const to=new Date(from.getTime()+24*3600000);let q=db.from('gc_appointments').select('athlete,starts_at').eq('status','scheduled').gte('starts_at',from.toISOString()).lt('starts_at',to.toISOString()).order('starts_at').limit(5);q=coach?q.eq('coach_id',user.id):q.eq('athlete',user.id);
-  const rows=await run(q);if(!panel.isConnected)return;
-  for(const r of rows.filter(r=>!coach||people.some(p=>p.id===r.athlete&&p.modality==='personal')))el('p','Próximo atendimento · '+dateTime(r.starts_at)+(coach?' · '+(people.find(p=>p.id===r.athlete)?.name||'Aluno'):''),panel);
-  }
   el('small','Alertas internos atualizados ao abrir a Central.',panel);
-  if(coach||ownModality==='personal')await reminderSettings({db,run,el,btn,user,coach,parent:panel}).catch(e=>el('p','Configurações de lembrete indisponíveis: '+e.message,panel));
+
  }
  return {student,appointments,alerts,getFavorites};
 }
