@@ -31,7 +31,8 @@ export const exerciseBank={
  overheadTri:['Tríceps francês na polia','Tríceps francês','Tríceps acima da cabeça na polia','Tríceps francês com halter'],
  frontRaise:['Elevação frontal','Elevação frontal com halteres','Elevação frontal na polia'],
  unilateralLateral:['Elevação lateral unilateral','Elevação lateral unilateral na polia','Abdução unilateral de ombro','Elevação lateral unilateral com halter'],
- abs:['Abdominal','Abdominal no solo','Abdominal crunch','Abdominal na máquina','Crunch abdominal']
+ abs:['Abdominal','Abdominal no solo','Abdominal crunch','Abdominal na máquina','Crunch abdominal'],
+ calf:['Panturrilha em pé','Elevação de panturrilha em pé','Panturrilha no leg press','Panturrilha sentada','Elevação de panturrilha']
 };
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 export function matchExercise(key,catalog){for(const alias of exerciseBank[key]||[]){const hits=catalog.filter(e=>norm(e.name)===norm(alias));if(hits.length===1)return hits[0];if(hits.length>1)return null}return null}
@@ -76,8 +77,11 @@ export const sessionTypes=[
  ['glute',glute],['quad',quad],['post',post],['lower',lower],
  ['upperA',upperA],['upperB',upperB],['shoulderFirst',shoulderFirst],['full',full]
 ].map(([id,d])=>({id,label:d.focus,definition:d}));
+const prioritySessionTypes=[
+ ['chestPriority',lifts('Peitoral — prioridade',[['press',3,'8–12']])],['bicepsPriority',lifts('Bíceps — prioridade',[['biceps',2,'10–15']])],['tricepsPriority',lifts('Tríceps — prioridade',[['triceps',2,'10–15'],['overheadTri',2,'10–15']])],['calfPriority',lifts('Panturrilhas — prioridade',[['calf',2,'12–20']])]
+].map(([id,d])=>({id,label:d.focus,definition:d}));
 export function sessionProgram(id,level,day,repeated=false){
- const d=sessionTypes.find(x=>x.id===id);if(!d||![1,2,3].includes(level)||!['A','B','C','D','E','F'].includes(day))throw Error('Escolha uma divisão e nível válidos.');
+ const d=[...sessionTypes,...prioritySessionTypes].find(x=>x.id===id);if(!d||![1,2,3].includes(level)||!['A','B','C','D','E','F'].includes(day))throw Error('Escolha uma divisão e nível válidos.');
  return {id,title:d.label,level,progression:progressions[level-1],items:d.definition.keys.map(([key,base,reps],j)=>({...lift(key,base,reps,level,d.label,j===0,repeated),day,sessionType:id}))};
 }
 export function replaceSession(draft,day,items,letters){
@@ -86,7 +90,7 @@ export function replaceSession(draft,day,items,letters){
 }
 export function editSessionType({el,btn,sel,day,current,catalog,level=2,repeated=false,onApply,onRename}){
  const dialog=el('dialog',null,document.body);el('h3','Divisão do treino '+day,dialog);el('small','Escolha uma base para este treino. As outras letras e os dias da semana permanecem iguais.',dialog);
- const pick=sel(dialog,'Ênfase',[['','Selecione'],...sessionTypes.map(x=>[x.id,x.label]),['custom','Personalizado · manter exercícios']]);
+ const pick=sel(dialog,'Ênfase',[['','Selecione'],...sessionTypes.filter(x=>!x.id.endsWith('Priority')).map(x=>[x.id,x.label]),['custom','Personalizado · manter exercícios']]);
  const levelPick=sel(dialog,'Nível',[['1','1 · Iniciante'],['2','2 · Intermediário'],['3','3 · Avançado']]);levelPick.value=String([1,2,3].includes(level)?level:2);
  const preview=el('div',null,dialog);let bindings={},name=null;
  function draw(){preview.replaceChildren();bindings={};name=null;if(pick.value==='custom'){name=el('input',null,preview);name.value=current||'';name.placeholder='Nome do treino';name.setAttribute('aria-label','Nome personalizado');el('small','Altera apenas a identificação, sem modificar os exercícios.',preview);return}if(!pick.value)return;const p=sessionProgram(pick.value,+levelPick.value,day,repeated);const list=el('details',null,preview);el('summary','Conferir exercícios ('+p.items.length+')',list);for(const x of p.items)el('p',exerciseBank[x.key][0]+' · '+x.sets+' séries · '+x.reps,list);

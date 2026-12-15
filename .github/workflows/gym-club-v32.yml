@@ -1,7 +1,7 @@
-name: Gym Club V32 candidate regression
+name: Gym Club candidate regression
 on:
   push:
-    branches: [gym-club-v32-integration]
+    branches: [gym-club-v32-integration, gym-club-v50-workstation]
   pull_request:
     branches: [v6-training]
 permissions:

@@ -29,14 +29,14 @@ function angle([a,b,c]){
  const u=Math.atan2(a.y-b.y,a.x-b.x),v=Math.atan2(c.y-b.y,c.x-b.x)
  return Math.round(Math.acos(Math.cos(u-v))*180/Math.PI)
 }
-export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach,user,plans,people,ex,execute,show}){
+export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach,user,plans,people,ex,execute,show,onRoute=()=>{}}){
  const bucket=db.storage.from('gc-private')
  const box=(p,c,t='',tag='div')=>{let n=el(tag,t,p);n.className=c;return n}
  const group=(p,t)=>{let n=el('details',null,p);el('summary',t,n);return n}
  const action=(p,t,f)=>{let n=btn(p,t,f);n.className='go';return n}
  const signed=async path=>(await run(bucket.createSignedUrl(path,1800))).signedUrl
  async function open(id=coach?'':user.id,plan,letter,month=now().slice(0,7)){
- main.replaceChildren();window.scrollTo(0,0)
+ onRoute({id,plan,letter,month});main.replaceChildren();window.scrollTo(0,0)
  const s=sec(coach?(modality==='personal'?'Personal':'Consultoria'):'Meu treino');s.className='gc gc-focused'
  const hero=box(s,'lead')
  hero.classList.add('gc-modality-header')
@@ -64,7 +64,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  run(db.from('gr6_anamneses').select('created_at,answers').eq('athlete',id).order('created_at',{ascending:false})),
  run(db.from('profiles').select('name,avatar_url').eq('id',id).maybeSingle())])
  if(!s.isConnected)return
- const again=()=>open(id,undefined,undefined,month)
+ const again=()=>open(id,plan,letter,month)
  const save=(kind,payload)=>run(db.from('gc_followup').insert({athlete:id,kind,payload}))
  const list=k=>events.filter(e=>e.kind===k)
  const check=list('check').find(e=>day(e.created_at)===now())?.payload
