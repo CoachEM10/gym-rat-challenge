@@ -9,14 +9,16 @@ const css=[...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(x=>x[1]).j
 const fixture=`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><body><main id="main"></main><script type="module">
 import {renderCoachAI} from '/training/em-coach-ai-v32.js';
 import {renderEM33} from '/training/em-lab-v33.js';
+import {renderNutritionReview} from '/training/em-tools-v40.js';
 const main=document.querySelector('main');
 const el=(tag,text,parent=main)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;parent.append(n);return n};
+const field=(p,t,type,value='')=>{const l=el('label',t,p),n=el('input',null,l);n.type=type;n.value=value;return n};
 const btn=(p,t,fn)=>{const n=el('button',t,p);n.onclick=async()=>{try{await fn()}catch(e){window.lastError=e.message}};return n};
 const sel=(p,t,opts)=>{const l=el('label',t,p),n=el('select',null,l);for(const [v,t] of opts){const o=el('option',t,n);o.value=v}return n};
 window.requests=[];window.routes=[];window.mode='ok';
 const db={functions:{invoke:async(name,opts)=>{window.requests.push({name,body:opts.body});if(window.mode==='quota')return {error:{context:{status:429}}};return {data:{draft:{summary:'Rascunho fictício',proposal:['Proposta de teste'],review:['Revisar'],limitations:['Limites']},methodology:'EM-33.0',referenceIds:['acsm26']}}}}};
 const opts={db,el,btn,sel,user:{id:'synthetic-coach'},show:(...a)=>window.routes.push(a),externalAllowed:new URLSearchParams(location.search).has('mockExternal')};
-renderCoachAI(main,opts);renderEM33(main,opts);window.ready=true;
+renderCoachAI(main,opts);renderEM33(main,opts);renderNutritionReview(main,{el,btn,field,authorized:false,getMeals:()=>[{name:'Refeição teste',time:'17:00'}],getTotals:()=>({fiber:{value:null,known:0,count:1,complete:false}})});window.ready=true;
 </script></body></html>`;
 const server=createServer(async(req,res)=>{try{const p=new URL(req.url,'http://localhost').pathname;if(p==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(fixture);return}const file=resolve(base,'.'+p);if(!file.startsWith(base+sep)||!p.startsWith('/training/')||!p.endsWith('.js')){res.writeHead(404).end();return}res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end(await readFile(file));}catch{res.writeHead(404).end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -45,6 +47,7 @@ try{
   await page.getByText('EM Lab · ciência e ferramentas profissionais',{exact:true}).click();await page.getByText('EM Biomechanics · comparar movimentos',{exact:true}).click();
   await page.getByText('Padrão geral semelhante; confira diferenças individuais.',{exact:true}).waitFor();await page.getByLabel('Possível alternativa').selectOption('extension');await page.getByText('Padrões diferentes; não são equivalentes automáticos.',{exact:true}).waitFor();
   await page.getByText('Metodologia · preferências deste treinador',{exact:true}).click();await page.getByLabel('Prioridade de apresentação').selectOption('volume');await page.getByRole('button',{name:'Salvar preferências'}).click();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('gc.em33.preferences:synthetic-coach')).style),'volume');
+  await page.getByText('EM Metabolism · crononutrição e qualidade dos dados',{exact:true}).click();await page.getByRole('button',{name:'Revisar horários e nutrientes'}).click();await page.getByText('Refeição teste · 17:00 · 60 min antes do início do treino',{exact:true}).waitFor();assert.equal(await page.getByText('Disponibilidade energética · estimativa profissional',{exact:true}).count(),0);
   assert.deepEqual(errors,[]);const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);assert.equal(overflow,false,'horizontal overflow at '+viewport.width);
   console.log('PASS synthetic Chromium UI '+viewport.width+'x'+viewport.height);await page.close();
  }
