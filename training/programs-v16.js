@@ -23,7 +23,15 @@ export const exerciseBank={
  carry:['Farmer\'s Carry','Farmers carry','Caminhada do fazendeiro','Caminhada com halteres'],
  lunge:['Afundo com halteres','Afundo','Passada com halteres'],
  pullover:['Pullover na polia','Puxada de braços estendidos na polia','Pulldown braços retos'],
- medball:['Agachamento com medicine ball','Agachamento com bola medicinal','Agachamento goblet']
+ medball:['Agachamento com medicine ball','Agachamento com bola medicinal','Agachamento goblet'],
+ closePull:['Puxada fechada','Puxada alta pegada fechada','Puxada com triângulo','Pulley frente pegada fechada'],
+ wideRow:['Remada aberta','Remada baixa pegada aberta','Remada alta horizontal pegada aberta','Remada máquina pegada aberta','Remada com pegada aberta'],
+ rearDelt:['Crucifixo inverso','Crucifixo invertido','Peck deck inverso','Posterior de ombro na máquina'],
+ facePull:['Face pull','Face pull na polia','Face pull com corda'],
+ overheadTri:['Tríceps francês na polia','Tríceps francês','Tríceps acima da cabeça na polia','Tríceps francês com halter'],
+ frontRaise:['Elevação frontal','Elevação frontal com halteres','Elevação frontal na polia'],
+ unilateralLateral:['Elevação lateral unilateral','Elevação lateral unilateral na polia','Abdução unilateral de ombro','Elevação lateral unilateral com halter'],
+ abs:['Abdominal','Abdominal no solo','Abdominal crunch','Abdominal na máquina','Crunch abdominal']
 };
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 export function matchExercise(key,catalog){for(const alias of exerciseBank[key]||[]){const hits=catalog.filter(e=>norm(e.name)===norm(alias));if(hits.length===1)return hits[0];if(hits.length>1)return null}return null}
@@ -31,9 +39,9 @@ const lifts=(focus,keys)=>({focus,keys});
 const glute=lifts('Glúteos — prioridade',[['hip',3,'8–12'],['abductor',2,'12–20'],['bulgaro',2,'8–12'],['cross',1,'12–20']]);
 const quad=lifts('Quadríceps + glúteos',[['squat',3,'8–12'],['leg',2,'10–15'],['extension',2,'12–15'],['cross',1,'12–20']]);
 const post=lifts('Posteriores + glúteos',[['lying',2,'10–15'],['stiff',3,'8–12'],['seated',2,'10–15'],['hip',2,'10–12']]);
-const upperA=lifts('Superiores A',[['press',2,'8–12'],['row',2,'8–12'],['lateral',2,'12–15'],['triceps',1,'10–15']]);
-const upperB=lifts('Superiores B',[['pulldown',2,'8–12'],['shoulder',2,'8–12'],['row',2,'10–12'],['biceps',1,'10–15']]);
-const upper=lifts('Superiores',[['press',2,'8–12'],['row',2,'8–12'],['pulldown',2,'10–12'],['lateral',1,'12–15']]);
+const upperA=lifts('Superiores — dorsais, ombros e tríceps',[['closePull',2,'8–12'],['pullover',2,'10–15'],['wideRow',2,'8–12'],['lateral',2,'12–15'],['rearDelt',2,'12–15'],['triceps',2,'10–15'],['overheadTri',2,'10–15'],['abs',2,'12–20']]);
+const upperB=lifts('Superiores — upper back e deltoide anterior',[['wideRow',2,'8–12'],['facePull',2,'12–15'],['closePull',2,'8–12'],['triceps',2,'10–15'],['shoulder',2,'8–12'],['frontRaise',2,'12–15'],['unilateralLateral',2,'12–15'],['abs',2,'12–20']]);
+const upper=upperA;
 const lower=lifts('Inferiores + glúteos',[['squat',2,'8–12'],['hip',2,'8–12'],['lying',2,'10–15'],['abductor',1,'12–20']]);
 const full=lifts('Corpo inteiro',[['leg',2,'10–12'],['rdl',2,'8–12'],['press',2,'8–12'],['row',2,'8–12']]);
 const D='Descanso';
@@ -51,7 +59,7 @@ const progressions=[
  'Semanas 1–2: estabelecer cargas. Semanas 3–4: progressão de repetições; depois carga quando cumprir a faixa e RIR. Semanas 5–7: ajustar volume apenas se recuperação adequada. Semana 8: reavaliar.',
  'Semanas 1–2: calibrar carga e volume. Semanas 3–7: progressão por desempenho, respeitando fadiga e RIR. Técnicas avançadas são opcionais e prescritas pelo treinador. Semana 8: reavaliar e reduzir estímulo se necessário.'
 ];
-function lift(key,base,reps,level,focus,first=false,repeated=false){const valid=level===1?Math.max(1,base-1):repeated?Math.min(2,base):base;const rir=level===1?3:level===2?2:1;const prep=first?1:0;const seriesPlan=[...(prep?[{intensity:'light',seriesType:'warmup',reps:'12–15',rir:4,rest:60,note:'Aquecimento leve, sem fadiga.'}]:[]),...Array.from({length:valid},()=>({intensity:'main',seriesType:'valid',reps,rir,rest:['squat','squat2','leg','hip','rdl','stiff','bulgaro','press','row'].includes(key)?120:75,note:'Respeite a técnica e as repetições em reserva.'}))];return {key,dayFocus:focus,sets:seriesPlan.length,reps,rir,rest:seriesPlan.at(-1).rest,seriesType:'valid',seriesPlan,technique:'Tradicional',instructions:'Progressão dupla: aumente repetições antes da carga. Ajuste volume conforme avaliação e recuperação.',method:'Tradicional — Progressão dupla, sem aumento automático.',load:null,tempo:'',rpe:null}}
+function lift(key,base,reps,level,focus,first=false,repeated=false){const valid=level===1?Math.max(1,base-1):repeated?Math.min(2,base):base;const rir=level===1?3:level===2?2:1;const prep=first?1:0;const seriesPlan=[...(prep?[{intensity:'light',seriesType:'warmup',reps:'12–15',rir:4,rest:60,note:'Aquecimento leve, sem fadiga.'}]:[]),...Array.from({length:valid},()=>({intensity:'main',seriesType:'valid',reps,rir,rest:['squat','squat2','leg','hip','rdl','stiff','bulgaro','press','row','closePull','wideRow','shoulder'].includes(key)?120:75,note:'Respeite a técnica e as repetições em reserva.'}))];return {key,dayFocus:focus,sets:seriesPlan.length,reps,rir,rest:seriesPlan.at(-1).rest,seriesType:'valid',seriesPlan,technique:'Tradicional',instructions:'Progressão dupla: aumente repetições antes da carga. Ajuste volume conforme avaliação e recuperação.',method:'Tradicional — Progressão dupla, sem aumento automático.',load:null,tempo:'',rpe:null}}
 function cardio(focus,seconds,eff,note,equip='Esteira',recovery=0){return {kind:'cardio',dayFocus:focus,name:'Híbrido adaptado · '+equip,cardio:{model:'Personalizado',equip,work:seconds,rest:recovery,rounds:1,warm:0,cool:0,seq:[seconds],target:'RPE 0–10',eff,rec:'Leve',incline:'',note}}}
 const hybridStages=[
  [1,'A',60,'2–3','Caminhada leve ou bicicleta; 30–60 s se necessário.'],[1,'B',120,'2–4','Caminhada confortável, sem corrida obrigatória.'],[1,'C',180,'3–4','Caminhada 3 min, até 5 min se tolerado.'],
