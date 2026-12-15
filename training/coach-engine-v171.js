@@ -9,6 +9,7 @@ const plans={
  general:{2:['fullGeneral','fullGeneral'],3:['fullGeneral','fullGeneral','fullGeneral'],4:['lower','upperA','lower','upperA'],5:['lower','upperA','post','upperB','quad'],6:['quad','upperA','post','quad','upperA','post']}
 };
 export const focusOptions=[['glute','Glúteos'],['back','Dorsais e upper back'],['shoulder','Ombros'],['general','Geral · metodologia EM Squad']];
+const sessionReserve=300; // five minutes for general preparation and unforeseen transitions
 const days=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 const weekdaysDefault={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5],6:[0,1,2,3,4,5]};
 const repeatedSets=(x)=>Array.from({length:x.sets},(_,i)=>seriesPlan(x,i));
@@ -33,7 +34,7 @@ export function designProgram({focus,level,available,minutes}){
  let progression='';
  for(const [i,type] of types.entries()){
   const p=focusedSession(type,level,letters[i],sequence.filter(t=>t===type).length>1);progression=p.progression;
-  const group=p.items.map(x=>({...x,seriesPlan:repeatedSets(x)}));let duration=()=>group.reduce((sum,x)=>sum+estimateSeconds(x),0);
+  const group=p.items.map(x=>({...x,seriesPlan:repeatedSets(x)}));let duration=()=>sessionReserve+group.reduce((sum,x)=>sum+estimateSeconds(x),0);
   const original=duration();
   // Keep each exercise, its warm-up and at least one valid set; remove only surplus work sets from later exercises first.
   while(duration()>minutes*60){let target=[...group].reverse().find(x=>x.seriesPlan.filter(z=>z.seriesType==='valid').length>1);if(!target)break;target.seriesPlan.splice(target.seriesPlan.findLastIndex(z=>z.seriesType==='valid'),1);target.sets=target.seriesPlan.length}
@@ -48,7 +49,7 @@ export function resolveProgram(program,catalog,bindings,excluded=[]){
  const result=instantiate(program,pool,bindings);
  if(result.missing.length)return {...result,issues:['Vincule exercícios disponíveis antes de carregar.']};
  const issues=[];
- const durations=[...new Set(result.items.map(x=>x.day))].map(day=>({day,seconds:result.items.filter(x=>x.day===day).reduce((s,x)=>s+estimateSeconds(x),0)}));
+ const durations=[...new Set(result.items.map(x=>x.day))].map(day=>({day,seconds:sessionReserve+result.items.filter(x=>x.day===day).reduce((s,x)=>s+estimateSeconds(x),0)}));
  if(durations.some(x=>x.seconds>program.minutes*60))issues.push('Há sessões acima do limite estimado; revise o tempo antes de carregar.');
  // Do not silently map different exercise roles onto the same exercise within a workout.
  for(const d of durations){const ids=result.items.filter(x=>x.day===d.day).map(x=>x.exercise_id);if(new Set(ids).size!==ids.length)issues.push('Treino '+d.day+': exercícios duplicados; confirme equivalências distintas.')}
@@ -65,7 +66,7 @@ export function renderCoachEngine(parent,{el,btn,sel,field,catalog,onLoad,hasAth
  btn(panel,'Gerar sugestão',()=>{if(!hasAthlete())throw Error('Selecione o aluno.');if(!confirmed.checked)throw Error('Revise a avaliação individual antes de gerar.');const available=checks.flatMap((c,i)=>c.checked?[i]:[]),program=designProgram({focus:focus.value,level:+level.value,available,minutes:+time.value}),excluded=exclusions.filter(x=>x.c.checked).map(x=>x.id),pool=catalog.filter(x=>!excluded.includes(x.id));clear();
  el('h3',program.title,area);el('p',program.week.map((d,i)=>days[i]+': '+d).join(' · '),area);for(const n of program.notes)el('p',n,area);
  const mapping=el('details',null,area);el('summary','Exercícios e equivalências da biblioteca',mapping);const bindings={};let missing=0;
- const status=el('div',null,area);const refresh=()=>{status.replaceChildren();const result=resolveProgram(program,catalog,bindings,excluded);if(result.missing.length){el('p','Vincule: '+result.missing.map(k=>exerciseBank[k][0]).join(', '),status);return}const analysis=analyzePlan({items:result.items,week:program.week,catalog,starts:'2026-01-05'});for(const d of result.durations){const g=result.items.filter(x=>x.day===d.day);const detail=el('details',null,status);el('summary',d.day+' · '+g[0].dayFocus+' · ~'+Math.ceil(d.seconds/60)+' min',detail);for(const x of g)el('p',x.name+' · '+x.seriesPlan.filter(z=>z.seriesType==='valid').length+' válidas · '+x.reps+' · RIR '+x.rir,detail)}el('p',analysis.sets+' séries válidas na semana · '+analysis.warnings.length+' pares de dias consecutivos com sobreposição mapeada.',status);for(const w of analysis.warnings)el('small',w.letters+': '+w.muscles.join(', '),status);for(const m of result.issues)el('p',m,status);el('small','Estimativas e mapeamento dependem da biblioteca. Sem cargas prescritas automaticamente. Confira prioridades, recuperação e grupos musculares.',status)};
+ const status=el('div',null,area);const refresh=()=>{status.replaceChildren();const result=resolveProgram(program,catalog,bindings,excluded);if(result.missing.length){el('p','Vincule: '+result.missing.map(k=>exerciseBank[k][0]).join(', '),status);return}const analysis=analyzePlan({items:result.items,week:program.week,catalog,starts:'2026-01-05'});for(const d of result.durations){const g=result.items.filter(x=>x.day===d.day);const detail=el('details',null,status);el('summary',d.day+' · '+g[0].dayFocus+' · ~'+Math.ceil(d.seconds/60)+' min',detail);for(const x of g)el('p',x.name+' · '+x.seriesPlan.filter(z=>z.seriesType==='valid').length+' válidas · '+x.reps+' · RIR '+x.rir,detail)}el('p',analysis.sets+' séries válidas na semana · '+analysis.warnings.length+' pares de dias consecutivos com sobreposição mapeada.',status);for(const w of analysis.warnings)el('small',w.letters+': '+w.muscles.join(', '),status);for(const m of result.issues)el('p',m,status);el('small','Estimativa inclui 5 min de margem para preparação geral e imprevistos; mapeamento depende da biblioteca. Sem cargas prescritas automaticamente. Confira prioridades, recuperação e grupos musculares.',status)};
  for(const key of [...new Set(program.items.map(x=>x.key))]){const match=matchExercise(key,pool);const c=sel(mapping,exerciseBank[key][0],[['','Selecione equivalente'],...pool.map(x=>[x.id,x.name+(x.equipment?' · '+x.equipment:'')])]);c.value=match?.id||'';bindings[key]=c.value;if(!c.value)missing++;c.onchange=()=>{bindings[key]=c.value;refresh()}}mapping.open=missing>0;refresh();
  btn(area,'Carregar rascunho editável',()=>{if(!confirmed.checked||!hasAthlete())throw Error('Revise a avaliação e o aluno.');const result=resolveProgram(program,catalog,bindings,excluded);if(result.missing.length||result.issues.length)throw Error([...result.issues,...result.missing.map(k=>exerciseBank[k][0])].join(' · '));if(!confirm('Confirma a adequação dos exercícios e equipamentos selecionados? A ficha será apenas um rascunho.'))return;return onLoad(program,result.items)});
  });return panel
