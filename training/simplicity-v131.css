@@ -82,3 +82,16 @@ nav .gc-grouped-menu>input[type=search]{width:100%;margin:5px 0 8px;min-width:0;
 
 /* V25 completion and nutrition daily review */
 .gc25-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.gc25-grid article{min-width:0;margin:0;padding:12px;border:1px solid #a3596955;border-radius:12px}.gc25-grid h3{overflow-wrap:anywhere}.gc25-rest{font-variant-numeric:tabular-nums}.gc25-rest-active{font-size:clamp(1.5rem,4vw,2.2rem);font-weight:800;border:1px solid #a35969;padding:12px;border-radius:12px;text-align:center}.gc25-next-meal{padding:10px;border-left:3px solid #a35969;font-weight:700}.gc25-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0}.gc25-week>div{text-align:center;min-width:0}.gc25-week-track{height:92px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #a3596960}.gc25-week-track>div{background:#a35969;width:60%;border-radius:4px 4px 0 0}.gc25-week small{font-size:10px;display:block}.gc-nutrition-root progress{accent-color:#a35969;max-width:100%;width:100%}
+
+/* Gym Club V135 — individual workspace, desktop and mobile. */
+.gc135-student-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
+.gc135-student-area{padding:13px!important;margin:0!important;min-width:0;border:1px solid #783f4970!important;display:flex;flex-direction:column;gap:5px}
+.gc135-student-area h3{font-size:1rem;margin:0 0 4px;color:inherit!important;overflow-wrap:anywhere}
+.gc135-student-area button.gc135-student-action{min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:left;margin:0!important;padding:9px 10px!important;width:100%;color:inherit!important;background:transparent!important;border-color:#783f4960!important}
+.gc135-student-area button.gc135-student-action:hover{border-color:#a35969!important}
+.gc135-student-name{font-size:1rem;font-weight:750;text-align:left;white-space:normal;overflow-wrap:anywhere;background:transparent!important;border:0!important;color:inherit!important;margin:0!important;padding:4px 0!important;min-height:44px}
+.gc135-student-name:hover{text-decoration:underline;text-decoration-color:#a35969}
+.gc135-student-name:focus-visible,.gc135-student-action:focus-visible{outline:2px solid #a35969!important;outline-offset:2px}
+.gc135-context{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.gc135-context strong{flex:1 1 100%;overflow-wrap:anywhere}
+@media(max-width:850px){.gc135-student-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gc135-student-area{padding:10px!important}.gc135-student-area button.gc135-student-action{font-size:13px}}
+@media(max-width:350px){.gc135-student-grid{grid-template-columns:1fr}}
