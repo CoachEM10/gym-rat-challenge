@@ -1,0 +1,37 @@
+/* EM Coach assistant, opt-in generic scenarios only. No athlete records or free text. */
+export function renderCoachAI(parent,{db,el,btn,sel}){
+ const panel=el('details',null,parent);panel.className='gc-simple-module';
+ el('summary','EM Coach IA · assistente de treino',panel);
+ el('p','Crie um rascunho de planejamento ou revisão de treino. Não informe nomes, dados pessoais, exames ou condições de saúde. A consulta externa é opcional e não altera fichas.',panel);
+ const task=sel(panel,'O que você precisa?',[['program','Planejar divisão semanal'],['progression','Estratégia de progressão'],['review','Revisar um bloco'],['deload','Planejar critérios de deload']]);
+ const goal=sel(panel,'Objetivo',[['hypertrophy','Hipertrofia'],['strength','Força'],['general','Condicionamento geral']]);
+ const level=sel(panel,'Nível',[['beginner','Iniciante'],['intermediate','Intermediário'],['advanced','Avançado']]);
+ const focus=sel(panel,'Ênfase',[['general','Corpo inteiro'],['lower','Inferiores'],['glutes','Glúteos'],['upper','Superiores']]);
+ const equipment=sel(panel,'Equipamentos',[['gym','Academia completa'],['limited','Equipamentos limitados'],['home','Em casa']]);
+ const days=sel(panel,'Dias por semana',[2,3,4,5,6].map(n=>[String(n),String(n)]));
+ const minutes=sel(panel,'Tempo por treino',[20,30,40,45,60,75,90,120].map(n=>[String(n),n+' min']));
+ days.value='4';minutes.value='60';
+ const label=el('label',null,panel),confirm=el('input',null,label);confirm.type='checkbox';confirm.style.width='auto';label.append(' Autorizo enviar apenas este cenário genérico à API de IA. Revisarei a resposta antes de utilizá-la.');
+ const status=el('p','A integração requer ativação no servidor. Até 10 consultas diárias após ativação.',panel);status.setAttribute('role','status');
+ const result=el('div',null,panel);
+ let generation=0;
+ const inputs=[task,goal,level,focus,equipment,days,minutes,confirm];
+ for(const input of inputs)input.addEventListener('change',()=>{generation++;result.replaceChildren();if(input!==confirm)confirm.checked=false;status.textContent='Revise o cenário e confirme o envio.'});
+ btn(panel,'Gerar sugestão de IA',async()=>{
+  if(!confirm.checked){status.textContent='Confirme o envio do cenário genérico.';return;}
+  const token=++generation;result.replaceChildren();status.textContent='Gerando rascunho…';confirm.checked=false;
+  const body={task:task.value,goal:goal.value,level:level.value,focus:focus.value,equipment:equipment.value,days:Number(days.value),minutes:Number(minutes.value),confirmed:true};
+  try{
+   const {data,error}=await db.functions.invoke('em-coach',{body});
+   if(token!==generation||!panel.isConnected)return;
+   if(error||!data?.draft){let message='IA indisponível ou ainda não ativada. As análises locais continuam funcionando.';if(error?.context?.status===429)message='Limite diário de consultas atingido.';status.textContent=message;return;}
+   const d=data.draft;
+   if(typeof d.summary!=='string'||!['proposal','review','limitations'].every(k=>Array.isArray(d[k])&&d[k].every(v=>typeof v==='string'))){status.textContent='Resposta inválida; tente novamente.';return;}
+   status.textContent='Rascunho gerado por IA — revise antes de utilizar.';
+   el('h3','Resumo',result);el('p',d.summary,result);
+   for(const [key,title] of [['proposal','Proposta'],['review','O que revisar'],['limitations','Limites e cuidados']]){el('h3',title,result);const ul=el('ul',null,result);for(const line of d[key])el('li',line,ul);}
+   el('small','Não é diagnóstico nem prescrição individual. Nenhuma informação foi salva na ficha.',result);
+  }catch{if(token===generation&&panel.isConnected)status.textContent='Consulta indisponível. Nenhuma ficha foi alterada.';}
+ });
+ return panel;
+}
