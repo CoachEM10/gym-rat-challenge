@@ -1,5 +1,5 @@
 import {renderExerciseTrend,renderTempoGuide} from './personal-tempo-v241.js?v=2420';
-import {watchDrafts} from './session-drafts.js?v=1200';
+import {watchDrafts,readLocal,draftKey} from './session-drafts.js?v=2500';
 import {seriesPlan} from './series-v12.js?v=1200';
 const day=t=>new Date(t).toLocaleDateString('sv-SE'), now=()=>day(Date.now())
 const date=t=>new Date(t).toLocaleDateString('pt-BR')
@@ -118,7 +118,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  for(let x of items.filter(x=>x.day===d)){
  el('h3',x.name,a);el('small',x.kind==='cardio'?'Cardio':x.sets+' × '+x.reps+' · RIR '+(x.rir??'—')+' '+target(x,history),a);if(personal&&x.kind!=='cardio'){renderExerciseTrend(a,{el,btn,sel,history,exercise:x});let guide;guide=renderTempoGuide(a,{el,btn,field,sel,exercise:x,onStart:()=>{for(const other of personalGuides)if(other!==guide)other.pause()}});personalGuides.push(guide)}
  }
- action(a,'Iniciar treino '+d,()=>{
+ action(a,(readLocal(draftKey(user.id,id,p.id,d))?'Continuar treino ':'Iniciar treino ')+d,()=>{
  for(const guide of personalGuides)guide.pause();
  if(!check&&!confirm('Iniciar sem registrar a disposição de hoje?'))return
  return execute(p,d,{id,history,name,open:again,media:parent=>media(parent),data:{mode,goal:goal.value,day:d,check:check||null}})
