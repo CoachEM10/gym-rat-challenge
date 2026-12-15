@@ -64,7 +64,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  run(db.from('gr6_anamneses').select('created_at,answers').eq('athlete',id).order('created_at',{ascending:false})),
  run(db.from('profiles').select('name,avatar_url').eq('id',id).maybeSingle())])
  if(!s.isConnected)return
- const again=()=>open(id,undefined,undefined,month)
+ const again=()=>open(id,plan,letter,month)
  const save=(kind,payload)=>run(db.from('gc_followup').insert({athlete:id,kind,payload}))
  const list=k=>events.filter(e=>e.kind===k)
  const check=list('check').find(e=>day(e.created_at)===now())?.payload
