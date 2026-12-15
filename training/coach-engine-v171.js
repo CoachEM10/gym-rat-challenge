@@ -3,6 +3,7 @@ import {auditDraft} from './roadmap-v24.js?v=2400';
 import {sessionProgram,exerciseBank,matchExercise,instantiate} from './programs-v16.js?v=5200';
 import {estimateSeconds,analyzePlan} from './prescription-analysis-v17.js?v=2400';
 import {seriesPlan} from './series-v12.js?v=1200';
+import {renderPreviewEditor} from './em-preview-editor-v53.js?v=5300';
 const plans={
  glute:{2:['fullGlute','fullGlute'],3:['glute','upperA','post'],4:['glute','upperA','quad','upperB'],5:['glute','upperA','quad','upperB','post'],6:['quad','upperA','post','quad','upperA','post']},
  back:{2:['fullBack','fullBack'],3:['upperA','lower','upperB'],4:['upperA','lower','upperB','post'],5:['upperA','quad','upperB','post','upperA'],6:['upperA','lower','upperB','upperA','lower','upperB']},
@@ -107,15 +108,17 @@ export function renderCoachEngine(parent,{el,btn,sel,field,catalog,onLoad,hasAth
  const status=el('div',null,area),mapping=el('details',null,area),title=el('summary','Conferir ou trocar exercícios',mapping),mapped=el('div',null,mapping);
  const keys=[...new Set(program.items.map(x=>x.key))],bindings={};for(const key of keys)bindings[key]=matchExercise(key,pool)?.id||'';
  let built=false;function buildMapping(){if(built)return;built=true;for(const key of keys){const c=sel(mapped,exerciseBank[key][0],[['','Selecione equivalente'],...pool.map(x=>[x.id,x.name+(x.equipment?' · '+x.equipment:'')])]);c.value=bindings[key];c.onchange=()=>{bindings[key]=c.value;refresh()}}}
- mapping.addEventListener('toggle',()=>{if(mapping.open)buildMapping()});
- const notes=el('details',null,area);el('summary','Critérios científicos e observações',notes);for(const n of program.notes)el('p',n,notes);
- const load=btn(area,'Carregar rascunho editável',()=>{if(!confirmed.checked||!hasAthlete())throw Error('Revise a avaliação e o aluno.');const result=resolveProgram(program,catalog,bindings,excluded);if(result.missing.length||result.issues.length)throw Error([...result.issues,...result.missing.map(k=>exerciseBank[k][0])].join(' · '));if(!confirm('Confirma a adequação dos exercícios e equipamentos? Será apenas um rascunho.'))return;return onLoad(program,result.items)});
- function refresh(){status.replaceChildren();const result=resolveProgram(program,catalog,bindings,excluded);title.textContent=result.missing.length?'Resolver '+result.missing.length+' exercícios não encontrados':'Conferir ou trocar exercícios';load.disabled=!!(result.missing.length||result.issues.length);
+ mapping.addEventListener('toggle',()=>{if(mapping.open&&!editedItems)buildMapping()});
+ let editedItems=null;const opened=new Set(['A']);const notes=el('details',null,area);el('summary','Critérios científicos e observações',notes);for(const n of program.notes)el('p',n,notes);
+ const load=btn(area,'Carregar rascunho editável',()=>{if(!confirmed.checked||!hasAthlete())throw Error('Revise a avaliação e o aluno.');const result=currentResult();if(result.missing.length||result.issues.length)throw Error([...result.issues,...result.missing.map(k=>exerciseBank[k][0])].join(' · '));if(!confirm('Confirma a adequação dos exercícios e equipamentos? Será apenas um rascunho.'))return;return onLoad(program,result.items)});
+ function currentResult(){if(!editedItems)return resolveProgram(program,catalog,bindings,excluded);const issues=auditDraft(editedItems,program.week,catalog);const durations=[...new Set(editedItems.map(x=>x.day))].map(day=>({day,seconds:sessionReserve+editedItems.filter(x=>x.day===day).reduce((n,x)=>n+estimateSeconds(x),0)}));if(durations.some(x=>x.seconds>program.minutes*60))issues.push('Tempo estimado excedido: reduza séries/exercícios ou revise a duração.');return {items:editedItems,missing:[],issues,durations};}
+ function refresh(){status.replaceChildren();const result=currentResult();title.textContent=result.missing.length?'Resolver '+result.missing.length+' exercícios não encontrados':'Conferir ou trocar exercícios';load.disabled=!!(result.missing.length||result.issues.length);
  if(result.missing.length){el('p','Selecione equivalentes para: '+result.missing.map(k=>exerciseBank[k][0]).join(', '),status);mapping.open=true;buildMapping();return}
  const analysis=analyzePlan({items:result.items,week:program.week,catalog,starts:'2026-01-05'});el('p',analysis.sets+' séries válidas/semana · '+result.durations.length+' tipos de treino',status);
- for(const d of result.durations){const g=result.items.filter(x=>x.day===d.day);const detail=el('details',null,status);el('summary','Treino '+d.day+' · '+g[0].dayFocus+' · ~'+Math.ceil(d.seconds/60)+' min',detail);for(const x of g)el('p',x.name+' · '+x.seriesPlan.filter(z=>z.seriesType==='valid').length+' válidas · '+x.reps+' · RIR '+x.rir,detail)}
+ for(const d of result.durations)el('small','Treino '+d.day+' · ~'+Math.ceil(d.seconds/60)+' min',status);
+ renderPreviewEditor(status,{el,btn,sel,field,items:result.items,pool,opened,onChange:next=>{editedItems=next;mapping.hidden=true;refresh()}});
  if(analysis.warnings.length){const review=el('details',null,status);el('summary','Revisar '+analysis.warnings.length+' sobreposições de estímulo',review);for(const w of analysis.warnings)el('p',w.letters+': '+w.muscles.join(', '),review)}
- for(const m of result.issues)el('p',m,status);if(result.issues.length){mapping.open=true;buildMapping()}
+ for(const m of result.issues)el('p',m,status);if(result.issues.length&&!editedItems){mapping.open=true;buildMapping()}
  el('small','Estimativa inclui 5 min de margem. Confira equivalências, volume e recuperação. Cargas não são definidas automaticamente.',status);}
  refresh();area.scrollIntoView({block:'nearest'});
  });panel.insertBefore(generate,area);return panel
