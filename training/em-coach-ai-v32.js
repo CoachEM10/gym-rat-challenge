@@ -1,5 +1,5 @@
-import {localConsultation} from './em-local-v33.js?v=3301';
-import {evidence,readMethodPrefs} from './em-lab-v33.js?v=3300';
+import {localConsultation} from './em-local-v33.js?v=3302';
+import {evidence,readMethodPrefs} from './em-lab-v33.js?v=3302';
 /* EM Coach assistant, opt-in generic scenarios only. No athlete records or free text. */
 export function renderCoachAI(parent,{db,el,btn,sel,user,show,externalAllowed=false}){
  const panel=el('details',null,parent);panel.className='gc-simple-module';
