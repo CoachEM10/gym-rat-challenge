@@ -31,7 +31,8 @@ export const exerciseBank={
  overheadTri:['Tríceps francês na polia','Tríceps francês','Tríceps acima da cabeça na polia','Tríceps francês com halter'],
  frontRaise:['Elevação frontal','Elevação frontal com halteres','Elevação frontal na polia'],
  unilateralLateral:['Elevação lateral unilateral','Elevação lateral unilateral na polia','Abdução unilateral de ombro','Elevação lateral unilateral com halter'],
- abs:['Abdominal','Abdominal no solo','Abdominal crunch','Abdominal na máquina','Crunch abdominal']
+ abs:['Abdominal','Abdominal no solo','Abdominal crunch','Abdominal na máquina','Crunch abdominal'],
+ calf:['Panturrilha em pé','Elevação de panturrilha em pé','Panturrilha no leg press','Panturrilha sentada','Elevação de panturrilha']
 };
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 export function matchExercise(key,catalog){for(const alias of exerciseBank[key]||[]){const hits=catalog.filter(e=>norm(e.name)===norm(alias));if(hits.length===1)return hits[0];if(hits.length>1)return null}return null}
@@ -74,7 +75,8 @@ export function swapDays(items,a,b,letters){if(a===b||!letters.includes(a)||!let
 const shoulderFirst=lifts('Superiores — prioridade deltoide anterior',[['shoulder',2,'8–12'],['frontRaise',2,'12–15'],['unilateralLateral',2,'12–15'],['wideRow',2,'8–12'],['closePull',2,'8–12'],['triceps',2,'10–15'],['abs',2,'12–20']]);
 export const sessionTypes=[
  ['glute',glute],['quad',quad],['post',post],['lower',lower],
- ['upperA',upperA],['upperB',upperB],['shoulderFirst',shoulderFirst],['full',full]
+ ['upperA',upperA],['upperB',upperB],['shoulderFirst',shoulderFirst],['full',full],
+ ['chestPriority',lifts('Peitoral — prioridade',[['press',3,'8–12']])],['bicepsPriority',lifts('Bíceps — prioridade',[['biceps',2,'10–15']])],['tricepsPriority',lifts('Tríceps — prioridade',[['triceps',2,'10–15'],['overheadTri',2,'10–15']])],['calfPriority',lifts('Panturrilhas — prioridade',[['calf',2,'12–20']])]
 ].map(([id,d])=>({id,label:d.focus,definition:d}));
 export function sessionProgram(id,level,day,repeated=false){
  const d=sessionTypes.find(x=>x.id===id);if(!d||![1,2,3].includes(level)||!['A','B','C','D','E','F'].includes(day))throw Error('Escolha uma divisão e nível válidos.');
