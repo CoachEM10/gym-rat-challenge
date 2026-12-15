@@ -116,7 +116,7 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
   if(!section.isConnected)return;
   const days=new Set(sessions.map(r=>localDay(new Date(r.performed_at))));const week=el('div',null,freq);week.className='gc10-week';
   for(let i=0;i<7;i++){const d=new Date(monday);d.setDate(d.getDate()+i);const cell=el('div',null,week);el('small',['S','T','Q','Q','S','S','D'][i],cell);const mark=el('span',days.has(localDay(d))?'✓':'–',cell);mark.className=days.has(localDay(d))?'gc10-week-done':'gc10-week-empty';mark.setAttribute('aria-label',d.toLocaleDateString('pt-BR')+(days.has(localDay(d))?' treino registrado':' sem registro'))}
-  if(p.modality==='personal'){const agenda=el('details',null,section);agenda.className='gc14-fold';el('summary','Agenda do aluno',agenda);await appointments(agenda,id)}
+  
  }
  async function alerts(parent,sessions){
   const panel=el('section',null,parent);panel.className='gc10-alerts';el('h2','Notificações inteligentes',panel);
