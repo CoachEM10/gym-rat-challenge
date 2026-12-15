@@ -9,7 +9,7 @@ const plans={
  shoulder:{2:['fullShoulder','fullShoulder'],3:['shoulderFirst','lower','upperB'],4:['shoulderFirst','lower','upperB','post'],5:['shoulderFirst','quad','upperB','post','shoulderFirst'],6:['shoulderFirst','lower','upperB','shoulderFirst','lower','upperB']},
  general:{2:['fullGeneral','fullGeneral'],3:['fullGeneral','fullGeneral','fullGeneral'],4:['lower','upperA','lower','upperA'],5:['lower','upperA','post','upperB','quad'],6:['quad','upperA','post','quad','upperA','post']}
 };
-export const focusOptions=[['glute','Glúteos'],['back','Dorsais e upper back'],['shoulder','Ombros'],['general','Geral · metodologia EM Squad']];
+export const focusOptions=[['general','Geral · sem prioridade'],['glute','Glúteos'],['quad','Quadríceps'],['post','Posteriores de coxa'],['back','Dorsais e upper back'],['shoulder','Ombros'],['chest','Peitoral'],['biceps','Bíceps'],['triceps','Tríceps'],['calf','Panturrilhas']];
 const sessionReserve=300; // five minutes for general preparation and unforeseen transitions
 const days=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 const weekdaysDefault={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5],6:[0,1,2,3,4,5]};
@@ -24,7 +24,9 @@ function focusedSession(type,level,day,repeated){
  base.items=ordered.filter((x,i)=>ordered.findIndex(y=>y.key===x.key)===i).map((x,i)=>{const plan=repeatedSets(x);if(i===0&&!plan.some(v=>v.seriesType==='warmup'))plan.unshift({intensity:'light',seriesType:'warmup',reps:'12–15',rir:4,rest:60,note:'Aquecimento leve, sem fadiga.'});return {...x,dayFocus:focus,sessionType:type,sets:plan.length,seriesPlan:plan}});
  return base;
 }
-export function designProgram({focus,level,available,minutes}){
+export function designProgram({focus,priorities,level,available,minutes}){
+ if(priorities!==undefined){if(!Array.isArray(priorities)||!priorities.length||new Set(priorities).size!==priorities.length||priorities.some(v=>!focusOptions.some(x=>x[0]===v))||priorities.includes('general')&&priorities.length>1)throw Error('Escolha prioridades válidas ou Geral.');if(priorities.length>1||!Object.hasOwn(plans,priorities[0]))return designMulti({priorities,level,available,minutes});focus=priorities[0];}
+
  if(!Object.hasOwn(plans,focus)||![1,2,3].includes(level)||!Array.isArray(available)||available.length<2||available.length>6||new Set(available).size!==available.length||available.some(n=>!Number.isInteger(n)||n<0||n>6)||!Number.isInteger(minutes)||minutes<15||minutes>120)throw Error('Confira prioridade, nível, 2–6 dias e duração de 15–120 minutos.');
  const sequence=plans[focus][available.length],types=[...new Set(sequence)],letters='ABCDEF'.slice(0,types.length),week=Array(7).fill('Descanso'),items=[];
  [...available].sort((a,b)=>a-b).forEach((d,i)=>week[d]=letters[types.indexOf(sequence[i])]);
@@ -45,6 +47,29 @@ export function designProgram({focus,level,available,minutes}){
  }
  return {id:'coach-engine',level,category:'Musculação',title:'EM Squad · '+focusOptions.find(x=>x[0]===focus)[1]+' · '+available.length+' dias',split:letters,week,progression,items,minutes,notes};
 }
+const prioritySources={glute:['lower','glute',['hip','abductor']],quad:['lower','quad',['squat','extension']],post:['lower','post',['lying','stiff']],back:['upper','upperA',['closePull','wideRow']],shoulder:['upper','shoulderFirst',['shoulder','unilateralLateral']],chest:['upper','chestPriority',['press']],biceps:['upper','bicepsPriority',['biceps']],triceps:['upper','tricepsPriority',['triceps','overheadTri']],calf:['lower','calfPriority',['calf']]};
+function designMulti({priorities,level,available,minutes}){
+ // Validate standard settings before building additional priority sessions.
+ designProgram({focus:'general',level,available,minutes});
+ const daysSorted=[...available].sort((a,b)=>a-b),count=daysSorted.length,letters='ABCDEF'.slice(0,count),week=Array(7).fill('Descanso');
+ const types=count<=3?Array(count).fill('full'):plans.general[count],groups=types.map(()=>[]),cursor={lower:0,upper:0};
+ const names=priorities.map(v=>focusOptions.find(x=>x[0]===v)[1]);
+ for(const id of priorities){const [region]=prioritySources[id];const candidates=types.flatMap((t,i)=>t==='full'||(region==='lower'?['lower','quad','post'].includes(t):['upperA','upperB'].includes(t))?[i]:[]);const chosen=candidates[cursor[region]++%candidates.length];groups[chosen].push(id)}
+ const items=[],notes=['Prioridades combinadas: '+names.join(', ')+'. Os exercícios prioritários entram no início de sessões compatíveis; os outros grupos permanecem na base. Não há meta universal de séries.'];let progression='';
+ for(let i=0;i<count;i++){
+  const day=letters[i],base=focusedSession(types[i],level,day,types.filter(t=>t===types[i]).length>1),priority=groups[i],head=[];
+  week[daysSorted[i]]=day;progression=base.progression;
+  for(const id of priority){const [,source,keys]=prioritySources[id],p=sessionProgram(source,level,day,false);head.push(...p.items.filter(x=>keys.includes(x.key)))}
+  const label=priority.length?base.items[0].dayFocus+' · ênfase '+priority.map(v=>focusOptions.find(x=>x[0]===v)[1]).join(', '):base.items[0].dayFocus;
+  const group=[...head,...base.items].filter((x,j,all)=>all.findIndex(y=>y.key===x.key)===j).map((x,j)=>{const plan=repeatedSets(x).filter(z=>z.seriesType!=='warmup');if(j===0)plan.unshift({intensity:'light',seriesType:'warmup',reps:'12–15',rir:4,rest:60,note:'Aquecimento leve, sem fadiga.'});return {...x,day,dayFocus:label,sets:plan.length,seriesPlan:plan}});
+  const duration=()=>sessionReserve+group.reduce((n,x)=>n+estimateSeconds(x),0),original=duration();
+  while(duration()>minutes*60){const target=[...group].reverse().find(x=>x.seriesPlan.filter(z=>z.seriesType==='valid').length>1);if(!target)break;target.seriesPlan.splice(target.seriesPlan.findLastIndex(z=>z.seriesType==='valid'),1);target.sets=target.seriesPlan.length}
+  if(duration()<original)notes.push('Treino '+day+': séries reduzidas conforme tempo; confira todas as prioridades.');
+  if(duration()>minutes*60)notes.push('Treino '+day+': tempo mínimo excedido. Aumente a duração ou reduza prioridades.');
+  items.push(...group);
+ }
+ return {id:'coach-engine',level,category:'Musculação',title:'EM Squad · '+names.join(' + ')+' · '+count+' dias',split:letters,week,progression,items,minutes,notes,priorities:[...priorities]};
+}
 export function resolveProgram(program,catalog,bindings,excluded=[]){
  const pool=catalog.filter(x=>!excluded.includes(x.id));
  const result=instantiate(program,pool,bindings);
@@ -61,13 +86,13 @@ export function renderCoachEngine(parent,{el,btn,sel,field,catalog,onLoad,hasAth
  el('small','Hipertrofia para adultos · 3 passos · rascunho gratuito, sem IA externa.',panel);
  el('h3','1. Escolha o perfil do treino',panel);
  const controls=el('div',null,panel);controls.className='gc51-controls';
- const focus=sel(controls,'Prioridade',focusOptions),level=sel(controls,'Nível',[['1','Iniciante'],['2','Intermediário'],['3','Avançado']]),frequency=sel(controls,'Dias por semana',[2,3,4,5,6].map(n=>[String(n),String(n)+' dias'])),time=field(controls,'Minutos por treino','number','60');
- focus.value='general';level.value='2';frequency.value='4';time.min=15;time.max=120;
- const settings=el('details',null,panel);el('summary','Personalizar dias e equipamentos (opcional)',settings);
+ const focus=el('details',null,controls);focus.className='gc52-priorities';const focusTitle=el('summary','Prioridade: Geral',focus);const focusChecks=new Map();for(const [id,name] of focusOptions){const l=el('label',null,focus),c=el('input',null,l);c.type='checkbox';c.style.width='auto';c.checked=id==='general';l.append(' '+name);focusChecks.set(id,c);c.onchange=()=>{if(c.checked){if(id==='general'){for(const [k,v] of focusChecks)if(k!=='general')v.checked=false;}else focusChecks.get('general').checked=false;}if(![...focusChecks.values()].some(v=>v.checked))focusChecks.get('general').checked=true;syncFocus();clear()}}const selectedFocus=()=>[...focusChecks].filter(([,v])=>v.checked).map(([id])=>id);function syncFocus(){focusTitle.textContent='Prioridade: '+selectedFocus().map(id=>focusOptions.find(x=>x[0]===id)[1]).join(', ')}const level=sel(controls,'Nível',[['1','Iniciante'],['2','Intermediário'],['3','Avançado']]),frequency=sel(controls,'Dias por semana',[2,3,4,5,6].map(n=>[String(n),String(n)+' dias'])),time=field(controls,'Minutos por treino','number','60');
+ syncFocus();level.value='2';frequency.value='4';time.min=15;time.max=120;
+ const settings=el('details',null,panel);el('summary','Configurações adicionais',settings);el('small','Use apenas se precisar adaptar os dias disponíveis ou retirar exercícios/equipamentos.',settings);
  const daybox=el('div',null,settings);daybox.className='gc51-days';const checks=days.map((d,i)=>{const l=el('label',null,daybox),c=el('input',null,l);c.type='checkbox';c.style.width='auto';l.append(' '+d);c.checked=weekdaysDefault[4].includes(i);return c});
  const weekText=el('small','',panel);const syncWeek=()=>weekText.textContent='Dias escolhidos: '+checks.flatMap((c,i)=>c.checked?[days[i]]:[]).join(' · ');
  frequency.onchange=()=>{checks.forEach((c,i)=>c.checked=weekdaysDefault[+frequency.value]?.includes(i)||false);syncWeek();clear()};checks.forEach(c=>c.onchange=()=>{frequency.value=String(checks.filter(x=>x.checked).length);syncWeek();clear()});
- if(userId){try{const key='gc.em33.draft:'+userId,p=JSON.parse(sessionStorage.getItem(key)||'null');if(hasAthlete())sessionStorage.removeItem(key);if(p&&Number.isFinite(p.at)&&Date.now()-p.at>=0&&Date.now()-p.at<300000&&focusOptions.some(x=>x[0]===p.focus)&&[1,2,3].includes(p.level)&&[2,3,4,5,6].includes(p.frequency)&&Number.isInteger(p.minutes)&&p.minutes>=20&&p.minutes<=120){focus.value=p.focus;level.value=String(p.level);frequency.value=String(p.frequency);time.value=String(p.minutes);checks.forEach((c,i)=>c.checked=weekdaysDefault[p.frequency].includes(i));panel.open=true}}catch{}}
+ if(userId){try{const key='gc.em33.draft:'+userId,p=JSON.parse(sessionStorage.getItem(key)||'null');if(hasAthlete())sessionStorage.removeItem(key);if(p&&Number.isFinite(p.at)&&Date.now()-p.at>=0&&Date.now()-p.at<300000&&focusOptions.some(x=>x[0]===p.focus)&&[1,2,3].includes(p.level)&&[2,3,4,5,6].includes(p.frequency)&&Number.isInteger(p.minutes)&&p.minutes>=20&&p.minutes<=120){for(const [id,c] of focusChecks)c.checked=id===p.focus;syncFocus();level.value=String(p.level);frequency.value=String(p.frequency);time.value=String(p.minutes);checks.forEach((c,i)=>c.checked=weekdaysDefault[p.frequency].includes(i));panel.open=true}}catch{}}
  syncWeek();
  const equipment=el('details',null,settings);el('summary','Excluir exercícios indisponíveis',equipment);const search=field(equipment,'Buscar exercício ou equipamento','search'),choices=el('div',null,equipment);let exclusions=[];
  equipment.addEventListener('toggle',()=>{if(!equipment.open||exclusions.length)return;exclusions=catalog.map(x=>{const l=el('label',null,choices),c=el('input',null,l);c.type='checkbox';c.style.width='auto';l.append(' '+x.name+(x.equipment?' · '+x.equipment:''));c.onchange=clear;return {id:x.id,c,label:l,text:(x.name+' '+(x.equipment||'')).toLowerCase()}})});
@@ -75,8 +100,8 @@ export function renderCoachEngine(parent,{el,btn,sel,field,catalog,onLoad,hasAth
  el('h3','2. Gerar sugestão',panel);
  const consent=el('label',null,panel),confirmed=el('input',null,consent);confirmed.type='checkbox';confirmed.style.width='auto';consent.append(' Revisei avaliação, aptidão, limitações e equipamentos deste aluno adulto; não há impedimento pendente.');
  const area=el('div',null,panel);area.className='gc51-preview';
- function clear(){area.replaceChildren()}focus.onchange=level.onchange=time.oninput=clear;confirmed.onchange=clear;
- const generate=btn(panel,'Gerar treino',()=>{if(!hasAthlete())throw Error('Selecione o aluno acima.');if(!confirmed.checked)throw Error('Confirme a revisão individual antes de gerar.');const available=checks.flatMap((c,i)=>c.checked?[i]:[]),program=designProgram({focus:focus.value,level:+level.value,available,minutes:+time.value}),excluded=exclusions.filter(x=>x.c.checked).map(x=>x.id),pool=catalog.filter(x=>!excluded.includes(x.id));clear();
+ function clear(){area.replaceChildren()}level.onchange=time.oninput=clear;confirmed.onchange=clear;
+ const generate=btn(panel,'Gerar treino',()=>{if(!hasAthlete())throw Error('Selecione o aluno acima.');if(!confirmed.checked)throw Error('Confirme a revisão individual antes de gerar.');const available=checks.flatMap((c,i)=>c.checked?[i]:[]),program=designProgram({priorities:selectedFocus(),level:+level.value,available,minutes:+time.value}),excluded=exclusions.filter(x=>x.c.checked).map(x=>x.id),pool=catalog.filter(x=>!excluded.includes(x.id));clear();
  el('h3','3. Confira e use o rascunho',area);el('strong',program.title,area);
  const week=el('div',null,area);week.className='gc51-week';program.week.forEach((d,i)=>{const c=el('div',null,week);el('small',days[i],c);el('strong',d==='Descanso'?'–':d,c)});
  const status=el('div',null,area),mapping=el('details',null,area),title=el('summary','Conferir ou trocar exercícios',mapping),mapped=el('div',null,mapping);
