@@ -1,6 +1,6 @@
 import {auditDraft} from './roadmap-v24.js?v=2400';
 /* EM Squad Coach Engine V17.1 — deterministic, no external AI or automatic publishing. */
-import {sessionProgram,exerciseBank,matchExercise,instantiate} from './programs-v16.js?v=1630';
+import {sessionProgram,exerciseBank,matchExercise,instantiate} from './programs-v16.js?v=5200';
 import {estimateSeconds,analyzePlan} from './prescription-analysis-v17.js?v=2400';
 import {seriesPlan} from './series-v12.js?v=1200';
 const plans={
