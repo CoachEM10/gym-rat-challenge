@@ -1,4 +1,4 @@
-import {renderCoachAI} from './em-coach-ai-v32.js?v=3300';
+import {renderCoachAI} from './em-coach-ai-v32.js?v=3301';
 /* EM Intelligence: deterministic, review-only operational analysis. No external AI or data export by default. */
 export const dayKey=(value=new Date())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));
 export function shiftDay(day,offset){const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10)}
@@ -54,7 +54,7 @@ export async function renderEMCentral(parent,{db,run,el,btn,sel,field,user,peopl
  const root=el('section',null,parent);root.className='gc32-central';
  el('h2','EM Intelligence · Central de acompanhamento',root);
  renderCoachAI(root,{db,el,btn,sel,user,show});
- el('small','Indicadores locais por regras verificáveis. Assistente generativo opcional e separado; nenhuma alteração automática.',root);
+ el('small','Indicadores locais por regras verificáveis. Modo gratuito por regras locais; IA generativa externa desativada. Nenhuma alteração automática.',root);
  const status=el('p','Carregando registros autorizados…',root);
  const today=dayKey(),allowed=new Set(people.map(p=>p.id));
  try{
