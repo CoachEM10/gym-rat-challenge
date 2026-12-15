@@ -11,6 +11,19 @@ export function renderCoachAI(parent,{db,el,btn,sel}){
  const days=sel(panel,'Dias por semana',[2,3,4,5,6].map(n=>[String(n),String(n)]));
  const minutes=sel(panel,'Tempo por treino',[20,30,40,45,60,75,90,120].map(n=>[String(n),n+' min']));
  days.value='4';minutes.value='60';
+ const localRules={
+ program:['Organize os dias disponíveis e os grupos prioritários.','Separe aquecimento, preparatórias e séries válidas.','Confira duração estimada, intervalos e transições.'],
+ progression:['Compare séries válidas com exercício, faixa de reps e técnica semelhantes.','Se alcançar o limite superior de reps com RIR adequado, avalie incremento mínimo; caso contrário, revise execução ou reps.'],
+ review:['Confira frequência, volume direto e indireto, RIR e tempo.','Ausência de registro não significa ausência de treino.'],
+ deload:['Revise objetivo do bloco, desempenho e recuperação relatada.','Não adote calendário ou redução universal; ajuste à situação individual.'],
+ biomechanics:['Compare padrão de movimento, equipamento, estabilidade e amplitude tolerada.','Séries indiretas ponderadas são estimativas de planejamento, não medidas de ativação.'],
+ methods:['Back-off, drop-set, rest-pause, cluster, bi-set, tri-set e Muscle Round: revise execução, objetivo e custo de fadiga.','Não acumule intensificações por padrão.'],
+ recovery:['Considere sono, disposição, recuperação e desempenho registrados.','Dor relatada exige revisão antes da progressão; não é diagnóstico de lesão.']
+ };
+ const guide=el('details',null,panel);el('summary','Guia EM Squad · disponível sem IA externa',guide);const guidance=el('div',null,guide);
+ function drawGuide(){guidance.replaceChildren();for(const item of localRules[task.value]||[])el('p',item,guidance);el('small','Convenções de trabalho do aplicativo para revisão profissional.',guidance)}
+ task.addEventListener('change',drawGuide);drawGuide();
+
  const label=el('label',null,panel),confirm=el('input',null,label);confirm.type='checkbox';confirm.style.width='auto';label.append(' Autorizo enviar apenas este cenário genérico à API de IA. Revisarei a resposta antes de utilizá-la.');
  const status=el('p','A integração requer ativação no servidor. Até 10 consultas diárias após ativação.',panel);status.setAttribute('role','status');
  const result=el('div',null,panel);
