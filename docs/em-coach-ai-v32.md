@@ -20,3 +20,11 @@ A requisição ao fornecedor contém apenas cenário estruturado genérico; não
 
 ## V32.2 — especialização EM Squad
 Sete tarefas fechadas: divisão semanal, progressão, revisão de bloco, deload, biomecânica/substituições, métodos avançados e recuperação. A versão EM-32.2 acompanha a resposta; suas convenções são derivadas de recursos já existentes no Gym Club e precisam de aprovação do treinador antes de serem tratadas como metodologia oficial. O guia local é independente do fornecedor externo. Nenhum registro de aluno é usado nesta etapa. As sugestões podem ser copiadas manualmente para revisão; não há publicação automática.
+
+## V33.0 — candidata de integração
+- EM Lab: cinco referências bibliográficas verificadas em 15/12/2026 (ACSM 2026, Robinson 2024, Refalo 2023, ISSN 2017, IOC 2023). Três fontes de treinamento alimentam contexto fechado do assistente; referências de nutrição ficam locais. Não é RAG de textos completos nem verificação automática de cada afirmação.
+- Comparação biomecânica qualitativa de dez movimentos. Sem mensuração de torque, ativação ou inferência clínica.
+- Preferências de apresentação/uso de técnicas salvas localmente por treinador e enviadas como opções fechadas, sem identificador pessoal.
+- Motor de fichas existente recebe configuração genérica temporária (cinco minutos), apenas para hipertrofia em academia e quatro focos suportados. Nenhuma resposta textual da IA é convertida automaticamente em ficha. Avaliação e confirmação continuam obrigatórias.
+- Guia nutricional educacional e evolução integrada locais. Sem consulta externa de dados de alunos, IA nutricional individualizada ou chat livre; consultas guiadas independentes e nova consulta de revisão.
+- Gate de lançamento: testes automatizados, ambiente de homologação com função e quota aplicadas, chave restrita e orçamento configurados, verificação de permissões reais, testes de navegador Android/desktop, teste com cenário sintético, aprovação explícita da metodologia e plano de rollback. Não aplicar migração ou publicar produção sem cumprir os gates. A assinatura ChatGPT não inclui cobrança de API.
