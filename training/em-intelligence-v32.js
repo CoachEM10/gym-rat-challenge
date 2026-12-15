@@ -53,7 +53,7 @@ async function readPages(db,run,table,columns,configure){
 export async function renderEMCentral(parent,{db,run,el,btn,sel,field,user,people,show}){
  const root=el('section',null,parent);root.className='gc32-central';
  el('h2','EM Intelligence · Central de acompanhamento',root);
- renderCoachAI(root,{db,el,btn,sel,user});
+ renderCoachAI(root,{db,el,btn,sel,user,show});
  el('small','Indicadores locais por regras verificáveis. Assistente generativo opcional e separado; nenhuma alteração automática.',root);
  const status=el('p','Carregando registros autorizados…',root);
  const today=dayKey(),allowed=new Set(people.map(p=>p.id));
