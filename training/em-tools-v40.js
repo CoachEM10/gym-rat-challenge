@@ -21,7 +21,8 @@ export function executionReview(sessions){
  let planned=0,performed=0,compared=0,missing=0,extras=0,unknown=0;
  for(const r of sessions){const expected=n(r.performance?.prescribedValidSets),sets=Array.isArray(r.sets)?r.sets:[];const work=sets.filter(s=>s&&s.kind!=='cardio'&&s.seriesType==='valid'&&n(s.kg)!==null&&+s.kg>=0&&n(s.reps)!==null&&+s.reps>0);
  const unclassified=sets.filter(s=>s&&s.kind!=='cardio'&&!s.seriesType).length;unknown+=unclassified;extras+=work.filter(s=>s.extra===true).length;
- if(expected===null||!Number.isInteger(expected)||expected<0||unclassified||work.some(s=>s.extra!==true&&s.extra!==false&&s.extra!==undefined)){missing++;continue;}
+ const invalidWork=sets.some(s=>s&&s.kind!=='cardio'&&s.seriesType==='valid'&&(n(s.kg)===null||+s.kg<0||n(s.reps)===null||+s.reps<=0));
+ if(expected===null||!Number.isInteger(expected)||expected<0||!Array.isArray(r.sets)||unclassified||invalidWork||work.some(s=>s.extra!==true&&s.extra!==false&&s.extra!==undefined)){missing++;continue;}
  planned+=expected;performed+=work.filter(s=>!s.extra).length;compared++;
  }return {planned,performed,compared,missing,extras,unknown};
 }
