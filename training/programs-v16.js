@@ -75,11 +75,13 @@ export function swapDays(items,a,b,letters){if(a===b||!letters.includes(a)||!let
 const shoulderFirst=lifts('Superiores — prioridade deltoide anterior',[['shoulder',2,'8–12'],['frontRaise',2,'12–15'],['unilateralLateral',2,'12–15'],['wideRow',2,'8–12'],['closePull',2,'8–12'],['triceps',2,'10–15'],['abs',2,'12–20']]);
 export const sessionTypes=[
  ['glute',glute],['quad',quad],['post',post],['lower',lower],
- ['upperA',upperA],['upperB',upperB],['shoulderFirst',shoulderFirst],['full',full],
+ ['upperA',upperA],['upperB',upperB],['shoulderFirst',shoulderFirst],['full',full]
+].map(([id,d])=>({id,label:d.focus,definition:d}));
+const prioritySessionTypes=[
  ['chestPriority',lifts('Peitoral — prioridade',[['press',3,'8–12']])],['bicepsPriority',lifts('Bíceps — prioridade',[['biceps',2,'10–15']])],['tricepsPriority',lifts('Tríceps — prioridade',[['triceps',2,'10–15'],['overheadTri',2,'10–15']])],['calfPriority',lifts('Panturrilhas — prioridade',[['calf',2,'12–20']])]
 ].map(([id,d])=>({id,label:d.focus,definition:d}));
 export function sessionProgram(id,level,day,repeated=false){
- const d=sessionTypes.find(x=>x.id===id);if(!d||![1,2,3].includes(level)||!['A','B','C','D','E','F'].includes(day))throw Error('Escolha uma divisão e nível válidos.');
+ const d=[...sessionTypes,...prioritySessionTypes].find(x=>x.id===id);if(!d||![1,2,3].includes(level)||!['A','B','C','D','E','F'].includes(day))throw Error('Escolha uma divisão e nível válidos.');
  return {id,title:d.label,level,progression:progressions[level-1],items:d.definition.keys.map(([key,base,reps],j)=>({...lift(key,base,reps,level,d.label,j===0,repeated),day,sessionType:id}))};
 }
 export function replaceSession(draft,day,items,letters){
