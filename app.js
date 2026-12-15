@@ -148,7 +148,7 @@ async function premium(season){
  for(const c of records.slice(0,10))el('p',`${c.status==='approved'?'✓ Aprovado':c.status==='returned'?'↩ Devolvido':'⏳ Pendente'} · ${c.kind} · ${c.day}`,n);
  const a=section('Perfil e conquistas');const key='avatar:'+user.id;const av=select(a,['🔥','⚡','🛡️','🏆','🐀'].map(v=>[v,v]));av.value=localStorage.getItem(key)||'🔥';av.onchange=()=>localStorage.setItem(key,av.value);
  el('h2',`${xp.toFixed(1)} XP`,a);const bar=el('progress',undefined,a);bar.max=1800;bar.value=xp;
- for(const [label,ok] of [['FIRST BLOOD',records.some(c=>c.kind==='Musculação'&&c.status==='approved')],['IRON MIND',xp>=450],['WARRIOR',xp>=900],['ELITE',xp>=1350],['LEGEND',xp>=1620]])el('p',`${ok?'🏅':'🔒'} ${label}`,a);
+ for(const [label,ok] of [['FIRST BLOOD',records.some(c=>c.kind==='Musculação'&&c.status==='approved')],['IRON MIND',xp>=450],['WARRIOR',xp>=900],['ELITE',xp>=1350],['LEGEND',xp>=1630]])el('p',`${ok?'🏅':'🔒'} ${label}`,a);
  const sound=btn(a,'Testar som de conquista',()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();[440,660,880].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(ctx.destination);const t=ctx.currentTime+i*.12;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.start(t);o.stop(t+.2)});setTimeout(()=>ctx.close(),800)});
  const cert=section('Certificado de conclusão');el('p',day>90&&xp>=1440?'Elegível para certificado.':'Disponível após encerramento, com pelo menos 1.440 XP.',cert);
  if(day>90&&xp>=1440)btn(cert,'Gerar certificado / salvar PDF',()=>{const c=document.createElement('article');c.className='certificate';for(const [tag,t] of [['h1','GYM RAT CHALLENGE'],['h2','CERTIFICADO • SEASON 01'],['p','Certificamos que'],['h2',profile.name],['p','Concluiu o desafio de 90 dias com disciplina e constância.'],['p',`${xp.toFixed(1)} XP · ${season.starts}`]])el(tag,t,c);document.body.append(c);window.print();c.remove()});
@@ -323,7 +323,7 @@ premium = async function(season) {
   const xp = Number(me?.xp || 0);
 
   const level =
-    xp >= 1620 ? ['LEGEND','#eab308'] :
+    xp >= 1630 ? ['LEGEND','#eab308'] :
     xp >= 1350 ? ['ELITE','#a855f7'] :
     xp >= 900 ? ['WARRIOR','#f04a23'] :
     xp >= 450 ? ['IRON','#c0c0c0'] :
@@ -693,7 +693,7 @@ premium = async function(season) {
 // GYM RAT V5 - Ranking e Podio Premium
 
 function gymRankLevel(xp) {
-  return xp >= 1620 ? ['LEGEND','#eab308'] :
+  return xp >= 1630 ? ['LEGEND','#eab308'] :
     xp >= 1350 ? ['ELITE','#a855f7'] :
     xp >= 900 ? ['WARRIOR','#f04a23'] :
     xp >= 450 ? ['IRON','#c0c0c0'] :
@@ -6532,7 +6532,7 @@ premium = async function(season){
    const removeReadyListener=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener('message',onCentralReady);removeReadyListener.disconnect()}});
    removeReadyListener.observe(root,{childList:true});
    const toggle=active=>{document.body.classList.toggle('club-central-mode',active);document.body.classList.toggle('club-challenge-mode',!active);for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none';if(active)fitFrame()};
-   training.onclick=()=>{const cycleLink=new URLSearchParams(location.search).get('acompanhamento')==='1';history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=1620&mode='+(profile.coach?'coach':'athlete')+(cycleLink?'&view=checkin':'');toggle(true)};
+   training.onclick=()=>{const cycleLink=new URLSearchParams(location.search).get('acompanhamento')==='1';history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=1630&mode='+(profile.coach?'coach':'athlete')+(cycleLink?'&view=checkin':'');toggle(true)};
    challenge.onclick=async()=>{
      if(document.body.classList.contains('club-challenge-mode'))return;
      history.replaceState(null,'','/?module=challenge');
