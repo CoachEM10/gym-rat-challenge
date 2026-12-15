@@ -58,3 +58,5 @@ nav .gc-grouped-menu>input[type=search]{width:100%;margin:5px 0 8px;min-width:0;
 .gc161-target{outline:2px dashed #a35969;outline-offset:-3px;background:#783f4922}
 .gc161-order [role=status]{min-height:1.4em;font-size:13px;margin:4px 0}
 .gc161-order .gc161-select:focus-visible{outline:2px solid #a35969!important}
+
+.gc163-focus{flex:0 0 40px;min-height:44px;margin:0!important;padding:6px!important;color:inherit;border-color:#783f49!important;font-size:19px}.gc161-order-row .gc161-handle{flex:0 0 40px;min-width:40px}.gc161-order-row .gc161-select{overflow-wrap:anywhere}
