@@ -1,8 +1,8 @@
-const CACHE='gym-club-offline-1500';
-const FILES=['/offline-workout.html','/training/offline-screen-v14.js?v=1410','/training/offline-pack-v14.js?v=1410','/training/offline-v12.js?v=1200','/training/series-v12.js?v=1200','/offline-diet.html','/training/nutrition-offline-v15.js?v=1500','/training/nutrition-ui-v15.js?v=1500'];
+const CACHE='gym-club-offline-2500';
+const FILES=['/offline-workout.html','/training/offline-screen-v14.js?v=1410','/training/offline-pack-v14.js?v=1410','/training/offline-v12.js?v=1200','/training/series-v12.js?v=1200','/offline-diet.html','/training/nutrition-offline-v15.js?v=2500','/training/nutrition-ui-v15.js?v=2500'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{await self.clients.claim();for(const k of await caches.keys())if(k.startsWith('gym-club-offline-')&&k!==CACHE)await caches.delete(k)})()));
-self.addEventListener('fetch',event=>{const u=new URL(event.request.url);if(event.request.method!=='GET'||u.origin!==self.location.origin)return;const p=u.pathname+u.search;if(FILES.includes(p)){event.respondWith(caches.open(CACHE).then(async c=>await c.match(p)||fetch(event.request)));return}if(event.request.mode==='navigate')event.respondWith(fetch(event.request).catch(async()=>await caches.match('/offline-workout.html')||new Response('Conecte-se para preparar o treino offline.',{headers:{'Content-Type':'text/plain; charset=utf-8'}})));});
+self.addEventListener('fetch',event=>{const u=new URL(event.request.url);if(event.request.method!=='GET'||u.origin!==self.location.origin)return;const p=u.pathname+u.search;if(FILES.includes(p)){event.respondWith(caches.open(CACHE).then(async c=>await c.match(p)||fetch(event.request)));return}if(event.request.mode==='navigate')event.respondWith(fetch(event.request).catch(async()=>await caches.match(u.pathname==='/offline-diet.html'?'/offline-diet.html':'/offline-workout.html')||new Response('Conecte-se para preparar o treino offline.',{headers:{'Content-Type':'text/plain; charset=utf-8'}})));});
 self.addEventListener('push',event=>{
  let payload={};try{payload=event.data?.json()||{}}catch{}
  const title=String(payload.title||'Gym Club').slice(0,100);
