@@ -61,7 +61,7 @@ function designMulti({priorities,level,available,minutes}){
   week[daysSorted[i]]=day;progression=base.progression;
   for(const id of priority){const [,source,keys]=prioritySources[id],p=sessionProgram(source,level,day,false);head.push(...p.items.filter(x=>keys.includes(x.key)))}
   const label=priority.length?base.items[0].dayFocus+' · ênfase '+priority.map(v=>focusOptions.find(x=>x[0]===v)[1]).join(', '):base.items[0].dayFocus;
-  const group=[...head,...base.items].filter((x,j,all)=>all.findIndex(y=>y.key===x.key)===j).map((x,j)=>{const plan=repeatedSets(x).filter(z=>z.seriesType!=='warmup');if(j===0)plan.unshift({intensity:'light',seriesType:'warmup',reps:'12–15',rir:4,rest:60,note:'Aquecimento leve, sem fadiga.'});return {...x,day,dayFocus:label,sets:plan.length,seriesPlan:plan}});
+  const group=[...head,...base.items].filter((x,j,all)=>all.findIndex(y=>y.key===x.key)===j).map((x,j)=>{const plan=repeatedSets(x);if(j===0&&!plan.some(z=>z.seriesType==='warmup'))plan.unshift({intensity:'light',seriesType:'warmup',reps:'12–15',rir:4,rest:60,note:'Aquecimento leve, sem fadiga.'});return {...x,day,dayFocus:label,sets:plan.length,seriesPlan:plan}});
   const duration=()=>sessionReserve+group.reduce((n,x)=>n+estimateSeconds(x),0),original=duration();
   while(duration()>minutes*60){const target=[...group].reverse().find(x=>x.seriesPlan.filter(z=>z.seriesType==='valid').length>1);if(!target)break;target.seriesPlan.splice(target.seriesPlan.findLastIndex(z=>z.seriesType==='valid'),1);target.sets=target.seriesPlan.length}
   if(duration()<original)notes.push('Treino '+day+': séries reduzidas conforme tempo; confira todas as prioridades.');
