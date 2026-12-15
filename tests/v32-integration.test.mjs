@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const {expectedDay,athleteOverview,progression,dayKey}=await import('data:text/javascript;base64,'+Buffer.from(read('training/em-intelligence-v32.js')).toString('base64'));
+const {expectedDay,athleteOverview,progression,dayKey}=await import('data:text/javascript;base64,'+Buffer.from(read('training/em-intelligence-v32.js').replace(/^import .*em-coach-ai-v32[^\n]*\n/m,'')).toString('base64'));
 const person={id:'a',name:'Aluno'};
 const week=['A','Descanso','A','Descanso','A','Descanso','Descanso'];
 const plan={id:'p',athlete:'a',starts:'2026-12-01',ends:'2026-12-31',days:[{day:'A',week}]};
