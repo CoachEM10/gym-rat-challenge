@@ -104,7 +104,7 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
   const groups=[
    ['Anamnese',[['Anamnese e relatório','Anamnese']]],
    ['Treinamento',[['Montar treino','Prescrição'],['Histórico de cargas','Histórico'],['Periodização','Periodização']]],
-   ['Nutrição',[['Plano alimentar','Nutrição']]],
+   ['Nutrição',[['Plano alimentar e anamnese','Nutrição']]],
    ['Avaliação',[['Avaliação física e fotos','Avaliação']]],
    ['Evolução',[['Acompanhamento semanal','Acompanhamento'],['Análise de evolução','Inteligência']]],
    ['Gestão',[['Mensagens','Mensagens'],['Mensalidades','Financeiro']]]
