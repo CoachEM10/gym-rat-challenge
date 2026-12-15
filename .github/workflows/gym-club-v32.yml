@@ -22,3 +22,5 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: V33 mobile and desktop synthetic smoke
         run: node tests/v33-browser.smoke.mjs
+      - name: V40 full app synthetic role smoke
+        run: node tests/v40-app.smoke.mjs
