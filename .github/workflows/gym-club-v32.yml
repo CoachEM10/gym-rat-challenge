@@ -1,0 +1,18 @@
+name: Gym Club V32 candidate regression
+on:
+  push:
+    branches: [gym-club-v32-integration]
+  pull_request:
+    branches: [v6-training]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/v32-integration.test.mjs
+      - run: node --test tests/*.test.mjs
