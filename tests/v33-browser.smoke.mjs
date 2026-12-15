@@ -15,7 +15,7 @@ const btn=(p,t,fn)=>{const n=el('button',t,p);n.onclick=async()=>{try{await fn()
 const sel=(p,t,opts)=>{const l=el('label',t,p),n=el('select',null,l);for(const [v,t] of opts){const o=el('option',t,n);o.value=v}return n};
 window.requests=[];window.routes=[];window.mode='ok';
 const db={functions:{invoke:async(name,opts)=>{window.requests.push({name,body:opts.body});if(window.mode==='quota')return {error:{context:{status:429}}};return {data:{draft:{summary:'Rascunho fictício',proposal:['Proposta de teste'],review:['Revisar'],limitations:['Limites']},methodology:'EM-33.0',referenceIds:['acsm26']}}}}};
-const opts={db,el,btn,sel,user:{id:'synthetic-coach'},show:(...a)=>window.routes.push(a)};
+const opts={db,el,btn,sel,user:{id:'synthetic-coach'},show:(...a)=>window.routes.push(a),externalAllowed:new URLSearchParams(location.search).has('mockExternal')};
 renderCoachAI(main,opts);renderEM33(main,opts);window.ready=true;
 </script></body></html>`;
 const server=createServer(async(req,res)=>{try{const p=new URL(req.url,'http://localhost').pathname;if(p==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(fixture);return}const file=resolve(base,'.'+p);if(!file.startsWith(base+sep)||!p.startsWith('/training/')||!p.endsWith('.js')){res.writeHead(404).end();return}res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end(await readFile(file));}catch{res.writeHead(404).end()}});
@@ -26,6 +26,12 @@ try{
  for(const viewport of [{width:393,height:852},{width:1440,height:900}]){
   const page=await browser.newPage({viewport,deviceScaleFactor:1});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>window.ready===true);
+  await page.getByText('EM Coach IA · assistente de treino',{exact:true}).click();
+  await page.getByRole('button',{name:'Gerar roteiro gratuito'}).click();
+  await page.getByText('Roteiro local gerado — revisão profissional obrigatória.',{exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Gerar sugestão de IA'}).count(),0);
+  assert.equal(await page.evaluate(()=>window.requests.length),0);
+  await page.goto('http://127.0.0.1:'+server.address().port+'/?mockExternal');await page.waitForFunction(()=>window.ready===true);
   await page.getByText('EM Coach IA · assistente de treino',{exact:true}).click();
   const send=page.getByRole('button',{name:'Gerar sugestão de IA'});
   await send.click();assert.equal(await page.evaluate(()=>window.requests.length),0);
