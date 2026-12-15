@@ -3,10 +3,10 @@ export function renderCoachAI(parent,{db,el,btn,sel}){
  const panel=el('details',null,parent);panel.className='gc-simple-module';
  el('summary','EM Coach IA · assistente de treino',panel);
  el('p','Crie um rascunho de planejamento ou revisão de treino. Não informe nomes, dados pessoais, exames ou condições de saúde. A consulta externa é opcional e não altera fichas.',panel);
- const task=sel(panel,'O que você precisa?',[['program','Planejar divisão semanal'],['progression','Estratégia de progressão'],['review','Revisar um bloco'],['deload','Planejar critérios de deload']]);
+ const task=sel(panel,'O que você precisa?',[['program','Planejar divisão semanal'],['progression','Estratégia de progressão'],['review','Revisar um bloco'],['deload','Planejar critérios de deload'],['biomechanics','Biomecânica e substituições'],['methods','Técnicas avançadas de treino'],['recovery','Revisar recuperação']]);
  const goal=sel(panel,'Objetivo',[['hypertrophy','Hipertrofia'],['strength','Força'],['general','Condicionamento geral']]);
  const level=sel(panel,'Nível',[['beginner','Iniciante'],['intermediate','Intermediário'],['advanced','Avançado']]);
- const focus=sel(panel,'Ênfase',[['general','Corpo inteiro'],['lower','Inferiores'],['glutes','Glúteos'],['upper','Superiores']]);
+ const focus=sel(panel,'Ênfase',[['general','Corpo inteiro'],['lower','Inferiores'],['glutes','Glúteos'],['upper','Superiores'],['back','Dorsais e upper back'],['shoulders','Ombros'],['quads','Quadríceps'],['hamstrings','Posteriores de coxa']]);
  const equipment=sel(panel,'Equipamentos',[['gym','Academia completa'],['limited','Equipamentos limitados'],['home','Em casa']]);
  const days=sel(panel,'Dias por semana',[2,3,4,5,6].map(n=>[String(n),String(n)]));
  const minutes=sel(panel,'Tempo por treino',[20,30,40,45,60,75,90,120].map(n=>[String(n),n+' min']));
@@ -27,10 +27,10 @@ export function renderCoachAI(parent,{db,el,btn,sel}){
    if(error||!data?.draft){let message='IA indisponível ou ainda não ativada. As análises locais continuam funcionando.';if(error?.context?.status===429)message='Limite diário de consultas atingido.';status.textContent=message;return;}
    const d=data.draft;
    if(typeof d.summary!=='string'||!['proposal','review','limitations'].every(k=>Array.isArray(d[k])&&d[k].every(v=>typeof v==='string'))){status.textContent='Resposta inválida; tente novamente.';return;}
-   status.textContent='Rascunho gerado por IA — revise antes de utilizar.';
+   status.textContent='Rascunho gerado por IA — revise antes de utilizar.';if(typeof data.methodology==='string')el('small','Base de convenções: '+data.methodology,result);
    el('h3','Resumo',result);el('p',d.summary,result);
    for(const [key,title] of [['proposal','Proposta'],['review','O que revisar'],['limitations','Limites e cuidados']]){el('h3',title,result);const ul=el('ul',null,result);for(const line of d[key])el('li',line,ul);}
-   el('small','Não é diagnóstico nem prescrição individual. Nenhuma informação foi salva na ficha.',result);
+   el('small','Não é diagnóstico nem prescrição individual. Nenhuma informação foi salva na ficha.',result);btn(result,'Copiar rascunho para revisão',async()=>{const lines=['Rascunho EM Coach — revisão profissional obrigatória',d.summary,...[['Proposta',d.proposal],['O que revisar',d.review],['Limites',d.limitations]].flatMap(([title,items])=>[title,...items.map(x=>'• '+x)])];await navigator.clipboard.writeText(lines.join('\n'));status.textContent='Rascunho copiado. Nenhuma ficha foi modificada.';});
   }catch{if(token===generation&&panel.isConnected)status.textContent='Consulta indisponível. Nenhuma ficha foi alterada.';}
  });
  return panel;
