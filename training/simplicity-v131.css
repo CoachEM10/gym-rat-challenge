@@ -74,3 +74,5 @@ nav .gc-grouped-menu>input[type=search]{width:100%;margin:5px 0 8px;min-width:0;
 .gc17-direct{background:#783f49;min-height:0}.gc17-secondary{background:#dcc6a8;min-height:0}
 .gc17-stack>div:first-of-type{border-radius:4px 4px 0 0}.gc17-column small{display:block;font-size:11px;line-height:1.2;margin:7px 0;max-width:105px;overflow-wrap:anywhere}
 .gc17-analysis details{margin:8px 0}.gc17-analysis [type=date]{max-width:280px}
+
+.gc24-finance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gc24-finance-grid article{margin:0;padding:12px}.gc24-prior-set{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #783f4940;padding-bottom:6px}.gc24-prior-set button{padding:6px 10px;margin:0;min-height:36px;font-size:12px}.gc24-prior-set small{color:inherit}
