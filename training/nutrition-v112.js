@@ -4,7 +4,7 @@ import {renderFoodImport} from './roadmap-v24.js?v=2400';
 import {composition} from './assessment-v102.js?v=1060';
 import {renderFullReport} from './anamnese-v13.js?v=1310';
 import {buildReport} from './anam-report-v104.js?v=1410';
-import {routines,weekdays,dateLocal,newestRoutines,todayPlans,renderStudentPlan,saveDietOffline,DIET_KEY} from './nutrition-ui-v15.js?v=1500';
+import {routines,weekdays,dateLocal,newestRoutines,todayPlans,renderStudentPlan,saveDietOffline,DIET_KEY} from './nutrition-ui-v15.js?v=2500';
 const n=v=>v===null||v===undefined||String(v).trim()===''?null:Number(String(v).trim().replace(',','.'));
 const valid=(v,lo,hi)=>v!==null&&Number.isFinite(v)&&v>=lo&&v<=hi;
 const f=(v,d=2)=>v===null||!Number.isFinite(v)?'—':v.toLocaleString('pt-BR',{maximumFractionDigits:d});
