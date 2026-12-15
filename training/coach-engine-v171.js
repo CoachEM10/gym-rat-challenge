@@ -4,7 +4,7 @@ import {sessionProgram,exerciseBank,matchExercise,instantiate} from './programs-
 import {estimateSeconds,analyzePlan} from './prescription-analysis-v17.js?v=2400';
 import {seriesPlan} from './series-v12.js?v=1200';
 import {renderPreviewEditor} from './em-preview-editor-v53.js?v=5300';
-import {renderMethodSettings,adjustMethod} from './em-method-v60.js?v=6000';
+import {renderMethodSettings,adjustMethod} from './em-method-v60.js?v=6001';
 const plans={
  glute:{2:['fullGlute','fullGlute'],3:['glute','upperA','post'],4:['glute','upperA','quad','upperB'],5:['glute','upperA','quad','upperB','post'],6:['quad','upperA','post','quad','upperA','post']},
  back:{2:['fullBack','fullBack'],3:['upperA','lower','upperB'],4:['upperA','lower','upperB','post'],5:['upperA','quad','upperB','post','upperA'],6:['upperA','lower','upperB','upperA','lower','upperB']},
