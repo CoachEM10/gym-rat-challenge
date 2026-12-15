@@ -1,4 +1,4 @@
-import {renderCoachAI} from './em-coach-ai-v32.js?v=3201';
+import {renderCoachAI} from './em-coach-ai-v32.js?v=3202';
 /* EM Intelligence: deterministic, review-only operational analysis. No external AI or data export by default. */
 export const dayKey=(value=new Date())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));
 export function shiftDay(day,offset){const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10)}
