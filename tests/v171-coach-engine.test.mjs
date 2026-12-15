@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {spawnSync} from 'node:child_process';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const uri=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
-const series=uri(read('training/series-v12.js')),programs=uri(read('training/programs-v16.js')),analysis=uri(read('training/prescription-analysis-v17.js').replace('./series-v12.js?v=1200',series));
+const series=uri(read('training/series-v12.js')),programs=uri(read('training/programs-v16.js')),analysis=uri(read('training/prescription-analysis-v17.js').replace('./series-v12.js?v=1200',series).replace('./roadmap-v24.js?v=2400','data:text/javascript;base64,'+Buffer.from(read('training/roadmap-v24.js')).toString('base64')));
 const {exerciseBank}=await import(programs);
-const {designProgram,resolveProgram}=await import(uri(read('training/coach-engine-v171.js').replace('./programs-v16.js?v=1630',programs).replace('./prescription-analysis-v17.js?v=1700',analysis).replace('./series-v12.js?v=1200',series)));
+const {designProgram,resolveProgram}=await import(uri(read('training/coach-engine-v171.js').replace('./programs-v16.js?v=1630',programs).replace('./prescription-analysis-v17.js?v=2400',analysis).replace('./series-v12.js?v=1200',series).replace('./roadmap-v24.js?v=2400','data:text/javascript;base64,'+Buffer.from(read('training/roadmap-v24.js')).toString('base64'))));
 const catalog=Object.entries(exerciseBank).map(([id,names])=>({id,name:names[0]}));
 const settings={focus:'glute',level:2,available:[0,1,2,4,5],minutes:60};
 test('60 combinations of focus, level and frequency have scheduled letters and existing exercises',()=>{for(const focus of ['glute','back','shoulder','general'])for(const level of [1,2,3])for(let days=2;days<=6;days++){const p=designProgram({focus,level,available:Array.from({length:days},(_,i)=>i),minutes:120});assert.equal(p.week.filter(d=>d!=='Descanso').length,days);assert.ok(p.items.every(x=>p.split.includes(x.day)&&x.load===null&&x.seriesPlan.some(z=>z.seriesType==='valid')));assert.deepEqual(resolveProgram(p,catalog,{}).missing,[]);assert.deepEqual(resolveProgram(p,catalog,{}).issues,[])}});
