@@ -1,7 +1,8 @@
 import {renderNutritionReview} from './em-tools-v40.js?v=4000';
 import {renderAdvancedNutrition} from './em-nutrition-v70.js?v=7000';
 import {renderFoodIntelligence,renderSmartDiet,labelPer100,compareEquivalent,mealAudit} from './em-smart-diet-v130.js?v=13000';
-import {renderClinicalReview} from './em-clinical-nutrition-v101.js?v=13000';
+import {renderClinicalReview} from './em-clinical-nutrition-v101.js?v=13200';
+import {intakeReview} from './anamnese-intake-v132.js?v=13200';
 import {renderScience} from './em-science-v33.js?v=3302';
 import {tacoFoods,brazilianLabels,foodMatches} from './brazil-foods-v251.js?v=2510';
 import {renderDailyNutrition,renderMealWeek,auditMeals,compareMeals,nutrientSummary} from './experience-v25.js?v=2500';
@@ -91,7 +92,7 @@ export async function nutritionPage({db,run,el,btn,field,sel,sec,user,coach,peop
  pick.onchange=()=>draw().catch(e=>alert(e.message));if(suggested.length===1)pick.value=suggested[0].id;await draw();
  const offline=el('details',null,root);el('summary','Dieta sem internet',offline);el('small','Salve os planos neste aparelho pessoal. O arquivo é protegido por senha e não recebe atualizações enquanto estiver offline.',offline);const offlineStatus=el('p',localStorage.getItem(DIET_KEY)?'Há uma cópia salva neste aparelho. Abra com a senha para ver a data da última atualização.':'Nenhuma cópia salva neste aparelho.',offline);const pass=field(offline,'Senha offline (mínimo 8 caracteres)','password');btn(offline,'Salvar dieta offline',async()=>{if(!confirm('Salvar a dieta neste dispositivo pessoal?'))return;await saveDietOffline(current,user.id,pass.value);pass.value='';offlineStatus.textContent='Cópia salva em '+new Date().toLocaleString('pt-BR')+'. Abra a ficha offline quando necessário.'});btn(offline,'Abrir dieta offline',()=>window.top.location.href='/offline-diet.html');btn(offline,'Remover dieta deste aparelho',()=>{if(confirm('Remover a cópia offline?')){localStorage.removeItem(DIET_KEY);offlineStatus.textContent='Cópia removida.'}});
  const history=el('details',null,root);el('summary','Planos anteriores',history);for(const r of plans.filter(x=>!current.some(y=>y.id===x.id))){const d=el('details',null,history);el('summary',r.title+' · '+new Date(r.created_at).toLocaleDateString('pt-BR'),d);renderStudentPlan(el('div',null,d),{row:r,el,btn})}
- renderClinicalReview(root,{el,btn,field,sel});if(show){btn(root,'Acompanhamento e evolução',()=>show('Acompanhamento'));btn(root,'Orientações e mensagens',()=>show('Mensagens'));await renderHydration()}return
+ if(show){btn(root,'Meus exames e medicamentos · Anamnese',()=>show('Anamnese','Exames'));btn(root,'Acompanhamento e evolução',()=>show('Acompanhamento'));btn(root,'Orientações e mensagens',()=>show('Mensagens'));await renderHydration()}return
  }
  const professional=await run(db.from('gc_nutrition_professionals').select('name,crn,active').eq('professional',user.id).maybeSingle());if(!root.isConnected)return;const authorized=!!professional?.active;
  el('p',authorized?'Profissional habilitado: '+professional.name+' · CRN '+professional.crn:'Prescrição individual bloqueada até validação de nutricionista com CRN. Calculadoras de alimentos e receitas disponíveis sem vincular aluno.',root);
@@ -122,6 +123,7 @@ export async function nutritionPage({db,run,el,btn,field,sel,sec,user,coach,peop
    snapshot={anam_id:row?.id||null,assessment_id:assess[0]?.id||null};
    calc=null;selectedMethod='';activityFactor=null;getEstimate=null;output.replaceChildren();invalidateReview?.();
    reportBox.hidden=!row;reportBox.open=false;renderFullReport(panel,{row,name:people.find(p=>p.id===id)?.name||'Aluno',el,btn,buildReport,canExport:()=>checkImportAccess(id)});
+   if(row){const d=el('details',null,panel);el('summary','Pontos declarados na anamnese para revisão nutricional',d);for(const item of intakeReview(a)){el('strong',item.label,d);el('p',item.value,d)}el('small','Dados declarados na versão selecionada. Confirme alergias, medicamentos e restrições; não definem metas, suplementos ou tratamento automaticamente.',d)}
    status.textContent=row?'Relatório importado · '+new Date(row.created_at).toLocaleString('pt-BR'):'Aluno selecionado, mas ainda não há anamnese salva.';
    if(row&&rows[0]?.id!==row.id)el('p','Atenção: versão histórica selecionada. Existe uma anamnese mais recente.',panel);
    if(assess[0]){const d=el('details',null,panel);el('summary','Avaliação física mais recente · '+assess[0].assessed_on,d);el('p',assess[0].weight+' kg · '+assess[0].height+' cm. Confirme antes de usar.',d);btn(d,'Usar medidas da avaliação física',()=>{weight.value=assess[0].weight;height.value=assess[0].height;age.value=assess[0].age;sex.value=['F','M'].includes(assess[0].protocol)?assess[0].protocol:'';const est=composition(assess[0]);ffm.value=Number.isFinite(est.lean)&&est.lean>0?String(Math.round(est.lean*100)/100):'';calc=null;selectedMethod='';activityFactor=null;getEstimate=null;output.replaceChildren();invalidateReview?.()})}
