@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const {programs,exerciseBank,instantiate,swapDays}=await import('data:text/javascript;base64,'+Buffer.from(read('training/programs-v16.js')).toString('base64'));
+const first=['closePull','pullover','wideRow','lateral','rearDelt','triceps','overheadTri','abs'];
+const second=['wideRow','facePull','closePull','triceps','shoulder','frontRaise','unilateralLateral','abs'];
+test('all ABCDE and ABCD levels follow the coach upper-body order',()=>{for(const level of [1,2,3])for(const shape of ['abcde','abcd']){const p=programs.find(x=>x.id===shape+'-'+level);assert.deepEqual(p.items.filter(x=>x.day==='B').map(x=>x.key),first);assert.deepEqual(p.items.filter(x=>x.day==='D').map(x=>x.key),second);for(const x of p.items.filter(x=>['B','D'].includes(x.day)))assert.ok(x.seriesPlan.some(y=>y.seriesType==='valid'))}});
+test('single upper sessions retain coach priorities; catalog mapping and swapped focus work',()=>{const catalog=Object.entries(exerciseBank).map(([id,names])=>({id,name:names[0]}));for(const shape of ['ab','abc','abc2']){const p=programs.find(x=>x.id===shape+'-1');assert.deepEqual(p.items.filter(x=>x.day==='B').map(x=>x.key),first)}const p=programs.find(x=>x.id==='abcde-2');const rows=instantiate(p,catalog);assert.deepEqual(rows.missing,[]);const swapped=swapDays(rows.items,'B','D',['A','B','C','D','E']);assert.deepEqual(swapped.filter(x=>x.day==='B').map(x=>x.exercise_id),second);assert.deepEqual(swapped.filter(x=>x.day==='D').map(x=>x.exercise_id),first)});
+test('append exercise inside selected workout and retain metadata',()=>{const s=read('training/index.html');assert.match(s,/btn\(group,'\+ Adicionar exercício'/);assert.match(s,/draft.push\(\{day:d,dayFocus:focus\|\|''/);assert.match(s,/programProgression:draft.find\(v=>v.day===d/);assert.match(s,/Adicionar à ficha/);assert.match(s,/dialog.close\(\);draw\(\)/)});
