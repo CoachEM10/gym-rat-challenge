@@ -1,4 +1,4 @@
-import {renderScience} from './em-science-v33.js?v=3302';
+import {renderScience} from './em-science-v33.js?v=7000';
 /* EM 33: reviewed reference index and deterministic professional tools. No external calls. */
 export const evidence=[
  {id:'acsm26',title:'ACSM — Resistance Training Prescription (2026)',url:'https://pubmed.ncbi.nlm.nih.gov/41843416/',scope:'Adultos saudáveis; força, hipertrofia e desempenho.',note:'Treino resistido progressivo; volume e carga podem influenciar resultados de modo específico ao objetivo. Não existe configuração universal.'},
@@ -23,7 +23,7 @@ export function compareMovement(a,b){const x=movement.find(r=>r[0]===a),y=moveme
 export function readMethodPrefs(user,storage=globalThis.localStorage){const defaults={style:'balanced',methods:'conservative'};try{const x=JSON.parse(storage.getItem('gc.em33.preferences:'+user)||'null');return {style:['balanced','simple','volume'].includes(x?.style)?x.style:defaults.style,methods:['conservative','optional'].includes(x?.methods)?x.methods:defaults.methods}}catch{return defaults}}
 export function renderEM33(parent,{el,btn,sel,show,user}){
  const root=el('details',null,parent);root.className='gc-simple-module';el('summary','EM Lab · ciência e ferramentas profissionais',root);
- const refs=el('details',null,root);el('summary','Biblioteca científica · 5 referências verificadas',refs);el('small','Seleção inicial revisada em 15/12/2026; não é revisão sistemática própria nem atualização automática.',refs);
+ const refs=el('details',null,root);el('summary','Biblioteca científica · 5 referências selecionadas',refs);el('small','Seleção inicial de referências; não é revisão sistemática própria nem atualização automática.',refs);
  for(const r of evidence){const c=el('article',null,refs);const a=el('a',r.title,c);a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';el('small',r.scope,c);el('p',r.note,c)}
  renderScience(root,{el,sel});
  const bio=el('details',null,root);el('summary','EM Biomechanics · comparar movimentos',bio);const choices=movement.map(x=>[x[0],x[1]]),a=sel(bio,'Exercício de referência',choices),b=sel(bio,'Possível alternativa',choices);b.value='press';const out=el('div',null,bio);
