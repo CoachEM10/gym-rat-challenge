@@ -43,7 +43,7 @@ export function athleteOverview(person,plans,sessions,today){
  if(missing.length)flags.push(missing.length+' dia(s) previsto(s) sem sessão correspondente');
  if(activePlans.some(p=>p.ends<=shiftDay(today,7)))flags.push('Ficha vence em até 7 dias');
  if(week.some(w=>w.state==='unknown'))flags.push('Calendário incompleto');
- return {person,week,planned:past.length,matched:past.length-missing.length,missing:missing.length,active:activePlans.length,flags,progress:progression(ss.filter(r=>dayKey(r.performed_at)>=shiftDay(today,-29)))};
+ return {person,week,planned:past.length,matched:past.length-missing.length,missing:missing.length,active:activePlans.length,reviewBy:activePlans.length===1?activePlans[0].ends:null,flags,progress:progression(ss.filter(r=>dayKey(r.performed_at)>=shiftDay(today,-29)))};
 }
 async function readPages(db,run,table,columns,configure){
  const rows=[];for(let i=0;i<40;i++){const batch=await run(configure(db.from(table).select(columns)).range(i*250,i*250+249));rows.push(...batch);if(batch.length<250)return rows;}
@@ -67,13 +67,13 @@ export async function renderEMCentral(parent,{db,run,el,btn,sel,field,user,peopl
  for(const [title,value] of [['Alunos cadastrados',data.length],['Com ficha ativa',data.filter(x=>x.active).length],['Personal',data.filter(x=>x.person.modality==='personal').length],['Consultoria',data.filter(x=>x.person.modality==='consultoria').length],['Com pontos para revisar',data.filter(x=>x.flags.length).length]]){const card=el('div',null,metrics);card.className='metric gc-compact-metric';el('strong',String(value),card);el('small',title,card);}
  const actions=el('div',null,root);actions.className='actions';
  for(const [label,target] of [['Periodização','Periodização'],['Modo Personal','Performance'],['Nutrição','Nutrição'],['Financeiro','Financeiro'],['Check-ins','Acompanhamento'],['Prescrição','Prescrição']])btn(actions,label,()=>show(target));
- const filter=sel(root,'Acompanhamento',[['priority','Prioridades'],['all','Todos'],['personal','Personal'],['consultoria','Consultoria'],['progress','Progressões observadas']]);
+ const filter=sel(root,'Acompanhamento',[['priority','Prioridades'],['all','Todos'],['personal','Personal'],['consultoria','Consultoria'],['progress','Progressões observadas'],['renewal','Revisão de fichas em 7 dias']]);
  const search=field(root,'Buscar atleta','search'),list=el('div',null,root);
  function draw(){list.replaceChildren();
-  const items=data.filter(x=>(filter.value==='all'||filter.value==='priority'&&x.flags.length||filter.value==='progress'&&x.progress.length||x.person.modality===filter.value)&&x.person.name.toLocaleLowerCase('pt-BR').includes(search.value.toLocaleLowerCase('pt-BR'))).sort((a,b)=>b.flags.length-a.flags.length||b.missing-a.missing||a.person.name.localeCompare(b.person.name,'pt-BR'));
+  const items=data.filter(x=>(filter.value==='all'||filter.value==='priority'&&x.flags.length||filter.value==='progress'&&x.progress.length||filter.value==='renewal'&&x.reviewBy&&x.reviewBy<=shiftDay(today,7)||x.person.modality===filter.value)&&x.person.name.toLocaleLowerCase('pt-BR').includes(search.value.toLocaleLowerCase('pt-BR'))).sort((a,b)=>b.flags.length-a.flags.length||b.missing-a.missing||a.person.name.localeCompare(b.person.name,'pt-BR'));
   el('small',items.length+' aluno(s) neste filtro',list);
   for(const x of items){const c=el('details',null,list);c.className='gc-simple-module';el('summary',x.person.name+' · '+(x.flags.length?x.flags.length+' ponto(s) para revisar':'Sem sinal nos critérios atuais'),c);
-   for(const flag of x.flags)el('p',flag,c);
+   for(const flag of x.flags)el('p',flag,c);const coach=el('details',null,c);el('summary','EM Coach · roteiro de atendimento',coach);const steps=[];if(!x.active)steps.push('Confirmar situação do acompanhamento antes de criar uma ficha.');if(x.active>1)steps.push('Revisar fichas sobrepostas antes de orientar execução.');if(x.missing)steps.push('Perguntar sobre os dias sem registro e ajustar a rotina se necessário.');if(x.reviewBy&&x.reviewBy<=shiftDay(today,7))steps.push('Revisar o próximo bloco antes de '+x.reviewBy.split('-').reverse().join('/')+'. Fim da ficha não significa fim do contrato.');if(x.progress.length)steps.push('Conferir séries comparáveis, técnica e esforço antes de considerar progressão.');steps.push('Consultar avaliação e check-in recentes; validar próximos passos com o aluno.');for(const step of steps)el('p',step,coach);btn(coach,'Abrir editor de prescrição',()=>show('Prescrição','Todos',x.person.id));btn(coach,'Abrir relatório de evolução',()=>show('Inteligência','Todos',x.person.id));
    const week=el('div',null,c);week.className='gc14-week';
    for(const w of x.week){const box=el('div',null,week);el('small',w.day.slice(8)+'/'+w.day.slice(5,7),box);el('strong',w.matched?'✓':w.state==='rest'?'–':w.state==='planned'?'?':'—',box);box.dataset.done=String(w.matched);}
    el('small',x.matched+'/'+x.planned+' dias previstos anteriores com sessão correspondente. Ausência de registro não prova ausência de treino. Hoje não é contado como pendência.',c);
