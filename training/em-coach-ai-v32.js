@@ -1,5 +1,6 @@
+import {evidence,readMethodPrefs} from './em-lab-v33.js?v=3300';
 /* EM Coach assistant, opt-in generic scenarios only. No athlete records or free text. */
-export function renderCoachAI(parent,{db,el,btn,sel}){
+export function renderCoachAI(parent,{db,el,btn,sel,user}){
  const panel=el('details',null,parent);panel.className='gc-simple-module';
  el('summary','EM Coach IA · assistente de treino',panel);
  el('p','Crie um rascunho de planejamento ou revisão de treino. Não informe nomes, dados pessoais, exames ou condições de saúde. A consulta externa é opcional e não altera fichas.',panel);
@@ -33,7 +34,7 @@ export function renderCoachAI(parent,{db,el,btn,sel}){
  btn(panel,'Gerar sugestão de IA',async()=>{
   if(!confirm.checked){status.textContent='Confirme o envio do cenário genérico.';return;}
   const token=++generation;result.replaceChildren();status.textContent='Gerando rascunho…';confirm.checked=false;
-  const body={task:task.value,goal:goal.value,level:level.value,focus:focus.value,equipment:equipment.value,days:Number(days.value),minutes:Number(minutes.value),confirmed:true};
+  const prefs=readMethodPrefs(user.id);const body={style:prefs.style,methodsPreference:prefs.methods,task:task.value,goal:goal.value,level:level.value,focus:focus.value,equipment:equipment.value,days:Number(days.value),minutes:Number(minutes.value),confirmed:true};
   try{
    const {data,error}=await db.functions.invoke('em-coach',{body});
    if(token!==generation||!panel.isConnected)return;
@@ -41,9 +42,9 @@ export function renderCoachAI(parent,{db,el,btn,sel}){
    const d=data.draft;
    if(typeof d.summary!=='string'||!['proposal','review','limitations'].every(k=>Array.isArray(d[k])&&d[k].every(v=>typeof v==='string'))){status.textContent='Resposta inválida; tente novamente.';return;}
    status.textContent='Rascunho gerado por IA — revise antes de utilizar.';if(typeof data.methodology==='string')el('small','Base de convenções: '+data.methodology,result);
-   el('h3','Resumo',result);el('p',d.summary,result);
+   if(Array.isArray(data.referenceIds)){const ref=el('details',null,result);el('summary','Referências de contexto enviadas à IA',ref);for(const r of evidence.filter(x=>data.referenceIds.includes(x.id))){const a=el('a',r.title,ref);a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';el('p',r.scope,ref)}el('small','Referências selecionadas pelo servidor, não comprovação de cada afirmação da resposta.',ref);}el('h3','Resumo',result);el('p',d.summary,result);
    for(const [key,title] of [['proposal','Proposta'],['review','O que revisar'],['limitations','Limites e cuidados']]){el('h3',title,result);const ul=el('ul',null,result);for(const line of d[key])el('li',line,ul);}
-   el('small','Não é diagnóstico nem prescrição individual. Nenhuma informação foi salva na ficha.',result);btn(result,'Copiar rascunho para revisão',async()=>{const lines=['Rascunho EM Coach — revisão profissional obrigatória',d.summary,...[['Proposta',d.proposal],['O que revisar',d.review],['Limites',d.limitations]].flatMap(([title,items])=>[title,...items.map(x=>'• '+x)])];await navigator.clipboard.writeText(lines.join('\n'));status.textContent='Rascunho copiado. Nenhuma ficha foi modificada.';});
+   el('small','Não é diagnóstico nem prescrição individual. Nenhuma informação foi salva na ficha.',result);btn(result,'Copiar rascunho para revisão',async()=>{const lines=['Rascunho EM Coach — revisão profissional obrigatória',d.summary,...[['Proposta',d.proposal],['O que revisar',d.review],['Limites',d.limitations]].flatMap(([title,items])=>[title,...items.map(x=>'• '+x)])];await navigator.clipboard.writeText(lines.join('\n'));status.textContent='Rascunho copiado. Nenhuma ficha foi modificada.';});btn(result,'Nova consulta de revisão',()=>{task.value='review';task.dispatchEvent(new Event('change'));panel.open=true;task.focus();});
   }catch{if(token===generation&&panel.isConnected)status.textContent='Consulta indisponível. Nenhuma ficha foi alterada.';}
  });
  return panel;
