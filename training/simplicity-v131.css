@@ -44,3 +44,5 @@ nav .gc-grouped-menu>input[type=search]{width:100%;margin:5px 0 8px;min-width:0;
 .gc14-context button:focus-visible,.gc14-report-levels button:focus-visible{outline:2px solid #a35969;outline-offset:2px}
 
 .gc14-exercise-cover{max-width:100%;max-height:260px;display:block;margin:10px auto;border-radius:10px;object-fit:contain}.gc14-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.gc14-week div{padding:7px 2px;border:1px solid #783f4950;border-radius:8px}.gc14-week div[data-done=true] strong{color:#43b878}.gc14-week small,.gc14-week strong{display:block}
+
+.gc15-steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}.gc15-steps>details{grid-column:1/-1}.gc15-steps>details button{display:block;width:100%;margin:6px 0}.gc-nutrition-root progress{width:100%;accent-color:#783f49}.gc-nutrition-root .gc-simple-module>summary{font-weight:700;cursor:pointer}.gc-nutrition-root textarea{max-width:100%}
