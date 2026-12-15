@@ -1,6 +1,6 @@
 import {evidence,readMethodPrefs} from './em-lab-v33.js?v=3300';
 /* EM Coach assistant, opt-in generic scenarios only. No athlete records or free text. */
-export function renderCoachAI(parent,{db,el,btn,sel,user}){
+export function renderCoachAI(parent,{db,el,btn,sel,user,show}){
  const panel=el('details',null,parent);panel.className='gc-simple-module';
  el('summary','EM Coach IA · assistente de treino',panel);
  el('p','Crie um rascunho de planejamento ou revisão de treino. Não informe nomes, dados pessoais, exames ou condições de saúde. A consulta externa é opcional e não altera fichas.',panel);
@@ -24,6 +24,8 @@ export function renderCoachAI(parent,{db,el,btn,sel,user}){
  const guide=el('details',null,panel);el('summary','Guia EM Squad · disponível sem IA externa',guide);const guidance=el('div',null,guide);
  function drawGuide(){guidance.replaceChildren();for(const item of localRules[task.value]||[])el('p',item,guidance);el('small','Convenções de trabalho do aplicativo para revisão profissional.',guidance)}
  task.addEventListener('change',drawGuide);drawGuide();
+ btn(panel,'Preparar rascunho editável no motor local',()=>{if(task.value!=='program'||goal.value!=='hypertrophy'||equipment.value!=='gym')throw Error('O motor local inicial é de hipertrofia em academia. Selecione planejamento, hipertrofia e academia completa.');const map={general:'general',glutes:'glute',back:'back',shoulders:'shoulder'};if(!Object.hasOwn(map,focus.value))throw Error('O motor local possui prioridades geral, glúteos, dorsais e ombros. Use o editor manual para as demais.');const preset={focus:map[focus.value],level:{beginner:1,intermediate:2,advanced:3}[level.value],frequency:Number(days.value),minutes:Number(minutes.value),at:Date.now()};sessionStorage.setItem('gc.em33.draft:'+user.id,JSON.stringify(preset));return show('Prescrição');});
+ el('small','O rascunho usa o motor determinístico já existente, não interpreta texto da IA. Seleção de aluno, equivalências e revisão continuam obrigatórias.',panel);
 
  const label=el('label',null,panel),confirm=el('input',null,label);confirm.type='checkbox';confirm.style.width='auto';label.append(' Autorizo enviar apenas este cenário genérico à API de IA. Revisarei a resposta antes de utilizá-la.');
  const status=el('p','A integração requer ativação no servidor. Até 10 consultas diárias após ativação.',panel);status.setAttribute('role','status');
