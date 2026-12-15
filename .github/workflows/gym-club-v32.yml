@@ -1,0 +1,26 @@
+name: Gym Club V32 candidate regression
+on:
+  push:
+    branches: [gym-club-v32-integration]
+  pull_request:
+    branches: [v6-training]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/v32-integration.test.mjs
+      - run: node --test tests/*.test.mjs
+      - name: Install pinned browser test runner
+        run: npm install --no-save --package-lock=false playwright@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: V33 mobile and desktop synthetic smoke
+        run: node tests/v33-browser.smoke.mjs
+      - name: V40 full app synthetic role smoke
+        run: node tests/v40-app.smoke.mjs
