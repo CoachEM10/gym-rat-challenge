@@ -1,11 +1,11 @@
 /* Inline smart prescription preview: changes are local until the coach loads the draft. */
 import {seriesPlan,seriesText,editSeries,validCount} from './series-v12.js?v=1200';
 const copy=x=>structuredClone(x);
-const num=(v,lo,hi)=>v!==''&&Number.isInteger(Number(v))&&Number(v)>=lo&&Number(v)<=hi;
+const num=(v,lo,hi)=>v!==null&&v!==undefined&&v!==''&&Number.isInteger(Number(v))&&Number(v)>=lo&&Number(v)<=hi;
 const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 export const combinedMethods=['Bi-set','Tri-set','Circuito'];
 export function updatePreviewItem(x,{sets,reps,rest,rir,instructions},override=false){
- if(!num(sets,1,20)||!String(reps).trim()||!num(rest,0,3600)||!num(rir,0,10))throw Error('Confira séries, repetições, descanso e RIR.');
+ if(!num(sets,1,20)||typeof reps!=='string'||!reps.trim()||!num(rest,0,3600)||!num(rir,0,10))throw Error('Confira séries, repetições, descanso e RIR.');
  const next={...x,sets:+sets,reps:String(reps).trim(),rest:+rest,rir:+rir,instructions:String(instructions??'').trim()};
  next.method=[next.technique||'Tradicional',next.instructions].filter(Boolean).join(' — ');
  const plan=Array.from({length:Math.min(+x.sets,next.sets)},(_,i)=>seriesPlan(x,i));
