@@ -17,3 +17,6 @@ A requisição ao fornecedor contém apenas cenário estruturado genérico; não
 - https://supabase.com/docs/guides/functions/auth
 - https://supabase.com/docs/guides/functions/secrets
 - https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses
+
+## V32.2 — especialização EM Squad
+Sete tarefas fechadas: divisão semanal, progressão, revisão de bloco, deload, biomecânica/substituições, métodos avançados e recuperação. A versão EM-32.2 acompanha a resposta; suas convenções são derivadas de recursos já existentes no Gym Club e precisam de aprovação do treinador antes de serem tratadas como metodologia oficial. O guia local é independente do fornecedor externo. Nenhum registro de aluno é usado nesta etapa. As sugestões podem ser copiadas manualmente para revisão; não há publicação automática.
