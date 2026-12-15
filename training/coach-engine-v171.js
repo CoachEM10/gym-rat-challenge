@@ -3,26 +3,36 @@ import {sessionProgram,exerciseBank,matchExercise,instantiate} from './programs-
 import {estimateSeconds,analyzePlan} from './prescription-analysis-v17.js?v=1700';
 import {seriesPlan} from './series-v12.js?v=1200';
 const plans={
- glute:{2:['full','full'],3:['glute','upperA','post'],4:['glute','upperA','quad','upperB'],5:['glute','upperA','quad','upperB','post'],6:['quad','upperA','post','quad','upperA','post']},
- back:{2:['full','full'],3:['upperA','lower','upperB'],4:['upperA','lower','upperB','post'],5:['upperA','quad','upperB','post','upperA'],6:['upperA','lower','upperB','upperA','lower','upperB']},
- shoulder:{2:['full','full'],3:['shoulderFirst','lower','upperB'],4:['shoulderFirst','lower','upperB','post'],5:['shoulderFirst','quad','upperB','post','shoulderFirst'],6:['shoulderFirst','lower','upperB','shoulderFirst','lower','upperB']},
- general:{2:['full','full'],3:['full','full','full'],4:['lower','upperA','lower','upperA'],5:['lower','upperA','post','upperB','quad'],6:['quad','upperA','post','quad','upperA','post']}
+ glute:{2:['fullGlute','fullGlute'],3:['glute','upperA','post'],4:['glute','upperA','quad','upperB'],5:['glute','upperA','quad','upperB','post'],6:['quad','upperA','post','quad','upperA','post']},
+ back:{2:['fullBack','fullBack'],3:['upperA','lower','upperB'],4:['upperA','lower','upperB','post'],5:['upperA','quad','upperB','post','upperA'],6:['upperA','lower','upperB','upperA','lower','upperB']},
+ shoulder:{2:['fullShoulder','fullShoulder'],3:['shoulderFirst','lower','upperB'],4:['shoulderFirst','lower','upperB','post'],5:['shoulderFirst','quad','upperB','post','shoulderFirst'],6:['shoulderFirst','lower','upperB','shoulderFirst','lower','upperB']},
+ general:{2:['fullGeneral','fullGeneral'],3:['fullGeneral','fullGeneral','fullGeneral'],4:['lower','upperA','lower','upperA'],5:['lower','upperA','post','upperB','quad'],6:['quad','upperA','post','quad','upperA','post']}
 };
 export const focusOptions=[['glute','Glúteos'],['back','Dorsais e upper back'],['shoulder','Ombros'],['general','Geral · metodologia EM Squad']];
 const days=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 const weekdaysDefault={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5],6:[0,1,2,3,4,5]};
 const repeatedSets=(x)=>Array.from({length:x.sets},(_,i)=>seriesPlan(x,i));
+function focusedSession(type,level,day,repeated){
+ if(!type.startsWith('full')||type==='full')return sessionProgram(type,level,day,repeated);
+ const base=sessionProgram('full',level,day,repeated),source=type==='fullGlute'?'glute':type==='fullBack'?'upperA':type==='fullShoulder'?'shoulderFirst':'upperA';
+ const priority=sessionProgram(source,level,day,repeated);
+ const keys=type==='fullGlute'?['hip','abductor']:type==='fullBack'?['closePull','wideRow']:type==='fullShoulder'?['shoulder','unilateralLateral']:['closePull','lateral','triceps'];
+ const additions=priority.items.filter(x=>keys.includes(x.key));const focus='Corpo inteiro · '+(type==='fullGlute'?'glúteos':type==='fullBack'?'dorsais':type==='fullShoulder'?'ombros':'geral');
+ const ordered=type==='fullGeneral'?[...base.items,...additions]:[...additions,...base.items];
+ base.items=ordered.filter((x,i)=>ordered.findIndex(y=>y.key===x.key)===i).map((x,i)=>{const plan=repeatedSets(x);if(i===0&&!plan.some(v=>v.seriesType==='warmup'))plan.unshift({intensity:'light',seriesType:'warmup',reps:'12–15',rir:4,rest:60,note:'Aquecimento leve, sem fadiga.'});return {...x,dayFocus:focus,sessionType:type,sets:plan.length,seriesPlan:plan}});
+ return base;
+}
 export function designProgram({focus,level,available,minutes}){
  if(!Object.hasOwn(plans,focus)||![1,2,3].includes(level)||!Array.isArray(available)||available.length<2||available.length>6||new Set(available).size!==available.length||available.some(n=>!Number.isInteger(n)||n<0||n>6)||!Number.isInteger(minutes)||minutes<15||minutes>120)throw Error('Confira prioridade, nível, 2–6 dias e duração de 15–120 minutos.');
  const sequence=plans[focus][available.length],types=[...new Set(sequence)],letters='ABCDEF'.slice(0,types.length),week=Array(7).fill('Descanso'),items=[];
  [...available].sort((a,b)=>a-b).forEach((d,i)=>week[d]=letters[types.indexOf(sequence[i])]);
  const notes=['Base de hipertrofia EM Squad; escolha e disponibilidade informadas pelo treinador.'];
- if(available.length===2&&focus!=='general')notes.push('Dois dias: corpo inteiro como base. A prioridade específica precisa ser ajustada pelo treinador.');
+ if(available.length===2&&focus!=='general')notes.push('Dois dias: corpo inteiro com exercícios extras da prioridade escolhida. Confira recuperação entre sessões.');
  if(available.length===3&&focus==='glute')notes.push('Três dias: dois inferiores e um superior; quadríceps precisa ser conferido individualmente.');
  if(available.length===4&&focus==='glute')notes.push('Quatro dias: dois inferiores e dois superiores; confira posteriores de coxa.');
  let progression='';
  for(const [i,type] of types.entries()){
-  const p=sessionProgram(type,level,letters[i],sequence.filter(t=>t===type).length>1);progression=p.progression;
+  const p=focusedSession(type,level,letters[i],sequence.filter(t=>t===type).length>1);progression=p.progression;
   const group=p.items.map(x=>({...x,seriesPlan:repeatedSets(x)}));let duration=()=>group.reduce((sum,x)=>sum+estimateSeconds(x),0);
   const original=duration();
   // Keep each exercise, its warm-up and at least one valid set; remove only surplus work sets from later exercises first.
