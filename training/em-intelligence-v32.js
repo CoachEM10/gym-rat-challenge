@@ -50,10 +50,10 @@ async function readPages(db,run,table,columns,configure){
  const rows=[];for(let i=0;i<40;i++){const batch=await run(configure(db.from(table).select(columns)).range(i*250,i*250+249));rows.push(...batch);if(batch.length<250)return rows;}
  throw Error('Limite de consulta atingido; indicadores indisponíveis.');
 }
-export async function renderEMCentral(parent,{db,run,el,btn,sel,field,user,people,show}){
+export async function renderEMCentral(parent,{db,run,el,btn,sel,field,user,people,show,compact=false}){
  const root=el('section',null,parent);root.className='gc32-central';
  el('h2','EM Intelligence · Central de acompanhamento',root);
- renderCoachAI(root,{db,el,btn,sel,user,show});
+ if(!compact)renderCoachAI(root,{db,el,btn,sel,user,show});
  el('small','Indicadores locais por regras verificáveis. Modo gratuito por regras locais; IA generativa externa desativada. Nenhuma alteração automática.',root);
  const status=el('p','Carregando registros autorizados…',root);
  const today=dayKey(),allowed=new Set(people.map(p=>p.id));
@@ -65,13 +65,13 @@ export async function renderEMCentral(parent,{db,run,el,btn,sel,field,user,peopl
  if(!root.isConnected)return;
  const data=people.map(p=>athleteOverview(p,plans.filter(x=>allowed.has(x.athlete)),sessions.filter(x=>allowed.has(x.athlete)),today));
  status.textContent='Atualizado em '+today.split('-').reverse().join('/')+' · últimos 7 dias; cargas: 30 dias.';
- const metrics=el('div',null,root);metrics.className='metrics';
- for(const [title,value] of [['Alunos cadastrados',data.length],['Com ficha ativa',data.filter(x=>x.active).length],['Personal',data.filter(x=>x.person.modality==='personal').length],['Consultoria',data.filter(x=>x.person.modality==='consultoria').length],['Com pontos para revisar',data.filter(x=>x.flags.length).length]]){const card=el('div',null,metrics);card.className='metric gc-compact-metric';el('strong',String(value),card);el('small',title,card);}
+ if(!compact){const metrics=el('div',null,root);metrics.className='metrics';
+ for(const [title,value] of [['Alunos cadastrados',data.length],['Com ficha ativa',data.filter(x=>x.active).length],['Personal',data.filter(x=>x.person.modality==='personal').length],['Consultoria',data.filter(x=>x.person.modality==='consultoria').length],['Com pontos para revisar',data.filter(x=>x.flags.length).length]]){const card=el('div',null,metrics);card.className='metric gc-compact-metric';el('strong',String(value),card);el('small',title,card);}}
  const queue=el('details',null,root);queue.className='gc-simple-module';el('summary','EM Workflow · fila de revisão do treinador',queue);el('small','Prioridades derivadas dos registros; não são avaliação de risco, inadimplência ou mensagens automáticas.',queue);
  const groups=[['Calendário para revisar',data.filter(x=>x.flags.includes('Calendário incompleto')||x.active>1)],['Fichas sem validade ativa',data.filter(x=>!x.active)],['Fichas próximas do fim',data.filter(x=>x.reviewBy&&x.reviewBy<=shiftDay(today,7))],['Registros de treino para conferir',data.filter(x=>x.missing>0)],['Progressões para revisar',data.filter(x=>x.progress.length>0)]];
  for(const [name,rows] of groups){const section=el('details',null,queue);el('summary',name+' · '+rows.length,section);for(const x of rows){const row=el('div',null,section);el('strong',x.person.name,row);btn(row,'Revisar',()=>show(name.startsWith('Registros')||name.startsWith('Progressões')?'Inteligência':'Prescrição','Todos',x.person.id));}if(!rows.length)el('small','Nenhum registro neste critério.',section);}
- const actions=el('div',null,root);actions.className='actions';
- for(const [label,target] of [['Periodização','Periodização'],['Modo Personal','Performance'],['Nutrição','Nutrição'],['Financeiro','Financeiro'],['Check-ins','Acompanhamento'],['Prescrição','Prescrição']])btn(actions,label,()=>show(target));
+ if(!compact){const actions=el('div',null,root);actions.className='actions';
+ for(const [label,target] of [['Periodização','Periodização'],['Modo Personal','Performance'],['Nutrição','Nutrição'],['Financeiro','Financeiro'],['Check-ins','Acompanhamento'],['Prescrição','Prescrição']])btn(actions,label,()=>show(target));}
  const filter=sel(root,'Acompanhamento',[['priority','Prioridades'],['all','Todos'],['personal','Personal'],['consultoria','Consultoria'],['progress','Progressões observadas'],['renewal','Revisão de fichas em 7 dias']]);
  const search=field(root,'Buscar atleta','search'),list=el('div',null,root);
  function draw(){list.replaceChildren();
