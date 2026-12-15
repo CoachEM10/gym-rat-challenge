@@ -88,7 +88,7 @@ export function replaceSession(draft,day,items,letters){
 }
 export function editSessionType({el,btn,sel,day,current,catalog,level=2,repeated=false,onApply,onRename}){
  const dialog=el('dialog',null,document.body);el('h3','Divisão do treino '+day,dialog);el('small','Escolha uma base para este treino. As outras letras e os dias da semana permanecem iguais.',dialog);
- const pick=sel(dialog,'Ênfase',[['','Selecione'],...sessionTypes.map(x=>[x.id,x.label]),['custom','Personalizado · manter exercícios']]);
+ const pick=sel(dialog,'Ênfase',[['','Selecione'],...sessionTypes.filter(x=>!x.id.endsWith('Priority')).map(x=>[x.id,x.label]),['custom','Personalizado · manter exercícios']]);
  const levelPick=sel(dialog,'Nível',[['1','1 · Iniciante'],['2','2 · Intermediário'],['3','3 · Avançado']]);levelPick.value=String([1,2,3].includes(level)?level:2);
  const preview=el('div',null,dialog);let bindings={},name=null;
  function draw(){preview.replaceChildren();bindings={};name=null;if(pick.value==='custom'){name=el('input',null,preview);name.value=current||'';name.placeholder='Nome do treino';name.setAttribute('aria-label','Nome personalizado');el('small','Altera apenas a identificação, sem modificar os exercícios.',preview);return}if(!pick.value)return;const p=sessionProgram(pick.value,+levelPick.value,day,repeated);const list=el('details',null,preview);el('summary','Conferir exercícios ('+p.items.length+')',list);for(const x of p.items)el('p',exerciseBank[x.key][0]+' · '+x.sets+' séries · '+x.reps,list);
