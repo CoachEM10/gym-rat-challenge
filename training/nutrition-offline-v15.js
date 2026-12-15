@@ -1,4 +1,4 @@
-import {DIET_KEY,openDietOffline,todayPlans,newestRoutines,renderStudentPlan} from './nutrition-ui-v15.js?v=1500';
+import {DIET_KEY,openDietOffline,todayPlans,newestRoutines,renderStudentPlan} from './nutrition-ui-v15.js?v=2500';
 const root=document.querySelector('#app');
 const el=(tag,text,p=root)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;p.append(x);return x};
 const btn=(p,t,fn)=>{const b=el('button',t,p);b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){alert(e.message)}finally{b.disabled=false}};return b};
