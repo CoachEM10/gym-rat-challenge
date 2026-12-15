@@ -30,6 +30,11 @@ export function combinePreview(items,indices,method,id){
  return {...x,combinationId:id,combinationOrder:j+1,combinationSize:count,technique:method,combinationPrevious:{technique:x.technique,instructions:x.instructions,method:x.method},instructions:[x.instructions,note].filter(Boolean).join(' — '),method:method+' — '+note};});
 }
 export function uncombinePreview(items,id){return items.map(x=>{if(x.combinationId!==id)return x;const y={...x,...x.combinationPrevious};for(const k of ['combinationId','combinationOrder','combinationSize','combinationPrevious'])delete y[k];return y})}
+export function combinationIssues(items){
+ const groups=new Map();for(const [i,x] of items.entries())if(x.combinationId){const g=groups.get(x.combinationId)||[];g.push({x,i});groups.set(x.combinationId,g)}
+ const issues=[];for(const g of groups.values()){const first=g[0].x,count=g.length,method=first.technique,names=g.map(v=>v.x.name).join(' + ');if(!combinedMethods.includes(method)||count!==first.combinationSize||(method==='Bi-set'&&count!==2)||(method==='Tri-set'&&count!==3)||(method==='Circuito'&&count<2)||new Set(g.map(v=>v.x.exercise_id)).size!==count||g.some(({x,i},j)=>x.day!==first.day||x.technique!==method||x.combinationOrder!==j+1||x.combinationSize!==count||i!==g[0].i+j||!String(x.method).includes(names)))issues.push('Treino '+first.day+': combinação alterada ou incompleta. Desfaça e refaça a combinação antes de publicar.')}
+ return issues;
+}
 export function renderPreviewEditor(parent,{el,btn,sel,field,items,pool,onChange,opened}){
  const dialog=(title,build)=>{const d=el('dialog',null,document.body);d.className='gc53-editor-dialog';el('h3',title,d);build(d);btn(d,'Cancelar',()=>d.close());d.addEventListener('close',()=>d.remove(),{once:true});d.showModal()};
  const icon=(p,t,label,fn)=>{const b=btn(p,t,fn);b.setAttribute('aria-label',label);b.title=label;b.className='gc53-icon';return b};
