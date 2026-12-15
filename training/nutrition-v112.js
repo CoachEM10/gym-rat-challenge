@@ -1,3 +1,4 @@
+import {renderScience} from './em-science-v33.js?v=3302';
 import {tacoFoods,brazilianLabels,foodMatches} from './brazil-foods-v251.js?v=2510';
 import {renderDailyNutrition,renderMealWeek,auditMeals,compareMeals,nutrientSummary} from './experience-v25.js?v=2500';
 import {renderFoodImport} from './roadmap-v24.js?v=2400';
@@ -74,7 +75,7 @@ function table(p,el,items){const sums=total(items);if(items.some(x=>x.food?.carb
 function textDownload(text,name){const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=globalThis.URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>globalThis.URL.revokeObjectURL(url),2000)}
 function renderPlan(p,el,payload){for(const meal of payload.meals||[]){const card=el('article',null,p);el('h3',meal.name,card);for(const it of meal.items||[]){el('p',it.food.name+' — '+f(it.grams,1)+' g'+(it.amount!=null?' ('+f(it.amount,2)+' '+it.unit+')':''),card);if(it.alternatives?.length)for(const alt of it.alternatives)el('small','Alternativa revisada: '+alt.food.name+' · '+f(alt.grams,1)+' g (ajuste por '+alt.metric+')',card)}table(card,el,meal.items||[])}if(payload.notes)el('p',payload.notes,p);el('small','Responsável: '+payload.author+' · CRN '+payload.crn,p)}
 export async function nutritionPage({db,run,el,btn,field,sel,sec,user,coach,people,selected=null,anamId=null,show}){
- const root=sec(coach?'Dieta e nutrição':'Minha alimentação');root.classList.add('gc-nutrition-root');if(coach)el('small','Escolha uma etapa para começar.',root);
+ const root=sec(coach?'Dieta e nutrição':'Minha alimentação');root.classList.add('gc-nutrition-root');if(coach)renderScience(root,{el,sel,nutritionOnly:true});if(coach)el('small','Escolha uma etapa para começar.',root);
  if(!coach){
  const c=await run(db.from('gc_nutrition_consent').select('allowed').eq('athlete',user.id).maybeSingle());if(!root.isConnected)return;
  const settings=el('details',null,root);el('summary','Privacidade e autorização',settings);const l=el('label',null,settings),ok=el('input',null,l);ok.type='checkbox';ok.style.width='auto';ok.checked=!!c?.allowed;l.append(' Autorizo o uso da anamnese e avaliações pelo profissional habilitado. Posso revogar a autorização.');btn(settings,'Salvar autorização',async()=>{await run(db.from('gc_nutrition_consent').upsert({athlete:user.id,allowed:ok.checked,updated_at:new Date().toISOString()}));if(!ok.checked)localStorage.removeItem(DIET_KEY);el('p','Preferência salva.',settings)});
