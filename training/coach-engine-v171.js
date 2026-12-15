@@ -1,6 +1,7 @@
+import {auditDraft} from './roadmap-v24.js?v=2400';
 /* EM Squad Coach Engine V17.1 — deterministic, no external AI or automatic publishing. */
 import {sessionProgram,exerciseBank,matchExercise,instantiate} from './programs-v16.js?v=1630';
-import {estimateSeconds,analyzePlan} from './prescription-analysis-v17.js?v=1700';
+import {estimateSeconds,analyzePlan} from './prescription-analysis-v17.js?v=2400';
 import {seriesPlan} from './series-v12.js?v=1200';
 const plans={
  glute:{2:['fullGlute','fullGlute'],3:['glute','upperA','post'],4:['glute','upperA','quad','upperB'],5:['glute','upperA','quad','upperB','post'],6:['quad','upperA','post','quad','upperA','post']},
@@ -48,7 +49,7 @@ export function resolveProgram(program,catalog,bindings,excluded=[]){
  const pool=catalog.filter(x=>!excluded.includes(x.id));
  const result=instantiate(program,pool,bindings);
  if(result.missing.length)return {...result,issues:['Vincule exercícios disponíveis antes de carregar.']};
- const issues=[];
+ const issues=auditDraft(result.items,program.week,catalog);
  const durations=[...new Set(result.items.map(x=>x.day))].map(day=>({day,seconds:sessionReserve+result.items.filter(x=>x.day===day).reduce((s,x)=>s+estimateSeconds(x),0)}));
  if(durations.some(x=>x.seconds>program.minutes*60))issues.push('Há sessões acima do limite estimado; revise o tempo antes de carregar.');
  // Do not silently map different exercise roles onto the same exercise within a workout.
@@ -60,7 +61,7 @@ export function renderCoachEngine(parent,{el,btn,sel,field,catalog,onLoad,hasAth
  const focus=sel(panel,'Prioridade',focusOptions),level=sel(panel,'Nível',[['1','Iniciante'],['2','Intermediário'],['3','Avançado']]),frequency=sel(panel,'Frequência',[2,3,4,5,6].map(n=>[String(n),n+' dias por semana'])),time=field(panel,'Tempo disponível por sessão (min)','number','60');level.value='2';frequency.value='5';time.min=15;time.max=120;
  const daybox=el('div',null,panel),checks=days.map((d,i)=>{const l=el('label',null,daybox),c=el('input',null,l);c.type='checkbox';c.style.width='auto';l.append(' '+d);c.checked=weekdaysDefault[5].includes(i);return c});frequency.onchange=()=>{checks.forEach((c,i)=>c.checked=weekdaysDefault[+frequency.value].includes(i));clear()};checks.forEach(c=>c.onchange=()=>{frequency.value=String(checks.filter(x=>x.checked).length);clear()});
  const equipment=el('details',null,panel);el('summary','Equipamentos e exercícios indisponíveis',equipment);el('small','Marque os exercícios que devem ser excluídos. Confirme também cada equivalência antes de carregar.',equipment);
- const exclusions=catalog.map(x=>{const l=el('label',null,equipment),c=el('input',null,l);c.type='checkbox';c.style.width='auto';l.append(' '+x.name+(x.equipment?' · '+x.equipment:''));c.onchange=clear;return {id:x.id,c}});
+ const search=field(equipment,'Buscar exercício ou equipamento','search');const exclusions=catalog.map(x=>{const l=el('label',null,equipment),c=el('input',null,l);c.type='checkbox';c.style.width='auto';l.append(' '+x.name+(x.equipment?' · '+x.equipment:''));c.onchange=clear;return {id:x.id,c,label:l,text:(x.name+' '+(x.equipment||'')).toLowerCase()}});search.oninput=()=>{for(const x of exclusions)x.label.hidden=!x.text.includes(search.value.toLowerCase())};
  const consent=el('label',null,panel),confirmed=el('input',null,consent);confirmed.type='checkbox';confirmed.style.width='auto';consent.append(' Revisei anamnese, aptidão, dores/limitações, equipamentos e adequação para este aluno adulto. Não há impedimento pendente que exija avaliação antes de prescrever.');
  const area=el('div',null,panel);function clear(){area.replaceChildren()}focus.onchange=level.onchange=time.oninput=clear;
  btn(panel,'Gerar sugestão',()=>{if(!hasAthlete())throw Error('Selecione o aluno.');if(!confirmed.checked)throw Error('Revise a avaliação individual antes de gerar.');const available=checks.flatMap((c,i)=>c.checked?[i]:[]),program=designProgram({focus:focus.value,level:+level.value,available,minutes:+time.value}),excluded=exclusions.filter(x=>x.c.checked).map(x=>x.id),pool=catalog.filter(x=>!excluded.includes(x.id));clear();

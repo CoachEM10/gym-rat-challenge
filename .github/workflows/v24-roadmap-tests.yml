@@ -1,0 +1,17 @@
+name: Gym Club V24 roadmap tests
+on:
+  push:
+    branches: [gym-club-v24-roadmap]
+  pull_request:
+    branches: [v6-training]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/v12.test.mjs tests/v13-anamnese.test.mjs tests/v131-simplicidade.test.mjs tests/v14-minimal.test.mjs tests/v141-offline.test.mjs tests/v15-nutrition.test.mjs tests/v151-followup.test.mjs tests/v16-programs.test.mjs tests/v161-workout-order.test.mjs tests/v162-upper.test.mjs tests/v163-flexible-split.test.mjs tests/v17-analysis.test.mjs tests/v171-coach-engine.test.mjs tests/v24-roadmap.test.mjs
