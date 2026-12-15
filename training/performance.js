@@ -1,4 +1,4 @@
-import {renderExerciseTrend} from './personal-tempo-v241.js?v=2410';
+import {renderExerciseTrend,renderTempoGuide} from './personal-tempo-v241.js?v=2420';
 import {watchDrafts} from './session-drafts.js?v=1200';
 import {seriesPlan} from './series-v12.js?v=1200';
 const day=t=>new Date(t).toLocaleDateString('sv-SE'), now=()=>day(Date.now())
@@ -104,7 +104,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  const available=plan?[plan]:mine.filter(p=>p.starts<=now()&&p.ends>=now())
  if(!plan&&available.length){let schedule=box(start,'weekly-session');let wp=available[0],today=new Date(),offset=(today.getDay()+6)%7;let monday=new Date(today);monday.setDate(today.getDate()-offset);let agenda=wp.days[0]?.week||[];for(let i=0;i<7;i++){let dateOf=new Date(monday);dateOf.setDate(monday.getDate()+i);let d=agenda[i];let b=btn(schedule,['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'][i]+' '+dateOf.getDate()+' · '+(d||'—'),()=>open(id,wp,d,month));if(!d||d==='Descanso')b.disabled=true;if(i===offset)b.setAttribute('aria-current','date')}}
 
- let count=0
+ const personalGuides=[];let count=0
  for(let p of available){
  const items=p.days.filter(x=>!x.phaseStart||(x.phaseStart<=now()&&x.phaseEnd>=now()))
  const todayLetter=p.days.find(x=>Array.isArray(x.week))?.week?.[(new Date().getDay()+6)%7];const ordered=[...new Set(items.map(x=>x.day))].sort((a,b)=>Number(b===todayLetter)-Number(a===todayLetter));if(personal&&!letter&&(!todayLetter||todayLetter==='Descanso'||!ordered.includes(todayLetter)))el('small','Sem treino previsto para hoje nesta ficha. Você pode consultar os outros treinos.',start);
@@ -116,9 +116,10 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  if(previous){let report=group(a,'Treino anterior · '+date(previous.performed_at));report.className='previous-workout';report.open=!personal;el('p',fmt(total([previous]).volume)+' kg de volume válido',report);for(let x of previous.sets||[])el('small',x.name+' · '+(x.kind==='cardio'?Math.round(x.seconds/60)+' min':x.reps+' reps × '+x.kg+' kg'),box(report,'history-line'));}
 
  for(let x of items.filter(x=>x.day===d)){
- el('h3',x.name,a);el('small',x.kind==='cardio'?'Cardio':x.sets+' × '+x.reps+' · RIR '+(x.rir??'—')+' '+target(x,history),a);if(personal&&x.kind!=='cardio')renderExerciseTrend(a,{el,btn,sel,history,exercise:x})
+ el('h3',x.name,a);el('small',x.kind==='cardio'?'Cardio':x.sets+' × '+x.reps+' · RIR '+(x.rir??'—')+' '+target(x,history),a);if(personal&&x.kind!=='cardio'){renderExerciseTrend(a,{el,btn,sel,history,exercise:x});let guide;guide=renderTempoGuide(a,{el,btn,field,sel,exercise:x,onStart:()=>{for(const other of personalGuides)if(other!==guide)other.pause()}});personalGuides.push(guide)}
  }
  action(a,'Iniciar treino '+d,()=>{
+ for(const guide of personalGuides)guide.pause();
  if(!check&&!confirm('Iniciar sem registrar a disposição de hoje?'))return
  return execute(p,d,{id,history,name,open:again,media:parent=>media(parent),data:{mode,goal:goal.value,day:d,check:check||null}})
  })
