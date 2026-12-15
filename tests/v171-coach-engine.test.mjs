@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {spawnSync} from 'node:child_process';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const uri=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
-const series=uri(read('training/series-v12.js')),programs=uri(read('training/programs-v16.js')),analysis=uri(read('training/prescription-analysis-v17.js').replace('./series-v12.js?v=1200',series).replace('./roadmap-v24.js?v=2400','data:text/javascript;base64,'+Buffer.from(read('training/roadmap-v24.js')).toString('base64')));
+const series=uri(read('training/series-v12.js')),programs=uri(read('training/programs-v16.js')),analysis=uri(read('training/prescription-analysis-v17.js').replace('./em-tools-v40.js?v=4000','data:text/javascript;base64,'+Buffer.from(read('training/em-tools-v40.js')).toString('base64')).replace('./series-v12.js?v=1200',series).replace('./roadmap-v24.js?v=2400','data:text/javascript;base64,'+Buffer.from(read('training/roadmap-v24.js')).toString('base64')));
 const {exerciseBank}=await import(programs);
 const {designProgram,resolveProgram}=await import(uri(read('training/coach-engine-v171.js').replace('./programs-v16.js?v=1630',programs).replace('./prescription-analysis-v17.js?v=2400',analysis).replace('./series-v12.js?v=1200',series).replace('./roadmap-v24.js?v=2400','data:text/javascript;base64,'+Buffer.from(read('training/roadmap-v24.js')).toString('base64'))));
 const catalog=Object.entries(exerciseBank).map(([id,names])=>({id,name:names[0]}));
