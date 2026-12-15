@@ -42,3 +42,10 @@ O treinador recusou a criação de ambiente de homologação pago e não autoriz
 
 ## EM Science — ampliação científica V33 Free
 13 referências adicionais com área, desenho, link, resumo e limitação: IUSCA/Schoenfeld 2021, volume 2017, frequência 2019, Pelland 2026, ISSN timing 2017, Schoenfeld proteína timing 2013, JAMA 2024, ACSM/AND/DC 2016, Hargreaves/Spriet 2020 e 2018, ISSN creatina e proteína 2017, IOC REDs 2023. Biblioteca de consulta do treinador e biblioteca filtrada na nutrição. O motor local incorpora critérios de volume, frequência e contagem fracionada. Referências não substituem avaliação nem são revisão exaustiva, e estudos mecanísticos não são prescrição clínica. Mantém API externa desativada e nenhuma nova contratação.
+
+## V40 — integração científica local (candidata, 15/12/2026)
+- V33.1: refinamento de foco, leitura, quebra de texto e botões nas telas científicas; não é redesign integral. Sem publicação de produção nesta etapa.
+- V34: revisão de distribuição direta e ponderada, frequência, músculos não classificados e dias sobrepostos. Referência de Schoenfeld/IUSCA sem impor metas universais.
+- V35: horários das refeições em relação ao início do treino (inclusive rotinas que cruzam meia-noite), cobertura de nutrientes e cálculo de disponibilidade energética somente no fluxo profissional ativo. Sem diagnóstico, limiar automático ou alteração alimentar.
+- V36–39: execução comparável baseada em snapshots, identificação de registros insuficientes, filas de revisão por treinador e navegação individual. Não cruza automaticamente dados nutricionais privados nem atribui causalidade à recuperação ou alimentação; não automatiza mensagens ou contratos.
+- V40: módulo integrado e testes sintéticos de regressão e interface. Mantém modo local gratuito, API externa desligada e sem novas migrações ou serviços pagos. Liberação depende de validação autenticada real, verificação das políticas e teste de produção/rollback. Nenhuma promessa de custo zero fora das franquias existentes.
