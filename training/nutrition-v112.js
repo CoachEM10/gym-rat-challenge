@@ -1,6 +1,6 @@
 import {renderNutritionReview} from './em-tools-v40.js?v=4000';
 import {renderAdvancedNutrition} from './em-nutrition-v70.js?v=7000';
-import {renderClinicalReview} from './em-clinical-nutrition-v101.js?v=10100';
+import {renderClinicalReview} from './em-clinical-nutrition-v101.js?v=10101';
 import {renderScience} from './em-science-v33.js?v=3302';
 import {tacoFoods,brazilianLabels,foodMatches} from './brazil-foods-v251.js?v=2510';
 import {renderDailyNutrition,renderMealWeek,auditMeals,compareMeals,nutrientSummary} from './experience-v25.js?v=2500';
