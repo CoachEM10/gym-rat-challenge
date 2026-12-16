@@ -75,3 +75,52 @@
  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-editor details {scroll-margin-top:210px}
  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macrobar:has(.gc-nutrition-macro-details[open]) {position:relative;top:0}
 }
+
+/* V140.1 — energy calculator, scoped to nutrition, responsive in both themes. */
+@media screen {
+ html[data-gc-theme] .gc-nutrition-root .gc-energy-calculator{padding:14px;min-width:0;color:var(--gc-text)}
+ html[data-gc-theme] .gc-energy-calculator > summary{font-size:16px!important;font-weight:750!important}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-intro{font-size:14px;line-height:1.5;margin:12px 0;color:var(--gc-text)}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px 14px;margin:10px 0;min-width:0}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-field{min-width:0}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-field label{display:block;font-size:14px!important;font-weight:650;color:var(--gc-text)!important;margin:0 0 4px}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-field :is(input,select){width:100%;min-height:44px;font-size:16px!important;box-sizing:border-box;margin:0 0 4px}
+ html[data-gc-theme] .gc-energy-calculator small{font-size:13px!important;line-height:1.45;color:var(--gc-text)!important;display:block;overflow-wrap:anywhere}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-advanced{padding:10px 12px;background:transparent!important;border:1px solid var(--gc-border)!important;border-radius:9px;margin:12px 0}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-advanced > summary{font-size:14px!important;color:var(--gc-text)!important}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-calculate{display:block;min-height:44px;width:100%;max-width:100%;font-size:16px!important;font-weight:700!important;margin:12px 0;background:var(--gc-wine)!important;color:white!important}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-output:not(:empty){border-top:1px solid var(--gc-border);padding-top:14px;margin-top:16px}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-hint{font-size:13px;line-height:1.45;color:var(--gc-text)!important;margin:10px 0}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-card{display:flex;flex-direction:column;gap:8px;justify-content:space-between;min-width:0;border:1px solid var(--gc-border);border-radius:12px;background:var(--gc-card);padding:15px;overflow-wrap:anywhere}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-card > span{font-size:14px;font-weight:700;line-height:1.25;color:var(--gc-text)}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-card .gc-energy-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 6px}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-value strong{font-variant-numeric:tabular-nums;font-size:clamp(24px,2.6vw,38px);font-weight:800;line-height:1.15;color:var(--gc-text)}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-value span{font-weight:650;font-size:13px;line-height:1.3;color:var(--gc-text)}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-total{background:#673642!important;border-color:#673642!important}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-total :is(strong,span,small){color:#fff!important}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-formula{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:7px 12px;font-variant-numeric:tabular-nums;font-size:16px;font-weight:650;margin:13px 0;padding:10px;background:var(--gc-card);border:1px solid var(--gc-border);border-radius:9px}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-formula strong{font-size:19px;color:var(--gc-text)}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-visual{margin:14px 0;padding:14px;background:var(--gc-card);border:1px solid var(--gc-border);border-radius:11px}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-visual h4{font-size:16px;margin:0 0 12px;color:var(--gc-text)}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-bar{height:24px;display:flex;overflow:hidden;border-radius:7px;background:var(--gc-border)}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-segment.rest{background:#783f49}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-segment.extra{background:#d6b887}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-legend{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-legend > div{display:flex;flex-direction:column;min-width:0;padding-left:9px;border-left:4px solid #783f49;gap:3px}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-legend > .gc-energy-legend-extra{border-color:#d6b887}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-legend span{font-size:13px;line-height:1.4}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-legend strong{font-size:16px;font-variant-numeric:tabular-nums;line-height:1.4}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-comparison-row{border-bottom:1px solid var(--gc-border);padding:9px 0}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-comparison-row:last-child{border:0}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-comparison-row > div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;font-size:14px;line-height:1.45}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-comparison-row.selected > div{font-weight:750}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-comparison-row progress{height:10px;width:100%;margin-top:7px;accent-color:#783f49}
+}
+@media screen and (max-width:620px){
+ html[data-gc-theme] .gc-nutrition-root .gc-energy-calculator{padding:10px}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-total{grid-column:1/-1}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-card{padding:11px}
+ html[data-gc-theme] .gc-energy-calculator .gc-energy-legend{grid-template-columns:1fr}
+}
