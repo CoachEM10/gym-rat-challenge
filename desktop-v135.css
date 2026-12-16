@@ -25,7 +25,7 @@
     padding:10px 6px 12px!important; margin:0; background:transparent!important;
     border:0!important; border-radius:0; box-shadow:none!important;
   }
-  html[data-gc-theme] body:has(>aside>#nav) .club-logo picture {display:block;line-height:0}
+  html[data-gc-theme] body:has(>aside>#nav) .club-logo picture {display:block;line-height:0;padding:8px;border-radius:9px;background:#131013;}
   html[data-gc-theme] body:has(>aside>#nav) .club-logo img {
     display:block; width:88px!important; height:43px!important; max-width:100%;
     object-fit:contain; border:0!important; border-radius:0; margin:0;
@@ -117,7 +117,7 @@
     background:var(--gc-desktop-bg)!important; color:var(--gc-text)!important;
     border:1px solid var(--gc-desktop-line)!important; border-radius:11px;
     min-height:88px; padding:15px; gap:12px; box-shadow:none!important;
-    transition:background .16s,border-color .16s;
+    transition:border-color .16s;
   }
   html[data-gc-theme] body:has(>aside>#nav) main .gc-central-hero .gc-access-card:hover {
     background:var(--gc-desktop-hover)!important; border-color:#a35969!important; outline:none;
