@@ -54,3 +54,24 @@
   html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabpanel > details:not([open]) {padding-block:4px}
 }
 @media screen and (prefers-reduced-motion:reduce) {html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabbar > button {transition:none}}
+
+/* One continuous professional editor; auxiliary sections are collapsed. */
+@media screen {
+ html[data-gc-theme] .gc-nutrition-root .gc-nutrition-unified {min-width:0;display:block}
+ html[data-gc-theme] .gc-nutrition-root .gc-nutrition-unified > details,
+ html[data-gc-theme] .gc-nutrition-root .gc-nutrition-editor > details {margin:0 0 10px;padding:10px 12px;border:1px solid var(--gc-desktop-line,var(--gc-border))!important;border-radius:10px;background:var(--gc-desktop-surface,var(--gc-card))!important;scroll-margin-top:50px}
+ html[data-gc-theme] .gc-nutrition-root .gc-nutrition-editor > details:not([open]),
+ html[data-gc-theme] .gc-nutrition-root .gc-nutrition-unified > details:not([open]) {padding-block:4px}
+ html[data-gc-theme] .gc-nutrition-root .gc-nutrition-unified details > summary {font-size:13px;font-weight:650;line-height:1.4}
+ html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macro-status {grid-column:1/-1;font-size:12px;font-weight:650}
+ html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macro-details {grid-column:1/-1;margin:0;padding:3px 6px;background:transparent!important;max-height:185px;overflow:auto}
+ html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macro-details > summary {font-size:11px;min-height:0;padding:3px 0;cursor:pointer}
+ html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macro-details > small {display:block;font-size:11px;margin:3px 0}
+ html[data-gc-theme] .gc-nutrition-root .gc-nutrition-live {padding:8px;margin:8px 0;border:1px solid var(--gc-desktop-line,var(--gc-border));border-radius:8px;line-height:1.4}
+ html[data-gc-theme] .gc-nutrition-root .gc-nutrition-live strong {display:block;font-size:13px;margin-top:3px;overflow-wrap:anywhere}
+ html[data-gc-theme] .gc-nutrition-root .gc-nutrition-live small {font-size:11px;display:block}
+}
+@media screen and (min-width:851px){
+ html[data-gc-theme] .gc-nutrition-root .gc-nutrition-editor details {scroll-margin-top:210px}
+ html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macrobar:has(.gc-nutrition-macro-details[open]) {position:relative;top:0}
+}
