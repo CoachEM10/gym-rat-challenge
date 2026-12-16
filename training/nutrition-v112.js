@@ -300,7 +300,7 @@ export async function nutritionPage({db,run,el,btn,field,sel,sec,user,coach,peop
  gest.addEventListener('change',()=>{if(authorized&&snapshot?.anam_id)prepareImportedEnergy()});
  function prepareImportedEnergy(){
    if(!authorized||!snapshot?.anam_id)return;
-   try{if(!calc)calculateEnergy();importEnergyNotice.hidden=false;importEnergyNotice.textContent='TMB calculada com os dados da anamnese. Escolha o fator de atividade.';energyData.open=false}
+   try{if(!calc)calculateEnergy();importEnergyNotice.hidden=false;importEnergyNotice.textContent=getEstimate===null?'TMB calculada com os dados da anamnese. Escolha o fator de atividade.':'Gasto calculado com os dados da anamnese.';energyData.open=false;safetyBox.open=false}
    catch(e){importEnergyNotice.hidden=false;importEnergyNotice.textContent=gest.value!=='no'?'Confira a verificação de saúde para calcular a TMB.':'Confira os dados da anamnese para calcular a TMB.';if(gest.value!=='no')safetyBox.open=true;else energyData.open=true}
  }
  function calculateEnergy(){
@@ -340,7 +340,7 @@ export async function nutritionPage({db,run,el,btn,field,sel,sec,user,coach,peop
    }else el('p','Selecione o fator de atividade para visualizar o gasto total.',board).className='gc-energy-hint';
    const max=Math.max(1,...calc.values.map(x=>x.kcal));
    for(const item of calc.values){const row=el('div',null,comparisonRows);row.className='gc-energy-comparison-row'+(item.id===method.value?' selected':'');const top=el('div',null,row);el('span',item.name+(item.id===method.value?' · selecionada':''),top);el('strong',f(item.kcal,0)+' kcal/dia',top);const p=el('progress',null,row);p.max=max;p.value=item.kcal;p.setAttribute('aria-label',item.name+': '+f(item.kcal,0)+' kcal por dia')}
-   transfer.disabled=getEstimate===null;
+   transfer.disabled=getEstimate===null;if(authorized&&snapshot?.anam_id&&!importEnergyNotice.hidden)importEnergyNotice.textContent=getEstimate===null?'TMB calculada com os dados da anamnese. Escolha o fator de atividade.':'Gasto calculado com os dados da anamnese.';
   }
   method.onchange=factor.onchange=customFactor.oninput=update;update();
   el('small','PAL 1,40–1,69: leve; 1,70–1,99: moderada; 2,00–2,40: elevada. Faixas populacionais FAO/OMS/UNU. O resultado é uma estimativa, não uma meta de ingestão nem uma prescrição automática.',comparison);

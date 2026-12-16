@@ -132,7 +132,7 @@ try{browser=await chromium.launch({headless:true});
      await energy.getByLabel('Fator de atividade (PAL)',{exact:true}).selectOption('custom');assert.ok(await energy.getByLabel('Fator personalizado',{exact:true}).isVisible());
      await energy.getByLabel('Fator personalizado',{exact:true}).fill('1.75');assert.ok(await energy.locator('.gc-energy-visual').isVisible());await energy.getByRole('button',{name:'Usar GET como referência no editor'}).click();
      const model=editor.locator('.gc-diet-model'),objective=editor.locator('.gc-diet-objective'),goals=editor.locator('.gc-diet-macro-goals');
-     assert.ok(await model.evaluate(e=>e.open));assert.equal(await model.getByLabel('Rotina a considerar',{exact:true}).inputValue(),'shift');assert.ok(await goals.evaluate(e=>e.open));assert.match(await objective.locator('.gc-diet-reference').innerText(),/GET estimado:/);
+     assert.ok(await model.evaluate(e=>e.open));assert.equal(await model.getByLabel('Rotina a considerar',{exact:true}).inputValue(),'shift');assert.ok(await goals.evaluate(e=>e.open));assert.match(await objective.locator('.gc-diet-reference[role=status]').innerText(),/GET estimado:/);
      const kcal=objective.getByLabel('Meta diária de energia definida pelo nutricionista (kcal)',{exact:true});assert.ok(Number(await kcal.inputValue())>0);await kcal.fill('2000');
      const sliders=goals.locator('input[type=range]');assert.equal(await sliders.count(),3);assert.ok(await goals.locator('.gc-macro-pie').isVisible());
      const vals=async()=>sliders.evaluateAll(es=>es.map(x=>Number(x.value)));
