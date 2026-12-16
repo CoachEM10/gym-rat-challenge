@@ -136,7 +136,7 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
    if(plan)btn(panel,'Treino de hoje · '+plannedWorkout(plan,today),()=>perf(user.id,plan,plannedWorkout(plan,today)));
    const limit=new Date(today);limit.setDate(limit.getDate()+7);
    for(const p of plans.filter(x=>x.athlete===user.id&&x.ends>=localDay(today)&&x.ends<=localDay(limit)))el('p','Ficha vence em '+new Date(p.ends+'T12:00').toLocaleDateString('pt-BR'),panel);
-   const reviews=await run(db.from('gc_followup').select('created_at').eq('athlete',user.id).eq('kind','review').gte('created_at',new Date(Date.now()-7*86400000).toISOString()).limit(1));
+   const {renderReminders,dayLocal}=await import('./nexus-upgrades-v140.js?v=14000');const {todayPlans}=await import('./nutrition-ui-v15.js?v=2500');if(!panel.isConnected)return;renderReminders(panel,{db,run,el,btn,user,show,todayPlans,workoutDue:!!plan&&!sessions.some(r=>r.athlete===user.id&&Number.isFinite(Date.parse(r.performed_at))&&dayLocal(new Date(r.performed_at))===dayLocal())});const reviews=await run(db.from('gc_followup').select('created_at').eq('athlete',user.id).eq('kind','review').gte('created_at',new Date(Date.now()-7*86400000).toISOString()).limit(1));
    if(reviews.length)btn(panel,'Orientação recente do treinador',()=>show('Performance'));
   }
   el('small','Alertas internos atualizados ao abrir a Central.',panel);

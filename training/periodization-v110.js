@@ -25,16 +25,16 @@ export function calendarPage({el,btn,sel,sec,people,plans,show,selected}){
 export function draftStore(id,athlete=null){const legacy='gymclub-prescription-v110:'+id,key=athlete?legacy+':'+athlete:legacy;return {load(){try{const own=JSON.parse(localStorage.getItem(key)||'null');if(own)return own;if(athlete){const old=JSON.parse(localStorage.getItem(legacy)||'null');if(old?.athlete===athlete)return old}return null}catch{return null}},save(value){try{if(athlete&&value.athlete!==athlete)return false;localStorage.setItem(key,JSON.stringify({...value,updatedAt:Date.now()}));if(athlete){const old=JSON.parse(localStorage.getItem(legacy)||'null');if(old?.athlete===athlete)localStorage.removeItem(legacy)}return true}catch{return false}},clear(){try{localStorage.removeItem(key);if(athlete){const old=JSON.parse(localStorage.getItem(legacy)||'null');if(old?.athlete===athlete)localStorage.removeItem(legacy)}}catch{}}}}
 
 export async function messagesPage({db,run,el,btn,sel,sec,user,coach,people,selected,show}){
- const root=sec(coach?'Feedbacks e mensagens':'Mensagens');el('small','Conversa privada. Não é canal de urgência.',root);
+ const {renderBroadcast,noticeKinds}=await import('./nexus-upgrades-v140.js?v=14000');const root=sec(coach?'Feedbacks e mensagens':'Mensagens');el('small','Conversa privada. Não é canal de urgência.',root);
  const pick=coach?sel(root,'Aluno',[['','Selecione'],...people.map(p=>[p.id,p.name])]):null;if(pick&&people.some(p=>p.id===selected))pick.value=selected;
  if(coach&&show){const followup=el('div',null,root);followup.className='gc-feedback-links';btn(followup,'Consultar check-ins',()=>show('Acompanhamento','Todos',pick.value||null));btn(followup,'Consultar evolução',()=>show('Inteligência','Todos',pick.value||null))}
- const area=el('div',null,root);let generation=0,channel=null,poll=null,observer=null;
+ if(coach&&!selected)renderBroadcast(root,{db,run,el,btn,sel,people});const area=el('div',null,root);let generation=0,channel=null,poll=null,observer=null;
  function detach(){if(channel){db.removeChannel(channel);channel=null}clearInterval(poll);}
  observer=new MutationObserver(()=>{if(!root.isConnected){detach();observer.disconnect()}});observer.observe(document.body,{childList:true,subtree:true});
  async function open(){
   detach();const token=++generation,id=coach?pick.value:user.id;area.replaceChildren();if(!id){if(coach)el('p','Selecione o aluno para escrever um feedback ou consultar a conversa.',area);return;}
   const status=el('small','Carregando conversa…',area),list=el('div',null,area);list.className='gc-msg-list';
-  const kinds={'weekly':['Feedback semanal','Evolução da semana, frequência, pontos positivos e próximos passos.'],'fortnightly':['Feedback quinzenal','Evolução nos últimos 15 dias, dificuldades, ajustes e metas para a próxima quinzena.'],'training':['Feedback de troca de treino','Explique a mudança de ficha, objetivo do novo bloco e orientações para execução.']};
+  const kinds={...noticeKinds,'weekly':['Feedback semanal','Evolução da semana, frequência, pontos positivos e próximos passos.'],'fortnightly':['Feedback quinzenal','Evolução nos últimos 15 dias, dificuldades, ajustes e metas para a próxima quinzena.'],'training':['Feedback de troca de treino','Explique a mudança de ficha, objetivo do novo bloco e orientações para execução.']};
  const compose=el('div',null,area);compose.className='gc-feedback-compose';const type=coach?sel(compose,'Tipo de feedback',[['','Mensagem livre'],...Object.entries(kinds).map(([k,v])=>[k,v[0]])]):null;
  const input=el('textarea',null,compose);input.maxLength=2000;input.placeholder='Escreva sua mensagem';input.setAttribute('aria-label','Mensagem');let busy=false,again=false,last='';
   const active=()=>token===generation&&root.isConnected;
@@ -44,7 +44,7 @@ export async function messagesPage({db,run,el,btn,sel,sec,user,coach,people,sele
    status.textContent='Conversa atualizada';
   }catch{if(active())status.textContent='Conexão indisponível. Tentaremos atualizar novamente.'}finally{busy=false;if(again&&active()){again=false;refresh()}}}
   let sending=false;const send=btn(compose,'Enviar',async()=>{if(sending||!active())return;const message=input.value.trim();if(!message)throw Error('Escreva uma mensagem.');const kind=type?kinds[type.value]:null;const body=kind?kind[0]+'\n\n'+message:message;if(body.length>2000)throw Error('O texto completo deve ter até 2.000 caracteres.');sending=true;try{await run(db.from('gc_messages').insert({athlete:id,body}));if(active()&&input.value.trim()===message)input.value='';await refresh()}finally{sending=false}});
- if(type)type.onchange=()=>{const kind=kinds[type.value];input.placeholder=kind?kind[1]:'Escreva sua mensagem';input.maxLength=kind?2000-kind[0].length-2:2000;send.textContent=kind?'Enviar feedback':'Enviar';};
+ if(type)type.onchange=()=>{const kind=kinds[type.value];input.placeholder=kind?kind[1]:'Escreva sua mensagem';input.maxLength=kind?2000-kind[0].length-2:2000;send.textContent=noticeKinds[type.value]?'Enviar aviso':kind?'Enviar feedback':'Enviar';};
   btn(area,'Atualizar mensagens',refresh);
   channel=db.channel('gc-msg-'+crypto.randomUUID()).on('postgres_changes',{event:'INSERT',schema:'public',table:'gc_messages',filter:'athlete=eq.'+id},refresh).subscribe();
   poll=setInterval(refresh,12000);await refresh();
