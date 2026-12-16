@@ -4288,14 +4288,6 @@ premium = async function(season){
 
   avatar.innerHTML = avatarIcon;
 
-  const logo = document.createElement('img');
-
-  logo.className = 'club-photo-banner';
-
-  logo.src = '/EM_Squad_original_4K.png';
-
-  logo.alt = 'Equipe EM SQUAD';
-
   const bell = document.createElement('button');
 
   bell.type = 'button';
@@ -4316,7 +4308,7 @@ premium = async function(season){
     </svg>
   `;
 
-  const controls = document.createElement('div'); controls.className='club-header-controls'; controls.append(avatar,bell); header.append(logo,controls);
+  const controls = document.createElement('div'); controls.className='club-header-controls'; controls.append(avatar,bell); header.append(controls);
 
   root.before(header);
 
@@ -6532,7 +6524,7 @@ premium = async function(season){
    const removeReadyListener=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener('message',onCentralReady);removeReadyListener.disconnect()}});
    removeReadyListener.observe(root,{childList:true});
    const toggle=active=>{document.body.classList.toggle('club-central-mode',active);document.body.classList.toggle('club-challenge-mode',!active);for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none';if(active)fitFrame()};
-   training.onclick=()=>{const cycleLink=new URLSearchParams(location.search).get('acompanhamento')==='1';history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=2510&desktop=13502&mode='+(profile.coach?'coach':'athlete')+(cycleLink?'&view=checkin':'');toggle(true)};
+   training.onclick=()=>{const cycleLink=new URLSearchParams(location.search).get('acompanhamento')==='1';history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=2510&desktop=13503&mode='+(profile.coach?'coach':'athlete')+(cycleLink?'&view=checkin':'');toggle(true)};
    challenge.onclick=async()=>{
      if(document.body.classList.contains('club-challenge-mode'))return;
      history.replaceState(null,'','/?module=challenge');
@@ -6564,11 +6556,11 @@ premium = async function(season){
 
 {const s=document.createElement('style');s.textContent='#gym-premium-header{display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:12px!important;padding:12px 18px!important}#gym-premium-header[hidden]{display:none!important}#gym-premium-header .gym-notification-badge{background:#e9a5b6!important;color:#51232e!important;border-color:#f7f3ed!important}#club-profile-menu{left:auto!important;right:12px!important}';document.head.append(s);}
 
-/* Approved EM SQUAD photographic header */
-{const style=document.createElement('style');style.textContent=`#gym-premium-header:not([hidden]){display:block!important;width:100%!important;max-width:none!important;padding:0!important;margin:0 auto 16px!important;border:0!important;position:relative!important;background:#000!important;border-radius:12px;overflow:visible!important}#gym-premium-header .club-photo-banner{display:block!important;width:100%!important;height:auto!important;max-width:none!important;object-fit:contain;border-radius:12px}#gym-premium-header .club-header-controls{position:absolute;top:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:2}#gym-premium-header .club-header-controls>button{flex:none;background:#783f49!important;color:#fff!important;border:1px solid #e9a5b6!important}body.gym-header-active .club-brand{display:none!important}#gym-premium-header[hidden]{display:none!important}@media(max-width:600px){#gym-premium-header .club-header-controls{top:6px;right:6px;gap:5px}#gym-premium-header .club-header-controls>button{width:32px!important;height:32px!important}#gym-premium-header .club-header-controls svg{width:18px;height:18px}}`;document.head.append(style);}
+/* Compact account toolbar — no promotional photograph. */
+{const style=document.createElement('style');style.textContent=`html[data-gc-theme] body #gym-premium-header:not([hidden]){display:flex!important;justify-content:flex-end!important;align-items:center!important;width:100%!important;max-width:none!important;min-height:44px;padding:3px 6px!important;margin:0 auto 6px!important;border:0!important;position:relative!important;background:var(--gc-bg)!important;box-sizing:border-box;overflow:visible!important}#gym-premium-header .club-header-controls{position:static!important;display:flex!important;gap:8px;align-items:center;z-index:2}#gym-premium-header .club-header-controls>button{flex:none;background:#783f49!important;color:#fff!important;border:1px solid #783f49!important;min-height:36px;width:36px;height:36px;border-radius:8px!important}body.gym-header-active .club-brand{display:none!important}#gym-premium-header[hidden]{display:none!important}@media(max-width:600px){#gym-premium-header .club-header-controls{gap:5px}#gym-premium-header .club-header-controls svg{width:18px;height:18px}}`;document.head.append(style);}
 
 /* Fit mobile training to visible space instead of a fixed minimum of 480px. */
-{const style=document.createElement('style');style.textContent='@media(max-width:850px){body.club-central-mode{padding:8px 10px 0!important}body.club-central-mode #app>iframe{height:var(--gc-frame-height,calc(100dvh - 180px))!important;min-height:180px!important;max-width:100%!important;vertical-align:top}body.club-central-mode #gym-premium-header:not([hidden]){margin-bottom:6px!important}body.club-central-mode #gym-premium-header .club-photo-banner{max-height:110px!important;object-fit:contain!important}body.club-central-mode #club-install-slot{margin:0!important}body.club-central-mode #gym-install{margin:4px auto!important;padding:7px 18px!important;min-height:36px!important}}';document.head.append(style);}
+{const style=document.createElement('style');style.textContent='@media(max-width:850px){body.club-central-mode{padding:8px 10px 0!important}body.club-central-mode #app>iframe{height:var(--gc-frame-height,calc(100dvh - 180px))!important;min-height:180px!important;max-width:100%!important;vertical-align:top}body.club-central-mode #gym-premium-header:not([hidden]){margin-bottom:6px!important}body.club-central-mode #club-install-slot{margin:0!important}body.club-central-mode #gym-install{margin:4px auto!important;padding:7px 18px!important;min-height:36px!important}}';document.head.append(style);}
 
 /* Keep the password recovery form independent of the legacy challenge/login decoration. */
 {const style=document.createElement('style');style.textContent='body.gym-recovery-mode #gym-bottom-nav,body.gym-recovery-mode #gym-premium-header{display:none!important}body.gym-recovery-mode #app{max-width:420px!important;margin:0 auto!important}#app .gc-recovery-panel{padding:18px!important;border:1px solid #783f49!important;border-radius:14px!important}#app .gc-recovery-panel button{background:#783f49!important;color:#fff!important;border:1px solid #783f49!important;min-height:44px!important;width:100%!important}#app .gc-recovery-panel input{min-height:44px!important;width:100%!important}#app .gc-recovery-panel [role=status]{font-size:13px;line-height:1.5}';document.head.append(style);}
