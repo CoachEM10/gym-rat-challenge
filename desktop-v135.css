@@ -1,4 +1,4 @@
-/* Gym Club V135 — desktop-only visual refinement. Existing mobile and print layouts are unchanged. */
+/* Gym Club V135 — compact fixed desktop workspace. Mobile and print layouts are unchanged. */
 @media screen and (min-width:851px) {
   html[data-gc-theme=dark] {
     --gc-desktop-bg:#0c0c0e; --gc-desktop-surface:#151417; --gc-desktop-nav:#101012;
@@ -11,46 +11,48 @@
     --gc-desktop-accent:#783f49;
   }
   html[data-gc-theme] body:has(>aside>#nav) {
-    display:grid; grid-template-columns:clamp(218px,19vw,250px) minmax(0,1fr);
-    font:400 15px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+    --gc-desktop-sidebar-width:clamp(188px,17vw,218px);
+    display:grid; grid-template-columns:var(--gc-desktop-sidebar-width) minmax(0,1fr);
+    font:400 13.5px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;
     background:var(--gc-desktop-bg)!important;
   }
   html[data-gc-theme] body:has(>aside>#nav) > aside {
-    position:sticky; top:0; height:100dvh; padding:18px 14px 24px;
-    overflow:auto; scrollbar-width:thin; background:var(--gc-desktop-nav)!important;
+    position:fixed!important; inset:0 auto 0 0; width:var(--gc-desktop-sidebar-width); height:100dvh!important;
+    margin:0; padding:12px 10px 20px; z-index:15; box-sizing:border-box;
+    overflow-y:auto!important; overflow-x:hidden!important; overscroll-behavior-y:contain; scrollbar-width:thin; background:var(--gc-desktop-nav)!important;
     border:0!important; border-right:1px solid var(--gc-desktop-line)!important;
   }
   html[data-gc-theme] body:has(>aside>#nav) .club-logo {
-    display:flex; flex-direction:column; align-items:center; gap:5px;
-    padding:10px 6px 12px!important; margin:0; background:transparent!important;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    padding:6px 4px 8px!important; margin:0; background:transparent!important;
     border:0!important; border-radius:0; box-shadow:none!important;
   }
-  html[data-gc-theme] body:has(>aside>#nav) .club-logo picture {display:block;line-height:0;padding:8px;border-radius:9px;background:#131013;}
+  html[data-gc-theme] body:has(>aside>#nav) .club-logo picture {display:block;line-height:0;padding:6px;border-radius:8px;background:#131013;}
   html[data-gc-theme] body:has(>aside>#nav) .club-logo img {
-    display:block; width:88px!important; height:43px!important; max-width:100%;
+    display:block; width:76px!important; height:37px!important; max-width:100%;
     object-fit:contain; border:0!important; border-radius:0; margin:0;
   }
   html[data-gc-theme] body:has(>aside>#nav) .club-logo strong {
-    font:700 20px/1.2 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif!important;
-    letter-spacing:1.6px; font-style:normal; text-align:center;
+    font:700 17px/1.2 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif!important;
+    letter-spacing:1.3px; font-style:normal; text-align:center;
   }
   html[data-gc-theme] body:has(>aside>#nav) .club-logo small {
-    display:block; margin:0; font-size:10px; font-weight:500; line-height:1.5; letter-spacing:.8px;
+    display:block; margin:0; font-size:9px; font-weight:500; line-height:1.4; letter-spacing:.6px;
   }
   html[data-gc-theme] body:has(>aside>#nav) .build-label {
-    font-size:11px; line-height:1.4; font-weight:400; padding:2px 0 16px; margin-bottom:8px;
+    font-size:10px; line-height:1.4; font-weight:400; padding:2px 0 10px; margin-bottom:5px;
     border-bottom:1px solid var(--gc-desktop-line);
   }
   html[data-gc-theme] body:has(>aside>#nav) #nav {
-    display:grid; gap:5px; margin:0; padding:0; background:transparent!important;
+    display:grid; gap:3px; margin:0; padding:0; background:transparent!important;
   }
   html[data-gc-theme] body:has(>aside>#nav) #nav .more-menu.gc-grouped-menu {
-    max-height:none!important; overflow:visible!important; padding:0; gap:5px;
+    max-height:none!important; overflow:visible!important; padding:0; gap:3px;
     background:transparent!important;
   }
   html[data-gc-theme] body:has(>aside>#nav) #nav button {
-    min-height:43px; padding:10px 11px; border-radius:8px; 
-    font-family:inherit!important; font-size:14px!important; font-weight:600!important;
+    min-height:36px!important; padding:8px 9px; border-radius:7px; 
+    font-family:inherit!important; font-size:12px!important; font-weight:600!important;
     line-height:1.35; text-align:left; white-space:normal; overflow-wrap:anywhere; margin:0;
   }
   html[data-gc-theme] body:has(>aside>#nav) #nav button:not(.active):hover {
@@ -60,63 +62,66 @@
   html[data-gc-theme] body:has(>aside>#nav) #nav button.active {
     background:#783f49!important; color:#fff!important; border-color:#783f49!important;
   }
-  html[data-gc-theme] body:has(>aside>#nav) #nav button svg {width:18px;height:18px;flex:none;stroke-width:1.65}
+  html[data-gc-theme] body:has(>aside>#nav) #nav button svg {width:16px;height:16px;flex:none;stroke-width:1.65}
   html[data-gc-theme] body:has(>aside>#nav) #nav details.gc-nav-group {
     margin:0; padding:0; border-width:0!important; background:transparent!important;
   }
   html[data-gc-theme] body:has(>aside>#nav) #nav details.gc-nav-group > summary {
-    min-height:42px; padding:10px 9px; font-size:13px!important; font-weight:600!important;
+    min-height:35px; padding:7px 8px; font-size:12px!important; font-weight:600!important;
     line-height:1.4; border-color:var(--gc-desktop-line)!important;
   }
   html[data-gc-theme] body:has(>aside>#nav) #nav input[type=search] {
-     font-family:inherit; font-size:13px; min-height:40px;
-    padding:10px; border-radius:8px; margin:9px 0 5px; border-color:var(--gc-desktop-line)!important;
+     font-family:inherit; font-size:12px; min-height:34px;
+    padding:7px 9px; border-radius:7px; margin:6px 0 4px; border-color:var(--gc-desktop-line)!important;
     background:var(--gc-desktop-bg)!important;
   }
   html[data-gc-theme] body:has(>aside>#nav) > main {
-    align-self:start; min-width:0; width:100%; max-width:1480px;
-    padding:clamp(20px,2.5vw,36px); margin:0 auto; background:transparent!important;
+    grid-column:2; grid-row:1; align-self:start; min-width:0; width:100%; max-width:1600px;
+    padding:clamp(14px,1.8vw,24px); margin:0 auto; background:transparent!important;
   }
   html[data-gc-theme] body:has(>aside>#nav) main :is(h1,h2,h3,h4) {
     font-family:inherit!important; letter-spacing:-.025em; font-style:normal; line-height:1.25;
   }
-  html[data-gc-theme] body:has(>aside>#nav) main h1 {font-size:28px; font-weight:650}
-  html[data-gc-theme] body:has(>aside>#nav) main h2 {font-size:23px; font-weight:650; margin:0 0 14px}
-  html[data-gc-theme] body:has(>aside>#nav) main h3 {font-size:18px; font-weight:650}
+  html[data-gc-theme] body:has(>aside>#nav) main h1 {font-size:24px; font-weight:650}
+  html[data-gc-theme] body:has(>aside>#nav) main h2 {font-size:20px; font-weight:650; margin:0 0 10px}
+  html[data-gc-theme] body:has(>aside>#nav) main h3 {font-size:16px; font-weight:650}
   html[data-gc-theme] body:has(>aside>#nav) main :is(.student-card,.gc135-student-area),
   html[data-gc-theme] body:has(>aside>#nav) main > :is(section,article):not(.hero) {
     border-radius:12px; border-color:var(--gc-desktop-line)!important;
     background:var(--gc-desktop-surface)!important; box-shadow:none!important;
   }
-  html[data-gc-theme] body:has(>aside>#nav) main > section {padding:20px;margin:0 0 16px}
+  html[data-gc-theme] body:has(>aside>#nav) main > section {padding:14px;margin:0 0 12px}
   html[data-gc-theme] body:has(>aside>#nav) main :is(button,input,select,textarea) {font-family:inherit!important}
+  html[data-gc-theme] body:has(>aside>#nav) main :where(p,li,td,th) {font-size:13px}
+  html[data-gc-theme] body:has(>aside>#nav) main button:not([aria-label]) {font-size:13px}
+  html[data-gc-theme] body:has(>aside>#nav) main small {line-height:1.4}
   html[data-gc-theme] body:has(>aside>#nav) main :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
-    font-size:14px; border-color:var(--gc-desktop-line)!important; border-radius:8px;
+    font-size:13px; border-color:var(--gc-desktop-line)!important; border-radius:7px;
   }
-  html[data-gc-theme] body:has(>aside>#nav) main label {font-size:14px;font-weight:500;line-height:1.45}
-  html[data-gc-theme] body:has(>aside>#nav) main details > summary {font-weight:600;line-height:1.4}
+  html[data-gc-theme] body:has(>aside>#nav) main label {font-size:13px;font-weight:500;line-height:1.45}
+  html[data-gc-theme] body:has(>aside>#nav) main details > summary {font-weight:600;line-height:1.4;font-size:13px;min-height:36px}
   html[data-gc-theme] body:has(>aside>#nav) main .hero.gc-central-hero {
     background:var(--gc-desktop-surface)!important; color:var(--gc-text)!important;
     border:1px solid var(--gc-desktop-line)!important; border-radius:14px;
-    padding:26px!important; margin:0 0 18px; box-shadow:none!important;
+    padding:18px!important; margin:0 0 12px; box-shadow:none!important;
   }
   html[data-gc-theme] body:has(>aside>#nav) main .gc-hero-intro strong {
-    font:600 13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif!important;
+    font:600 11px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif!important;
     letter-spacing:.08em; text-transform:uppercase; color:var(--gc-desktop-accent)!important;
   }
   html[data-gc-theme] body:has(>aside>#nav) main .gc-hero-intro h2 {
-    font-size:clamp(23px,2.3vw,30px)!important; font-weight:650;
+    font-size:clamp(20px,1.85vw,25px)!important; font-weight:650;
     margin:6px 0 5px!important; line-height:1.22; color:var(--gc-text)!important;
   }
-  html[data-gc-theme] body:has(>aside>#nav) main .gc-hero-intro small {font-size:13px;line-height:1.5;max-width:none}
-  html[data-gc-theme] body:has(>aside>#nav) main .gc-hero-header .coach-mark {width:58px;height:58px;border:1px solid var(--gc-desktop-line)!important}
+  html[data-gc-theme] body:has(>aside>#nav) main .gc-hero-intro small {font-size:12px;line-height:1.5;max-width:none}
+  html[data-gc-theme] body:has(>aside>#nav) main .gc-hero-header .coach-mark {width:48px;height:48px;border:1px solid var(--gc-desktop-line)!important}
   html[data-gc-theme] body:has(>aside>#nav) main .gc-central-hero .gc-access-grid {
-    grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:22px;
+    grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:14px;
   }
   html[data-gc-theme] body:has(>aside>#nav) main .gc-central-hero .gc-access-card {
     background:var(--gc-desktop-bg)!important; color:var(--gc-text)!important;
     border:1px solid var(--gc-desktop-line)!important; border-radius:11px;
-    min-height:88px; padding:15px; gap:12px; box-shadow:none!important;
+    min-height:70px; padding:11px; gap:9px; box-shadow:none!important;
     transition:border-color .16s;
   }
   html[data-gc-theme] body:has(>aside>#nav) main .gc-central-hero .gc-access-card:hover {
@@ -125,40 +130,40 @@
   html[data-gc-theme] body:has(>aside>#nav) main .gc-central-hero :is(.gc-access-copy,.gc-access-arrow) {color:var(--gc-text)!important}
   html[data-gc-theme] body:has(>aside>#nav) main .gc-central-hero .gc-access-icon {
     background:var(--gc-desktop-icon)!important; color:var(--gc-desktop-accent)!important;
-    border:0; width:38px; height:38px; flex-basis:38px; border-radius:9px;
+    border:0; width:32px; height:32px; flex-basis:32px; border-radius:9px;
   }
-  html[data-gc-theme] body:has(>aside>#nav) main .gc-central-hero .gc-access-copy b {font-size:15px;font-weight:650;line-height:1.3}
-  html[data-gc-theme] body:has(>aside>#nav) main .gc-central-hero .gc-access-copy small {font-size:12px;font-weight:400;line-height:1.4}
-  html[data-gc-theme] body:has(>aside>#nav) main .gc-central-hero .gc-access-arrow {font-size:21px}
-  html[data-gc-theme] body:has(>aside>#nav) main .gc133-student-metrics {gap:12px;margin:16px 0}
+  html[data-gc-theme] body:has(>aside>#nav) main .gc-central-hero .gc-access-copy b {font-size:13px;font-weight:650;line-height:1.3}
+  html[data-gc-theme] body:has(>aside>#nav) main .gc-central-hero .gc-access-copy small {font-size:11px;font-weight:400;line-height:1.4}
+  html[data-gc-theme] body:has(>aside>#nav) main .gc-central-hero .gc-access-arrow {font-size:18px}
+  html[data-gc-theme] body:has(>aside>#nav) main .gc133-student-metrics {gap:9px;margin:12px 0}
   html[data-gc-theme] body:has(>aside>#nav) main .gc-compact-metric:not([aria-pressed=true]) {
-    background:var(--gc-desktop-surface)!important; border-color:var(--gc-desktop-line)!important; padding:15px;
+    background:var(--gc-desktop-surface)!important; border-color:var(--gc-desktop-line)!important; padding:10px; min-height:72px;
   }
-  html[data-gc-theme] body:has(>aside>#nav) main .gc-compact-metric strong {font-size:26px;font-weight:650}
-  html[data-gc-theme] body:has(>aside>#nav) main .gc135-student-grid {gap:14px}
-  html[data-gc-theme] body:has(>aside>#nav) main .gc135-student-area {padding:16px!important;gap:8px}
+  html[data-gc-theme] body:has(>aside>#nav) main .gc-compact-metric strong {font-size:22px;font-weight:650}
+  html[data-gc-theme] body:has(>aside>#nav) main .gc135-student-grid {gap:10px}
+  html[data-gc-theme] body:has(>aside>#nav) main .gc135-student-area {padding:12px!important;gap:5px}
   html[data-gc-theme] body:has(>aside>#nav) main .gc135-student-area button.gc135-student-action {
-    font-size:14px;font-weight:500;border-color:var(--gc-desktop-line)!important;border-radius:8px;
+    font-size:12px;font-weight:500;border-color:var(--gc-desktop-line)!important;border-radius:7px;min-height:36px;padding:7px 8px!important;
   }
   html[data-gc-theme] body:has(>aside>#nav) main .gc71-backbar {background:var(--gc-desktop-bg)!important;padding:4px 0 8px;margin-bottom:8px}
-  html[data-gc-theme] body:has(>aside>#nav) main .gc71-backbar button {font-size:14px;min-height:40px}
+  html[data-gc-theme] body:has(>aside>#nav) main .gc71-backbar button {font-size:12px;min-height:35px}
   /* Outer installed-app shell: keep the original team image without sacrificing the workspace. */
   html[data-gc-theme]:has(body.club-central-mode) {height:100dvh;overflow:hidden}
   html[data-gc-theme] body.club-central-mode {
     box-sizing:border-box; display:flex!important; flex-direction:column; height:100dvh!important; min-height:0!important;
-    max-height:100dvh!important; overflow:hidden!important; gap:8px; padding:10px 16px!important;
+    max-height:100dvh!important; overflow:hidden!important; gap:6px; padding:7px 10px!important;
     margin:0!important; background:var(--gc-desktop-bg)!important;
     font-family:"Segoe UI Variable Text","Segoe UI",system-ui,Arial,sans-serif!important;
   }
   html[data-gc-theme] body.club-central-mode #gym-premium-header:not([hidden]) {
     flex:0 0 auto; display:flex!important; align-items:center; justify-content:space-between;
-    gap:16px; min-height:66px; width:100%!important; max-width:none!important;
+    gap:12px; min-height:54px; width:100%!important; max-width:none!important;
     padding:5px 14px!important; margin:0!important; position:relative!important;
     background:var(--gc-desktop-surface)!important; border:1px solid var(--gc-desktop-line)!important;
     box-sizing:border-box; border-radius:12px; overflow:visible!important; z-index:20;
   }
   html[data-gc-theme] body.club-central-mode #gym-premium-header .club-photo-banner {
-    display:block!important; width:min(320px,45%)!important; height:56px!important;
+    display:block!important; width:min(280px,45%)!important; height:44px!important;
     max-width:100%!important; object-fit:contain!important; object-position:left center;
     border-radius:6px;
   }
@@ -166,7 +171,7 @@
     position:static!important; display:flex!important; align-items:center; gap:8px; padding:0; flex:none;
   }
   html[data-gc-theme] body.club-central-mode #gym-premium-header .club-header-controls button {
-    width:42px!important; height:42px!important; min-height:42px; padding:8px!important; margin:0!important;
+    width:36px!important; height:36px!important; min-height:36px; padding:7px!important; margin:0!important;
     border-radius:9px; background:var(--gc-desktop-bg)!important; color:var(--gc-text)!important;
     border:1px solid var(--gc-desktop-line)!important;
   }
@@ -187,7 +192,7 @@
   html[data-gc-theme] body:has(>aside>#nav) main .gc-central-hero .gc-access-grid,
   html[data-gc-theme] body:has(>aside>#nav) main .gc133-student-metrics,
   html[data-gc-theme] body:has(>aside>#nav) main .gc135-student-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
-  html[data-gc-theme] body:has(>aside>#nav) main .hero.gc-central-hero {padding:20px!important}
+  html[data-gc-theme] body:has(>aside>#nav) main .hero.gc-central-hero {padding:14px!important}
 }
 @media screen and (prefers-reduced-motion:reduce) {
   html[data-gc-theme] body:has(>aside>#nav) main .gc-central-hero .gc-access-card {transition:none}
