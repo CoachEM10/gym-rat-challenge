@@ -242,3 +242,20 @@
  html[data-gc-theme] .gc-nutrition-root .gc-meal-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  html[data-gc-theme] .gc-nutrition-root .gc-meal-food-quantity{max-width:100px}
 }
+
+/* V140.6 — a guided, human-centered plan flow. Technical methods remain optional. */
+@media screen {
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-routine-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin:12px 0;min-width:0}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-routine-summary > div{display:flex;flex-direction:column;gap:4px;border:1px solid var(--gc-border);border-radius:9px;padding:9px;min-width:0;background:var(--gc-card)}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-routine-summary small{font-size:12px!important;color:var(--gc-text)!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-routine-summary strong{font-size:14px;line-height:1.4;color:var(--gc-text)!important;overflow-wrap:anywhere}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-model{border-left:4px solid #783f49!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-model > label{margin:8px 0 4px;font-weight:650;font-size:14px!important;color:var(--gc-text)!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-model > :is(select,input){width:100%;min-height:44px;margin:0 0 6px;font-size:15px!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-model > .gc-nutrition-primary{display:block;width:100%;min-height:44px;background:#673642!important;color:#fff!important;font-size:15px!important;font-weight:750!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-model-active{font-size:14px;font-weight:650;color:var(--gc-text)!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-technical{margin-top:16px}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-technical:not([open]){padding:8px 12px!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-technical > summary{font-size:13px!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-safety:not([open]){padding:6px 10px}
+}
