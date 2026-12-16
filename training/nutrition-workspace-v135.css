@@ -299,3 +299,18 @@
  html[data-gc-theme] .gc-nutrition-root .gc-diet-board{padding:10px}
  html[data-gc-theme] .gc-nutrition-root .gc-diet-import-bar > button{max-width:none}
 }
+
+/* V140.8 — automatic intake-to-plan workflow and per-food nutrition. */
+@media screen {
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-nutrients{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px 0 2px;min-width:0}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-nutrient{min-width:0;display:flex;flex-direction:column;gap:3px;border:1px solid var(--gc-border);border-radius:8px;padding:6px 7px;line-height:1.2;font-variant-numeric:tabular-nums}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-nutrient small{font-size:11px!important;font-weight:500;overflow-wrap:anywhere}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-nutrient strong{font-size:13px!important;font-weight:750}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-nutrient-kcal{border-left:3px solid #783f49}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-model .gc-create-diet{min-height:48px;font-size:16px!important;margin:10px 0 4px}
+ html[data-gc-theme] .gc-nutrition-root .gc-energy-data .gc-energy-calculate{width:100%;margin-top:8px}
+ html[data-gc-theme] .gc-nutrition-root .gc-import-energy-notice[hidden]{display:none!important}
+}
+@media screen and (max-width:540px){
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-nutrients{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
