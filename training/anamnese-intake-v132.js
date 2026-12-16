@@ -33,7 +33,8 @@ export const intakeFields={
  ['Refeições fora de casa','Com que frequência come fora de casa?',''],
  ['Horário de treino habitual','Em que horário costuma treinar?',''],
  ['Dificuldade para comer o suficiente','Tem dificuldade de comer a quantidade habitual?',''],
- ['Organização das refeições','Prefere refeições rápidas, marmitas ou refeições preparadas na hora?','']
+ ['Organização das refeições','Prefere refeições rápidas, marmitas ou refeições preparadas na hora?',''],
+ ['Orçamento alimentar semanal (R$)','Qual o orçamento aproximado para alimentação por semana? (Opcional)','Informe somente se desejar, em reais.']
  ],
  'Comportamento':[
  ['Relação com alimentação (opcional)','Há algo sobre sua relação com a comida que gostaria de compartilhar com o profissional?','Sem obrigação de responder.'],
