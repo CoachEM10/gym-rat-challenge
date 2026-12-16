@@ -141,3 +141,16 @@
  html[data-gc-theme] .gc-nutrition-root .gc-diet-entry {padding:9px;gap:8px}
  html[data-gc-theme] .gc-nutrition-root .gc-diet-entry-shortcuts {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 }
+
+/* V140.3 — the calculator and goals are part of the same diet editor. */
+@media screen {
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-flow{min-width:0;margin:12px 0 16px;display:grid;gap:8px}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-flow > details{margin:0;min-width:0;padding:10px 12px;border:1px solid var(--gc-border)!important;border-radius:10px;background:var(--gc-card)!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-flow > details:not([open]){padding-block:9px}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-flow > details > summary{font-size:15px!important;font-weight:700!important;color:var(--gc-text)!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-flow > h3{margin:12px 0 0;font-size:17px;color:var(--gc-text)!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-reference{padding:9px 12px;border-left:4px solid #783f49;background:var(--gc-card);line-height:1.45;font-size:14px;color:var(--gc-text)!important}
+}
+@media screen and (max-width:520px){
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-flow > details{padding-inline:8px}
+}
