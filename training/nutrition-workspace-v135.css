@@ -177,3 +177,68 @@
  html[data-gc-theme] .gc-diet-macro-goals .gc-macro-target-grid{grid-template-columns:1fr}
  html[data-gc-theme] .gc-diet-macro-goals .gc-macro-target-card{padding:8px}
 }
+
+/* V140.5 — meals: readable cards, dedicated food/quantity columns, compact nutrient tiles.
+   Keep all editing, calculations and advanced details in the same professional workspace. */
+@media screen {
+ html[data-gc-theme] .gc-nutrition-root :is(.gc-meal-builder,.gc-meal-card){
+   min-width:0;margin:12px 0;padding:16px;border:1px solid var(--gc-border)!important;border-radius:13px;background:var(--gc-card)!important;color:var(--gc-text)!important;
+ }
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-builder{border-top:4px solid #783f49!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-builder > h3{margin:0 0 14px;font-size:18px!important;line-height:1.3;color:var(--gc-text)!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin:8px 0;min-width:0}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-search-fields{display:grid;grid-template-columns:1fr;gap:10px;min-width:0}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-field > label{font-size:13px!important;line-height:1.35;font-weight:650;color:var(--gc-text)!important;margin:0}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-field > :is(input,select){width:100%;max-width:100%;box-sizing:border-box;min-height:43px;margin:0;font-size:15px!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-builder{margin:14px 0;padding:12px;border:1px solid var(--gc-border);border-radius:10px;min-width:0}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-builder > h4,html[data-gc-theme] .gc-nutrition-root .gc-meal-current h4{font-size:15px!important;margin:0 0 9px;color:var(--gc-text)!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-builder > button{width:100%;margin:10px 0 0}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-current{margin:12px 0}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-section-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-section-heading h3{font-size:18px!important;line-height:1.35;margin:0;color:var(--gc-text)!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-count{display:inline-grid;place-items:center;min-width:25px;min-height:25px;padding:1px 6px;border:1px solid var(--gc-border);border-radius:20px;font-size:12px;font-weight:700}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-section-heading button{margin:0 0 0 auto}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:0 0 12px;border-bottom:1px solid var(--gc-border)}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-header h4{font-size:18px!important;line-height:1.35;font-weight:750;margin:0;overflow-wrap:anywhere;color:var(--gc-text)!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-time{flex-shrink:0;background:#673642;color:#fff!important;font-size:13px;font-weight:750;border-radius:7px;padding:5px 9px;font-variant-numeric:tabular-nums}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-list{display:grid;gap:0;margin:7px 0;min-width:0}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--gc-border);min-width:0}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-row:last-child{border-bottom:0}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-row :is(span,strong,small){overflow-wrap:anywhere;line-height:1.4;color:var(--gc-text)!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-name{font-weight:600;font-size:14px}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-quantity{display:flex;flex-direction:column;text-align:right;gap:2px;max-width:125px;font-variant-numeric:tabular-nums}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-quantity strong{font-size:15px;font-weight:750}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-quantity small{font-size:12px}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-alternatives{grid-column:1/-1;padding:7px 9px;border:1px solid var(--gc-border);border-radius:8px;min-width:0;margin-top:6px}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-macros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0;min-width:0}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-macro{min-width:0;display:flex;flex-direction:column;gap:3px;border:1px solid var(--gc-border);border-top:3px solid var(--meal-accent,#783f49);border-radius:8px;padding:8px;background:var(--gc-card)}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-macro-protein{--meal-accent:#ba874e}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-macro-carbs{--meal-accent:#783f49}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-macro-fat{--meal-accent:#6b8582}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-macro small{font-size:11px!important;line-height:1.3;color:var(--gc-text)!important;overflow-wrap:anywhere}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-macro strong{font-size:15px!important;line-height:1.3;font-weight:750;font-variant-numeric:tabular-nums;margin:0;overflow-wrap:anywhere;color:var(--gc-text)!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-note{border-left:3px solid #ba874e;padding:6px 10px;margin:10px 0;line-height:1.45;overflow-wrap:anywhere}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-note p{margin:4px 0;color:var(--gc-text)!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-actions button{margin:0;flex:1 1 145px;max-width:100%;white-space:normal;line-height:1.3}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-quiet-button,html[data-gc-theme] .gc-nutrition-root .gc-meal-actions button:not(.gc-nutrition-primary){background:transparent!important;color:var(--gc-text)!important;border:1px solid var(--gc-border)!important;border-radius:8px;min-height:39px;padding:8px 12px;font-size:13px!important}
+ html[data-gc-theme] .gc-nutrition-root :is(.gc-meal-adjust,.gc-meal-nutrient-details,.gc-meal-builder > details,.gc-meal-tools){padding:8px 10px;margin:8px 0;border:1px solid var(--gc-border)!important;border-radius:9px;background:transparent!important;min-width:0}
+ html[data-gc-theme] .gc-nutrition-root :is(.gc-meal-adjust,.gc-meal-nutrient-details,.gc-meal-alternatives) > summary{font-size:13px!important;color:var(--gc-text)!important;line-height:1.45;font-weight:650}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-lock{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.4;margin:8px 0}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-lock input{margin:0;width:18px!important;height:18px;accent-color:#783f49}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-empty{border:1px dashed var(--gc-border);border-radius:10px;padding:14px;margin:8px 0;line-height:1.45;color:var(--gc-text)!important}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-comparisons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-comparisons > div{display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid var(--gc-border);border-radius:8px;font-size:12px}
+}
+@media screen and (min-width:730px){
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-search-fields{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+}
+@media screen and (max-width:540px){
+ html[data-gc-theme] .gc-nutrition-root :is(.gc-meal-builder,.gc-meal-card){padding:11px}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-macros{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-row{gap:5px 8px;padding:9px 0}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-builder{padding:9px}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ html[data-gc-theme] .gc-nutrition-root .gc-meal-food-quantity{max-width:100px}
+}
