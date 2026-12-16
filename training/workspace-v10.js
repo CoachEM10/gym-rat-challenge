@@ -102,12 +102,12 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
   const grid=el('div',null,section);grid.className='gc10-student-grid';
   grid.classList.add('gc135-student-grid');
   const groups=[
-   ['Anamnese',[['Anamnese e relatório','Anamnese']]],
-   ['Treinamento',[['Montar treino','Prescrição'],['Histórico de cargas','Histórico'],['Periodização','Periodização']]],
+   ['Treino',[['Montar treino','Prescrição'],['Histórico de cargas','Histórico'],['Periodização','Periodização']]],
    ['Nutrição',[['Plano alimentar e anamnese','Nutrição']]],
-   ['Avaliação',[['Avaliação física e fotos','Avaliação']]],
+   ['Avaliação',[['Anamnese e relatório','Anamnese'],['Avaliação física e fotos','Avaliação']]],
    ['Evolução',[['Acompanhamento semanal','Acompanhamento'],['Análise de evolução','Inteligência']]],
-   ['Gestão',[['Mensagens','Mensagens'],['Mensalidades','Financeiro']]]
+   ['Feedbacks',[['Enviar feedback ou mensagem','Feedbacks']]],
+   ['Gestão',[['Mensalidades','Financeiro']]]
   ];
   for(const [name,actions] of groups){const card=el('article',null,grid);card.className='gc135-student-area';el('h3',name,card);for(const [label,target] of actions){const action=btn(card,label,()=>show(target,'Todos',id));action.className='gc135-student-action';}}
   const challenge=el('details',null,section);challenge.className='gc14-fold';el('summary','Participação no desafio',challenge);
