@@ -83,7 +83,8 @@
   html[data-gc-theme] body:has(>aside>#nav) main h1 {font-size:28px; font-weight:650}
   html[data-gc-theme] body:has(>aside>#nav) main h2 {font-size:23px; font-weight:650; margin:0 0 14px}
   html[data-gc-theme] body:has(>aside>#nav) main h3 {font-size:18px; font-weight:650}
-  html[data-gc-theme] body:has(>aside>#nav) main :is(section,article):not(.hero):not(.gc25-rest-active) {
+  html[data-gc-theme] body:has(>aside>#nav) main :is(.student-card,.gc135-student-area),
+  html[data-gc-theme] body:has(>aside>#nav) main > :is(section,article):not(.hero) {
     border-radius:12px; border-color:var(--gc-desktop-line)!important;
     background:var(--gc-desktop-surface)!important; box-shadow:none!important;
   }
@@ -144,7 +145,7 @@
   /* Outer installed-app shell: keep the original team image without sacrificing the workspace. */
   html[data-gc-theme]:has(body.club-central-mode) {height:100dvh;overflow:hidden}
   html[data-gc-theme] body.club-central-mode {
-    display:flex!important; flex-direction:column; height:100dvh!important; min-height:0!important;
+    box-sizing:border-box; display:flex!important; flex-direction:column; height:100dvh!important; min-height:0!important;
     max-height:100dvh!important; overflow:hidden!important; gap:8px; padding:10px 16px!important;
     margin:0!important; background:var(--gc-desktop-bg)!important;
     font-family:"Segoe UI Variable Text","Segoe UI",system-ui,Arial,sans-serif!important;
@@ -154,7 +155,7 @@
     gap:16px; min-height:66px; width:100%!important; max-width:none!important;
     padding:5px 14px!important; margin:0!important; position:relative!important;
     background:var(--gc-desktop-surface)!important; border:1px solid var(--gc-desktop-line)!important;
-    border-radius:12px; overflow:hidden!important;
+    box-sizing:border-box; border-radius:12px; overflow:visible!important; z-index:20;
   }
   html[data-gc-theme] body.club-central-mode #gym-premium-header .club-photo-banner {
     display:block!important; width:min(320px,45%)!important; height:56px!important;
@@ -169,6 +170,8 @@
     border-radius:9px; background:var(--gc-desktop-bg)!important; color:var(--gc-text)!important;
     border:1px solid var(--gc-desktop-line)!important;
   }
+  html[data-gc-theme] body.club-central-mode #gym-premium-header .club-header-controls button svg {stroke:currentColor!important}
+  html[data-gc-theme] body.club-central-mode #gym-premium-header #club-profile-menu {left:auto;right:8px;top:calc(100% + 6px)}
   html[data-gc-theme] body.club-central-mode #club-install-slot {flex:0 0 auto; margin:0!important}
   html[data-gc-theme] body.club-central-mode #app {
     flex:1 1 0; min-height:0!important; width:100%!important; max-width:none!important;
