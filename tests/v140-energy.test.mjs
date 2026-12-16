@@ -17,3 +17,9 @@ test('each macro slider redistributes the two others and preserves total energy'
  let v=[45,30,25];for(const [i,target] of [[0,55],[1,35],[2,30],[0,98],[1,1],[2,50]]){const previous=v;v=rebalanceMacroShares(v,i,target);assert.equal(v[i],target);assert.ok(v.every(x=>x>=1));assert.ok(Math.abs(v.reduce((a,b)=>a+b,0)-100)<.00001);if(target>previous[i])for(const j of [0,1,2].filter(j=>j!==i))assert.ok(v[j]<=previous[j]+.1);const g=macroSharesToGrams(2000,v);assert.ok(Math.abs(g.carbs*4+g.protein*4+g.fat*9-2000)<.01)}
  assert.equal(macroSharesToGrams('',v),null);assert.equal(macroSharesToGrams(10000,[98,1,1]),null);assert.equal(normalizeMacroShares([0,0,0]),null);
 });
+
+test('imported objective selects a food model without imposing a calorie deficit or surplus',()=>{
+ const isolatedGoals=source.slice(source.indexOf('export function templateForGoal('),source.indexOf('export function adaptTemplateRoutine(')).replace('export function','function');
+ const templateForGoal=new Function(isolatedGoals+';return templateForGoal')();
+ assert.equal(templateForGoal('hypertrophy'),'hypertrophy');assert.equal(templateForGoal('maintenance'),'maintenance');assert.equal(templateForGoal('weight'),'whole');assert.equal(templateForGoal('recomposition'),'whole');assert.equal(templateForGoal('unknown'),'');
+});
