@@ -147,7 +147,7 @@
   }
   html[data-gc-theme] body:has(>aside>#nav) main .gc71-backbar {background:var(--gc-desktop-bg)!important;padding:4px 0 8px;margin-bottom:8px}
   html[data-gc-theme] body:has(>aside>#nav) main .gc71-backbar button {font-size:12px;min-height:35px}
-  /* Outer installed-app shell: keep the original team image without sacrificing the workspace. */
+  /* Outer shell: compact account controls with no promotional photo. */
   html[data-gc-theme]:has(body.club-central-mode) {height:100dvh;overflow:hidden}
   html[data-gc-theme] body.club-central-mode {
     box-sizing:border-box; display:flex!important; flex-direction:column; height:100dvh!important; min-height:0!important;
@@ -156,16 +156,11 @@
     font-family:"Segoe UI Variable Text","Segoe UI",system-ui,Arial,sans-serif!important;
   }
   html[data-gc-theme] body.club-central-mode #gym-premium-header:not([hidden]) {
-    flex:0 0 auto; display:flex!important; align-items:center; justify-content:space-between;
-    gap:12px; min-height:54px; width:100%!important; max-width:none!important;
-    padding:5px 14px!important; margin:0!important; position:relative!important;
-    background:var(--gc-desktop-surface)!important; border:1px solid var(--gc-desktop-line)!important;
+    flex:0 0 auto; display:flex!important; align-items:center; justify-content:flex-end!important;
+    gap:8px; min-height:42px; width:100%!important; max-width:none!important;
+    padding:3px 4px!important; margin:0!important; position:relative!important;
+    background:transparent!important; border:0!important;
     box-sizing:border-box; border-radius:12px; overflow:visible!important; z-index:20;
-  }
-  html[data-gc-theme] body.club-central-mode #gym-premium-header .club-photo-banner {
-    display:block!important; width:min(280px,45%)!important; height:44px!important;
-    max-width:100%!important; object-fit:contain!important; object-position:left center;
-    border-radius:6px;
   }
   html[data-gc-theme] body.club-central-mode #gym-premium-header .club-header-controls {
     position:static!important; display:flex!important; align-items:center; gap:8px; padding:0; flex:none;
