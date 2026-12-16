@@ -1,0 +1,56 @@
+/* Gym Club V135 — persistent, compact Nutrition workspace, both screen sizes. */
+@media screen {
+  html[data-gc-theme] .gc-nutrition-root {min-width:0;scroll-margin-top:50px}
+  html[data-gc-theme] .gc-nutrition-root [hidden] {display:none!important}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-permission {font-size:12px;line-height:1.4;margin:0 0 12px;padding:8px 10px;border:1px solid var(--gc-desktop-line,var(--gc-border));border-radius:8px}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-student {display:block;font-size:13px;font-weight:650;margin:0 0 10px}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabs {min-width:0}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabbar {
+    display:flex;gap:5px;align-items:stretch;margin:0 0 12px;padding:4px;border:1px solid var(--gc-desktop-line,var(--gc-border));border-radius:10px;background:var(--gc-desktop-bg,var(--gc-bg));min-width:0
+  }
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabbar > button[role=tab] {
+    flex:1 1 0;min-width:0;margin:0;min-height:39px;padding:8px 6px;
+    background:transparent!important;color:var(--gc-text)!important;border:1px solid transparent!important;border-radius:7px;
+    font-size:13px!important;font-weight:600;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-align:center;transition:border-color .15s
+  }
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabbar > button[aria-selected=true] {
+    background:var(--gc-wine)!important;color:white!important;border-color:var(--gc-wine)!important
+  }
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabbar > button[aria-selected=false]:hover {border-color:var(--gc-wine)!important}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabbar > button:focus-visible {outline:2px solid var(--gc-focus)!important;outline-offset:2px}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabpanel {min-width:0;max-width:100%}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabpanel[hidden] {display:none!important}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabpanel > :is(details,article) {margin:0 0 10px;padding:12px;border:1px solid var(--gc-desktop-line,var(--gc-border))!important;border-radius:10px;background:var(--gc-desktop-surface,var(--gc-card))!important;scroll-margin-top:48px}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabpanel > details > summary {font-size:14px;font-weight:650;min-height:35px;line-height:1.35}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabpanel > details:not([open]) {padding-block:4px}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-steps .gc-nutrition-tabbar {border-color:transparent;background:transparent;margin:0 0 9px;padding:0;gap:7px}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-steps .gc-nutrition-tabbar > button {border-color:var(--gc-desktop-line,var(--gc-border))!important;min-height:35px;font-size:12px!important}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macrobar {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 12px;padding:8px;background:var(--gc-desktop-bg,var(--gc-bg))!important;border:1px solid var(--gc-desktop-line,var(--gc-border));border-radius:10px;min-width:0}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macro {display:flex;flex-direction:column;gap:2px;min-width:0;padding:8px;background:var(--gc-desktop-surface,var(--gc-card))!important;border-radius:7px;border:1px solid var(--gc-desktop-line,var(--gc-border));overflow-wrap:anywhere;line-height:1.3}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macro strong {font-size:18px;font-weight:650;line-height:1.2}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macro small {font-size:11px;line-height:1.3}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macro progress {height:6px;margin:3px 0 0}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-quicklinks {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-quicklinks button {font-size:12px!important;margin:0;min-height:36px;padding:7px 10px;background:transparent!important;color:var(--gc-text)!important;border-color:var(--gc-desktop-line,var(--gc-border))!important}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-primary {font-weight:650!important;min-height:40px;padding:9px 14px;margin:7px 0}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-ingredient {padding:10px;margin:6px 0;min-width:0;border:1px solid var(--gc-desktop-line,var(--gc-border))!important;border-radius:8px}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-ingredient > strong,html[data-gc-theme] .gc-nutrition-root .gc-nutrition-ingredient > small {display:block;white-space:normal;overflow-wrap:anywhere}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-ingredient > small {font-size:11px;margin:4px 0}
+  html[data-gc-theme] .gc-nutrition-root :is(input,textarea,select) {max-width:100%;min-width:0}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabpanel > :is(p,small) {line-height:1.45;overflow-wrap:anywhere}
+}
+@media screen and (min-width:851px) {
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macrobar {position:sticky;top:43px;z-index:9}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabpanel > :is(details,article) {scroll-margin-top:155px}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabbar > button[role=tab] {font-size:12px!important;min-height:36px}
+}
+@media screen and (max-width:520px) {
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabbar:not([aria-label="Etapas do plano alimentar"]):not([aria-label="Minha alimentação"]) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macrobar {grid-template-columns:repeat(2,minmax(0,1fr));padding:6px;gap:5px}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macro {padding:6px}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macro strong {font-size:16px}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabbar > button[role=tab] {min-height:40px;font-size:12px!important}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabpanel > :is(details,article) {padding:10px}
+  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabpanel > details:not([open]) {padding-block:4px}
+}
+@media screen and (prefers-reduced-motion:reduce) {html[data-gc-theme] .gc-nutrition-root .gc-nutrition-tabbar > button {transition:none}}
