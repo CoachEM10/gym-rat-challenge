@@ -58,10 +58,10 @@
 /* One continuous professional editor; auxiliary sections are collapsed. */
 @media screen {
  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-unified {min-width:0;display:block}
- html[data-gc-theme] .gc-nutrition-root .gc-nutrition-unified > details,
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-workspace > details,
  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-editor > details {margin:0 0 10px;padding:10px 12px;border:1px solid var(--gc-desktop-line,var(--gc-border))!important;border-radius:10px;background:var(--gc-desktop-surface,var(--gc-card))!important;scroll-margin-top:50px}
  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-editor > details:not([open]),
- html[data-gc-theme] .gc-nutrition-root .gc-nutrition-unified > details:not([open]) {padding-block:4px}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-workspace > details:not([open]) {padding-block:4px}
  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-unified details > summary {font-size:13px;font-weight:650;line-height:1.4}
  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macro-status {grid-column:1/-1;font-size:12px;font-weight:650}
  html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macro-details {grid-column:1/-1;margin:0;padding:3px 6px;background:transparent!important;max-height:185px;overflow:auto}
@@ -337,3 +337,13 @@
  html[data-gc-theme] .gc-nutrition-root .gc-plan-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  html[data-gc-theme] .gc-nutrition-root .gc-plan-actions>.gc-nutrition-primary{grid-column:1/-1}
 }
+
+/* V141.0: a focused nutrition landing, then the full editor below. */
+html[data-gc-theme] .gc-nutrition-root .gc-diet-workspace{min-width:0;display:grid;gap:12px}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-workspace[hidden],html[data-gc-theme] .gc-nutrition-root .gc-nutrition-macrobar[hidden]{display:none!important}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-entry{max-width:100%;padding:16px;gap:10px; margin-bottom:16px}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-entry-primary{min-height:48px}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-entry-notice{font-size:14px;line-height:1.5;max-width:68ch}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-workspace .gc-nutrition-macrobar{position:static!important;top:auto!important;z-index:auto;margin-top:12px}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-workspace .gc-nutrition-editor details{scroll-margin-top:60px}
+@media(max-width:700px){html[data-gc-theme] .gc-nutrition-root .gc-diet-entry{padding:12px;gap:9px}html[data-gc-theme] .gc-nutrition-root .gc-diet-workspace{gap:8px}}
