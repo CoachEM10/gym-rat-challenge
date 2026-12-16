@@ -154,3 +154,26 @@
 @media screen and (max-width:520px){
  html[data-gc-theme] .gc-nutrition-root .gc-diet-flow > details{padding-inline:8px}
 }
+
+/* V140.4 — editable carbohydrate with live, professional-defined macro distribution. */
+@media screen {
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-auto-toggle{display:flex;align-items:center;gap:8px;font-weight:700;margin:12px 0;line-height:1.4}
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-auto-toggle input{width:19px!important;height:19px;flex:0 0 19px;margin:0;accent-color:#783f49}
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-split{padding:10px;border:1px solid var(--gc-border);border-radius:9px;margin:8px 0}
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-target-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-target-card{min-width:0;padding:10px;border:1px solid var(--gc-border);border-top:4px solid var(--macro-color);border-radius:9px;background:var(--gc-card)}
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-carbs{--macro-color:#783f49}
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-protein{--macro-color:#ba874e}
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-fat{--macro-color:#6b8582}
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-target-card input{width:100%;min-width:0;font-weight:750;font-variant-numeric:tabular-nums}
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-target-card input[readonly]{border-style:dashed;cursor:default}
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-target-card small{display:block;line-height:1.4;font-size:12px;color:var(--gc-text)!important;font-variant-numeric:tabular-nums}
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-distribution-bar{height:15px;display:flex;border-radius:8px;overflow:hidden;background:var(--gc-border)}
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-distribution-bar > span{background:var(--macro-color)}
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-distribution-status{font-size:13px;line-height:1.5;color:var(--gc-text)!important;margin:9px 0 0}
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-distribution-status.is-invalid{border-left:3px solid #ba874e;padding-left:8px}
+}
+@media screen and (max-width:540px){
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-target-grid{grid-template-columns:1fr}
+ html[data-gc-theme] .gc-diet-macro-goals .gc-macro-target-card{padding:8px}
+}
