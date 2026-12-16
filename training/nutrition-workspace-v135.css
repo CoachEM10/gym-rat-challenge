@@ -124,3 +124,20 @@
  html[data-gc-theme] .gc-energy-calculator .gc-energy-card{padding:11px}
  html[data-gc-theme] .gc-energy-calculator .gc-energy-legend{grid-template-columns:1fr}
 }
+
+/* V140.2 — direct nutrition actions and student entry, light and dark. */
+@media screen {
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-entry {display:grid;gap:10px;margin:0 0 14px;padding:12px;border:1px solid var(--gc-border);border-radius:12px;background:var(--gc-card);min-width:0}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-entry-primary,
+ html[data-gc-theme] .gc135-student-area .gc-diet-student-primary {background:#673642!important;color:#fff!important;border:1px solid #673642!important;font-weight:750!important;border-radius:9px!important;min-height:46px;margin:0;text-align:center}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-entry-primary {font-size:17px!important;width:100%;padding:11px 14px}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-entry-shortcuts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px;min-width:0}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-entry-shortcuts button {font-size:14px!important;line-height:1.35;color:var(--gc-text)!important;background:transparent!important;border:1px solid var(--gc-border)!important;min-height:43px;border-radius:8px;margin:0;padding:8px 10px;white-space:normal;overflow-wrap:anywhere}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-entry-notice {font-size:13px;line-height:1.45;color:var(--gc-text)!important;margin:0}
+ html[data-gc-theme] .gc135-student-area .gc-diet-student-primary:focus-visible,
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-entry button:focus-visible {outline:2px solid var(--gc-focus)!important;outline-offset:2px}
+}
+@media screen and (max-width:520px){
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-entry {padding:9px;gap:8px}
+ html[data-gc-theme] .gc-nutrition-root .gc-diet-entry-shortcuts {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+}

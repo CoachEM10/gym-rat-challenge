@@ -103,13 +103,13 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
   grid.classList.add('gc135-student-grid');
   const groups=[
    ['Treino',[['Montar treino','Prescrição'],['Histórico de cargas','Histórico'],['Periodização','Periodização']]],
-   ['Nutrição',[['Plano alimentar e anamnese','Nutrição']]],
+   ['Nutrição',[['Montar dieta','Nutrição','diet:planner'],['Plano alimentar e anamnese','Nutrição']]],
    ['Avaliação',[['Anamnese e relatório','Anamnese'],['Avaliação física e fotos','Avaliação']]],
    ['Evolução',[['Acompanhamento semanal','Acompanhamento'],['Análise de evolução','Inteligência']]],
    ['Feedbacks',[['Enviar feedback ou mensagem','Feedbacks']]],
    ['Gestão',[['Mensalidades','Financeiro']]]
   ];
-  for(const [name,actions] of groups){const card=el('article',null,grid);card.className='gc135-student-area';el('h3',name,card);for(const [label,target] of actions){const action=btn(card,label,()=>show(target,'Todos',id));action.className='gc135-student-action';}}
+  for(const [name,actions] of groups){const card=el('article',null,grid);card.className='gc135-student-area';el('h3',name,card);for(const [label,target,filter] of actions){const action=btn(card,label,()=>filter?show(target,filter,id):show(target,'Todos',id));action.className='gc135-student-action'+(filter==='diet:planner'?' gc-diet-student-primary':'');}}
   const challenge=el('details',null,section);challenge.className='gc14-fold';el('summary','Participação no desafio',challenge);
   const access=el('p','Verificando participação…',challenge);
   try{let member=await run(db.from('gc_challenge_members').select('active').eq('athlete',id).maybeSingle());let active=member?.active===true;
