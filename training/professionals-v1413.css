@@ -1,0 +1,25 @@
+/* Gym Club V141.3 — professional registry, desktop and mobile. */
+html[data-gc-theme] .gc-professional-registry{min-width:0;display:grid;gap:14px}
+html[data-gc-theme] .gc-professional-registry h2,html[data-gc-theme] .gc-professional-registry h3{margin:0}
+html[data-gc-theme] .gc-professional-panel{min-width:0;display:grid;gap:12px;padding:16px;border:1px solid var(--gc-border,#454545);border-radius:12px;background:var(--gc-card,#141414)!important}
+html[data-gc-theme] .gc-professional-panel p{margin:0;line-height:1.5}
+html[data-gc-theme] .gc-professional-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html[data-gc-theme] .gc-professional-field{min-width:0;display:grid;gap:6px}
+html[data-gc-theme] .gc-professional-field input{width:100%;min-width:0;min-height:46px;margin:0}
+html[data-gc-theme] .gc-professional-field label{font-weight:600;margin:0}
+html[data-gc-theme] .gc-professional-actions,html[data-gc-theme] .gc-professional-list-heading,html[data-gc-theme] .gc-professional-request-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+html[data-gc-theme] .gc-professional-actions a{color:var(--gc-text)!important;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+html[data-gc-theme] .gc-professional-primary{background:#783f49!important;color:white!important;min-height:48px;min-width:200px;margin:0;white-space:normal}
+html[data-gc-theme] .gc-professional-secondary{min-height:44px;margin:0;background:transparent!important;color:var(--gc-text)!important;border:1px solid var(--gc-border,#454545)!important;white-space:normal}
+html[data-gc-theme] .gc-professional-list{min-width:0;display:grid;gap:8px}
+html[data-gc-theme] .gc-professional-request{min-width:0;display:grid;gap:7px;padding:12px;border:1px solid var(--gc-border,#454545);border-radius:9px;overflow-wrap:anywhere}
+html[data-gc-theme] .gc-professional-request .gc-professional-secondary{justify-self:start}
+html[data-gc-theme] .gc-professional-status{padding:5px 8px;border:1px solid var(--gc-border,#454545);border-radius:6px;font-size:12px;font-weight:650}
+html[data-gc-theme] .gc-professional-status[data-status=pending]{border-color:#ba8d52}
+html[data-gc-theme] .gc-professional-status[data-status=verified]{border-color:#54916b}
+html[data-gc-theme] .gc-professional-status[data-status=rejected]{border-color:#ba5050}
+html[data-gc-theme] .gc-professional-notice:empty{display:none}
+html[data-gc-theme] .gc-professional-notice:not(:empty){padding:10px;border-left:3px solid #54916b;border-radius:5px}
+html[data-gc-theme] .gc-professional-notice[data-error=true]{border-color:#ba5050}
+html[data-gc-theme] .gc-professional-footnote{display:block;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:700px){html[data-gc-theme] .gc-professional-panel{padding:12px}html[data-gc-theme] .gc-professional-fields{grid-template-columns:minmax(0,1fr)}html[data-gc-theme] .gc-professional-primary{width:100%;min-width:0}html[data-gc-theme] .gc-professional-request-header{align-items:flex-start}}
