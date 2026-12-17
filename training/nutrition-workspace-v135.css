@@ -357,3 +357,9 @@ html[data-gc-theme] .gc-nutrition-root .gc-diet-import-status,html[data-gc-theme
 html[data-gc-theme] .gc-nutrition-root .gc-diet-import-alert{border-left:3px solid #bd8258;padding:8px 10px;background:var(--gc-desktop-bg,var(--gc-bg));border-radius:6px}
 html[data-gc-theme] .gc-nutrition-root :is(.gc-diet-import-alert,.gc-diet-import-details,.gc-diet-routine-summary)[hidden]{display:none!important}
 @media(max-width:700px){html[data-gc-theme] .gc-nutrition-root .gc-diet-import-bar{grid-template-columns:minmax(0,1fr)}html[data-gc-theme] .gc-nutrition-root .gc-diet-import-bar>button{width:100%}}
+
+/* V141.2: no silent disabled import; distinguish consultation from authorized planning. */
+html[data-gc-theme] .gc-nutrition-root .gc-diet-consult-result,html[data-gc-theme] .gc-nutrition-root .gc-diet-consult-access{grid-column:1/-1;min-width:0;display:grid;gap:6px;overflow-wrap:anywhere}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-consult-result[hidden]{display:none!important}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-consult-access{border-top:1px solid var(--gc-border);padding-top:9px}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-consult-access button{margin:0;min-height:44px;justify-self:start}

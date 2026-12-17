@@ -273,7 +273,7 @@ export async function nutritionPage({db,run,el,btn,field,sel,sec,user,coach,peop
  if(show){btn(optionsPanel,'Meus exames e medicamentos · Anamnese',()=>show('Anamnese','Exames'));btn(trackingPanel,'Acompanhamento e evolução',()=>show('Acompanhamento'));btn(optionsPanel,'Orientações e mensagens',()=>show('Mensagens'))}await renderHydration();return
  }
  const professional=await run(db.from('gc_nutrition_professionals').select('name,crn,active').eq('professional',user.id).maybeSingle());if(!root.isConnected)return;const authorized=!!professional?.active;
- const permissionStatus=el('p',authorized?'Profissional habilitado: '+professional.name+' · CRN '+professional.crn:'Prescrição individual indisponível sem nutricionista habilitado. Consulte alimentos, modelos gerais e calculadoras.',root);permissionStatus.className='gc-nutrition-permission';
+ const permissionStatus=el('p',authorized?'Profissional habilitado: '+professional.name+' · CRN '+professional.crn:'Conta de treinador: consulta à anamnese e modelos gerais. A montagem individual exige nutricionista habilitado e autorização do aluno.',root);permissionStatus.className='gc-nutrition-permission';
  const workspace=el('div',null,root);workspace.className='gc-nutrition-unified';
  const dietWorkspace=el('div',null,workspace);dietWorkspace.className='gc-diet-workspace';dietWorkspace.id='gc-diet-workspace';dietWorkspace.hidden=true;dietWorkspace.append(permissionStatus);
  const contextPanel=el('details',null,dietWorkspace);contextPanel.className='gc-simple-module gc-nutrition-context';el('summary','Ficha original e histórico',contextPanel);contextPanel.open=false;
@@ -307,7 +307,7 @@ export async function nutritionPage({db,run,el,btn,field,sel,sec,user,coach,peop
  if(authorized){
  const consents=await run(db.from('gc_nutrition_consent').select('athlete,allowed').eq('allowed',true));if(!root.isConnected)return;
  const allowed=new Set(consents.map(c=>c.athlete));const pick=sel(context,'Aluno com autorização',[['','Selecione'],...people.filter(p=>allowed.has(p.id)).map(p=>[p.id,p.name])]);
- const versions=sel(context,'Versão da anamnese',[['','Mais recente']]);const status=el('p','Selecione o aluno e toque em Trazer dados da anamnese.',context);status.setAttribute('role','status');importPicker=pick;importStatus=status;const reportBox=el('details',null,context);reportBox.className='gc-simple-module';reportBox.hidden=true;el('summary','Acessar relatório',reportBox);const panel=el('div',null,reportBox);
+ const versions=sel(context,'Versão da anamnese',[['','Mais recente']]);const consentHelp='O aluno precisa acessar Nutrição > Opções > Privacidade e autorização e salvar a autorização. Depois, reabra Montar dieta.';const status=el('p',allowed.size?'Selecione o aluno e toque em Trazer dados da anamnese.':'Nenhum aluno autorizou a montagem individual ainda. '+consentHelp,context);status.setAttribute('role','status');importPicker=pick;importStatus=status;const reportBox=el('details',null,context);reportBox.className='gc-simple-module';reportBox.hidden=true;el('summary','Acessar relatório',reportBox);const panel=el('div',null,reportBox);
  let request=0,busy=false;
  checkImportAccess=async id=>{const [p,c]=await Promise.all([run(db.from('gc_nutrition_professionals').select('active').eq('professional',user.id).maybeSingle()),run(db.from('gc_nutrition_consent').select('allowed').eq('athlete',id).maybeSingle())]);return !!p?.active&&!!c?.allowed};
  async function importReport(requested=''){
@@ -334,12 +334,12 @@ export async function nutritionPage({db,run,el,btn,field,sel,sec,user,coach,peop
    el('small','Confira os dados importados, especialmente gestação/lactação, alergias, medicamentos e restrições. A importação preenche a referência de energia e o objetivo. Refeições existentes não são substituídas.',panel);
   }catch(e){status.textContent='Importação não concluída: '+e.message;throw e}finally{busy=false;pick.disabled=!!athlete;versions.disabled=false}
  }
- useAnamnesis=async()=>{if(!pick.value){status.textContent='Selecione o aluno para trazer a anamnese.';pick.focus();return}if(snapshot?.anam_id&&(meals.length||editing.length||editingMealIndex!==null)&&!confirm('Atualizar a anamnese e revisar os dados importados? As refeições existentes serão mantidas.'))return;await importReport('');if(snapshot?.anam_id){contextPanel.open=false;energy.open=true}};
+ useAnamnesis=async()=>{if(!pick.value){status.textContent=!allowed.size||selected&&!allowed.has(selected)?consentHelp:'Selecione o aluno para trazer a anamnese.';if(!pick.disabled&&allowed.size)pick.focus();return}if(snapshot?.anam_id&&(meals.length||editing.length||editingMealIndex!==null)&&!confirm('Atualizar a anamnese e revisar os dados importados? As refeições existentes serão mantidas.'))return;await importReport('');if(snapshot?.anam_id){contextPanel.open=false;energy.open=true}};
  btn(context,'Trazer versão selecionada',()=>importReport(versions.value));
  pick.onchange=()=>{if(pick.value){if(studentContext)studentContext.textContent='Aluno: '+(people.find(p=>p.id===pick.value)?.name||'Aluno selecionado');status.textContent='Toque em Trazer dados da anamnese para consultar a ficha mais recente.'}else{if(studentContext)studentContext.textContent='Selecione um aluno autorizado.';status.textContent='Selecione o aluno para trazer a anamnese.'}};
  if(show)btn(context,'Abrir anamnese original',()=>{if(!pick.value)throw Error('Selecione um aluno.');return show('Anamnese','Todos',pick.value)});
  if(selected&&allowed.has(selected)&&people.some(p=>p.id===selected)){pick.value=selected;pick.onchange();if(anamId)initialImport=()=>importReport(anamId)}
- else if(selected)status.textContent='Importação indisponível: aluno sem autorização nutricional ativa.';
+ else if(selected)status.textContent='Aluno sem autorização nutricional ativa. '+consentHelp;
  }
 
  for(const v of [age,weight,height,sex,gest,ffm,measured])v.addEventListener('input',resetEnergy);goal.addEventListener('change',()=>{syncGoalModel?.();invalidateReview?.();notifyDraft?.()});
@@ -642,7 +642,35 @@ for(const c of [title,energyTarget,pTarget,cTarget,fTarget,notes,routine,...dayC
    const blocks=el('div',null,dietFlow);blocks.className='gc-diet-boards';blocks.append(energy,objectiveBoard,goalSection,modelPanel);for(const board of blocks.children){board.classList.add('gc-diet-board');board.open=true}
    mealPanel.append(publishSection);trackingPanel.append(savedPanel,diarySection);
  }else{
-   contextPanel.remove();const unavailable=el('div',null,dietFlow);unavailable.className='gc-diet-import-bar';const lockedImport=btn(unavailable,'Trazer dados da anamnese',()=>{});lockedImport.className='gc-diet-entry-primary';lockedImport.disabled=true;el('p','A importação da ficha individual exige nutricionista habilitado e autorização do aluno.',unavailable).className='gc-diet-import-status';dietFlow.append(energy,modelPanel);
+   contextPanel.remove();
+   // Coaches can consult the original routine they already have access to. Never connect this read-only preview to the individual prescription engine.
+   const consultation=el('div',null,dietFlow);consultation.className='gc-diet-import-bar';
+   const consultPicker=el('div',null,consultation);consultPicker.className='gc-diet-import-picker';
+   const consultStudent=sel(consultPicker,'Aluno',[['','Selecione'],...people.map(p=>[p.id,p.name])]);consultStudent.id='gc-diet-consult-student';consultStudent.previousElementSibling.htmlFor=consultStudent.id;if(selected&&people.some(p=>p.id===selected))consultStudent.value=selected;
+   const consultStatus=el('p',null,consultation);consultStatus.className='gc-diet-import-status';consultStatus.setAttribute('role','status');consultStatus.textContent='Selecione o aluno para consultar a anamnese concluída. Nenhum dado será usado para gerar uma prescrição individual nesta conta.';
+   const consultResult=el('div',null,consultation);consultResult.className='gc-diet-consult-result';consultResult.hidden=true;
+   let consultSequence=0;
+   const consultButton=btn(consultation,'Trazer dados da anamnese',async()=>{
+     const id=consultStudent.value,token=++consultSequence;consultResult.hidden=true;consultResult.replaceChildren();
+     if(!id||!people.some(p=>p.id===id)){consultStatus.textContent='Selecione o aluno primeiro.';consultStudent.focus();return}
+     consultStatus.textContent='Consultando a ficha mais recente…';consultStudent.disabled=true;
+     try{
+       const rows=await run(db.from('gr6_anamneses').select('id,created_at,answers').eq('athlete',id).order('created_at',{ascending:false}).limit(1));
+       if(!root.isConnected||token!==consultSequence)return;
+       const row=rows[0];if(!row){consultStatus.textContent='Ainda não existe anamnese salva para este aluno. Consulte a ficha original em Avaliação > Anamnese.';return}
+       const a=row.answers||{},g=a['Dados pessoais']||{},d=a.Dieta||{},sleep=a.Sono||{};
+       el('strong','Anamnese consultada · '+new Date(row.created_at).toLocaleDateString('pt-BR'),consultResult);
+       el('small','Consulta da rotina já registrada. Não altera os dados do aluno nem preenche o cálculo individual.',consultResult);
+       const list=el('div',null,consultResult);list.className='gc-diet-routine-summary';
+       for(const [label,value] of [['Objetivo',g['Objetivo principal']],['Rotina de trabalho',g['Profissão e rotina de trabalho']],['Turnos',sleep['Trabalho em turnos']],['Número de refeições',d['Número de refeições']],['Horários habituais',d['Horários habituais']],['Organização',d['Organização das refeições']],['Hábitos relatados',d['Recordatório alimentar de 24 horas']],['Preferências e rejeições',d['Alimentos preferidos e rejeitados']||d['Preferências alimentares']]])if(typeof value==='string'&&value.trim()){const card=el('div',null,list);el('small',label,card);el('strong',value,card)}
+       consultResult.hidden=false;consultStatus.textContent='Ficha encontrada. Consulta concluída; integração individual aguardando habilitação.';
+     }catch(e){consultStatus.textContent='Não foi possível consultar a anamnese. '+e.message}
+     finally{consultStudent.disabled=!!selected}
+   });consultButton.className='gc-diet-entry-primary';consultation.insertBefore(consultButton,consultStatus);
+   consultStudent.onchange=()=>{consultSequence++;consultResult.hidden=true;consultResult.replaceChildren();consultStatus.textContent='Toque em Trazer dados da anamnese para consultar a ficha mais recente.'};
+   const access=el('div',null,consultation);access.className='gc-diet-consult-access';el('strong','Montagem individual',access);el('small','Para utilizar automaticamente medidas, restrições clínicas e alergias na dieta, é necessário um nutricionista com CRN habilitado na plataforma. O aluno autoriza em Nutrição > Opções > Privacidade e autorização.',access);
+   if(show)btn(access,'Abrir anamnese original',()=>{if(!consultStudent.value){consultStatus.textContent='Selecione o aluno primeiro.';consultStudent.focus();return}return show('Anamnese','Todos',consultStudent.value)});
+   dietFlow.append(energy,modelPanel);
    trackingPanel.hidden=true;
    updateMacroSummary=()=>paintMacroSummary();updateMacroSummary();
  }
