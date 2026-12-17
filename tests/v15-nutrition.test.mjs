@@ -6,8 +6,8 @@ test('latest version per routine and professional, explicit calendar overrides h
 test('shopping combines portions but not alternatives, next meal excludes registered',()=>{const it={food:{id:'rice',name:'Arroz'},grams:100,alternatives:[{food:{id:'potato'},grams:200}]};assert.deepEqual(shoppingList([{items:[it,it]}],2),[{name:'Arroz',grams:400}]);assert.equal(nextMeal([{time:'12:00'},{time:'15:00'}],'10:00',new Set([0])).i,1);assert.equal(nextMeal([{time:'bad'}],'10:00'),null)});
 test('module and offline shell syntax, diary and existing publish guard',()=>{for(const p of ['training/nutrition-v112.js','training/nutrition-ui-v15.js','training/nutrition-offline-v15.js','sw.js']){const r=spawnSync(process.execPath,['--input-type=module','--check'],{input:read(p),encoding:'utf8'});assert.equal(r.status,0,p+' '+r.stderr)}const s=read('training/nutrition-v112.js');assert.match(s,/gc_nutrition_diary_v15/);assert.match(s,/checkImportAccess\(athlete\)/);assert.match(s,/published&&!check.checked/);assert.match(s,/eq\('published',false\)/);assert.match(read('sw.js'),/offline-diet.html/);assert.match(read('training/nutrition-ui-v15.js'),/seal\(\{author,rows:safe/);});
 
-const dietSource=read('training/nutrition-v112.js');const isolated=dietSource.slice(dietSource.indexOf('const n=v=>'),dietSource.indexOf('export function redistributeMacros('))+dietSource.slice(dietSource.indexOf('export function dietRoutineContext('),dietSource.indexOf('export function loadMealTemplate('));
-const {dietRoutineContext,adaptTemplateRoutine}=await import('data:text/javascript;base64,'+Buffer.from(isolated).toString('base64'));
+const dietSource=read('training/nutrition-v112.js');const isolated=dietSource.slice(dietSource.indexOf('const n=v=>'),dietSource.indexOf('export function redistributeMacros('))+dietSource.slice(dietSource.indexOf('export function declaredDietFoods('),dietSource.indexOf('export function loadMealTemplate('));
+const {declaredDietFoods,dietRoutineContext,adaptTemplateRoutine}=await import('data:text/javascript;base64,'+Buffer.from(isolated).toString('base64'));
 test('explicit shift routine and declared schedule adapt the template without changing food totals',()=>{
  const ctx=dietRoutineContext({'Dados pessoais':{'Profissão e rotina de trabalho':'Enfermeira plantonista','Objetivo principal':'Hipertrofia'},Dieta:{'Número de refeições':'5','Horários habituais':'7h, 12h, 16:30, 20h e 02h'},Sono:{'Trabalho em turnos':'Sim'}});
  assert.equal(ctx.routine,'shift');assert.equal(ctx.goal,'hypertrophy');assert.equal(ctx.mealCount,5);assert.deepEqual(ctx.times,['07:00','12:00','16:30','20:00','02:00']);assert.equal(ctx.safety,'');
@@ -16,4 +16,10 @@ test('explicit shift routine and declared schedule adapt the template without ch
  assert.equal(adaptTemplateRoutine(meals,{...ctx,times:[]},'shift').every(x=>x.time===''),true);
  assert.equal(dietRoutineContext({'Dados pessoais':{'Profissão e rotina de trabalho':'Enfermeira, não faço plantões'},Sono:{'Trabalho em turnos':'Não'}}).routine,'standard');
  assert.equal(dietRoutineContext({Saúde:{'Gestação atual (opcional)':'Sim'},Nutrição:{'Alergias e intolerâncias':'Leite'}}).safety,'yes');assert.ok(dietRoutineContext({Nutrição:{'Alergias e intolerâncias':'Leite'}}).review);
+});
+
+test('completed intake brings explicit food preferences and preserves original ambiguous health context',()=>{
+ const ctx=declaredDietFoods({Dieta:{'Preferências alimentares':'Gosto de arroz e frango; não gosto de ovo','Recordatório alimentar de 24 horas':'Marmita de arroz no plantão'},Nutrição:{'Alergias e intolerâncias':'Amendoim','Restrições confirmadas':'Sim','Reações alimentares e gravidade relatada':'Tenho reações quando consumo alimento não identificado'}});
+ assert.deepEqual(ctx.preferred,['arroz','frango']);assert.deepEqual(ctx.disliked,['ovo']);assert.deepEqual(ctx.avoid,['amendoim']);assert.match(ctx.allergy,/Tenho reações/);assert.match(ctx.habitual,/Marmita/);
+ assert.deepEqual(declaredDietFoods({Nutrição:{'Alergias e intolerâncias':'Não'}}).avoid,[]);
 });
