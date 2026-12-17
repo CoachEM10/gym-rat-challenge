@@ -669,6 +669,7 @@ for(const c of [title,energyTarget,pTarget,cTarget,fTarget,notes,routine,...dayC
    });consultButton.className='gc-diet-entry-primary';consultation.insertBefore(consultButton,consultStatus);
    consultStudent.onchange=()=>{consultSequence++;consultResult.hidden=true;consultResult.replaceChildren();consultStatus.textContent='Toque em Trazer dados da anamnese para consultar a ficha mais recente.'};
    const access=el('div',null,consultation);access.className='gc-diet-consult-access';el('strong','Montagem individual',access);el('small','Para utilizar automaticamente medidas, restrições clínicas e alergias na dieta, é necessário um nutricionista com CRN habilitado na plataforma. O aluno autoriza em Nutrição > Opções > Privacidade e autorização.',access);
+   if(show)btn(access,'Cadastrar nutricionista',()=>show('Profissionais'));
    if(show)btn(access,'Abrir anamnese original',()=>{if(!consultStudent.value){consultStatus.textContent='Selecione o aluno primeiro.';consultStudent.focus();return}return show('Anamnese','Todos',consultStudent.value)});
    dietFlow.append(energy,modelPanel);
    trackingPanel.hidden=true;
