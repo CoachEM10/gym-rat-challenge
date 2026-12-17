@@ -1,4 +1,4 @@
-/* Gym Club V141.4 — invitations, acceptance and verification are separate. */
+/* Gym Club V141.5 — manual CRN review restricted to appointed administrators. */
 export function validateProfessionalRequest(input){
  const name=String(input.name??'').trim().replace(/\s+/g,' '),email=String(input.email??'').trim().toLowerCase(),region=Number(input.region),number=String(input.number??'').trim().toUpperCase().replace(/\s+/g,'');
  if(name.length<3||name.length>150)throw Error('Informe o nome completo do nutricionista.');
@@ -27,6 +27,17 @@ export async function professionalsPage({db,run,el,btn,field,sec,user,coach}){
  const notice=el('p','',registration);notice.className='gc-professional-notice';notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');
  const listPanel=el('article',null,root);listPanel.className='gc-professional-panel';const listHead=el('div',null,listPanel);listHead.className='gc-professional-list-heading';el('h3','Solicitações de habilitação',listHead);const list=el('div',null,listPanel);list.className='gc-professional-list';
  let seq=0;
+ let canReview=false;
+ async function refreshReviewer(){try{const r=await run(db.from('gc_nutrition_reviewers').select('active').eq('reviewer',user.id).maybeSingle());canReview=r?.active===true}catch{canReview=false}}
+ async function approve(item){
+  if(!confirm('Confirma que consultou o CFN/CRN oficial e conferiu o nome, número de registro e inscrição ativa de '+item.name+'? A validação será registrada em sua conta administrativa.'))return;
+  try{
+   const result=await run(db.rpc('gc_approve_nutrition_professional',{p_reviewer:user.id,p_request:item.id,p_attested:true}));
+   if(!['verified','already_verified'].includes(result))throw Error(({forbidden:'Sua conta não tem autorização para validar.',unavailable:'Solicitação não encontrada.',not_ready:'O convite precisa ser aceito pela própria nutricionista.',account_mismatch:'O e-mail confirmado não corresponde ao cadastro.',invalid_name:'Nome do registro precisa ser revisado.',credential_conflict:'Esse CRN ou conta já possui um vínculo conflitante.'})[result]||'Não foi possível validar a solicitação.');
+   showStatus('CRN validado. Conta profissional habilitada. Acesso aos alunos depende dos vínculos e autorizações.');
+   await load();
+  }catch(e){showStatus(e.message||'Não foi possível validar a solicitação.',true)}
+ }
  function showStatus(message,error=false){notice.textContent=message;notice.dataset.error=String(error)}
  async function inviteAction(action,id){
   try{
@@ -39,6 +50,7 @@ export async function professionalsPage({db,run,el,btn,field,sec,user,coach}){
  async function load(){
   const token=++seq;list.replaceChildren();el('p','Consultando solicitações…',list);
   try{
+   await refreshReviewer();
    const rows=await run(db.from('gc_nutrition_professional_requests').select(columns).eq('requested_by',user.id).order('created_at',{ascending:false}).limit(50));
    if(!root.isConnected||token!==seq)return;
    list.replaceChildren();
@@ -50,6 +62,7 @@ export async function professionalsPage({db,run,el,btn,field,sec,user,coach}){
     el('p','CRN-'+item.crn_region+' · '+item.crn_number,card);el('small',item.email,card);
     if(item.created_at)el('small','Solicitado em '+new Date(item.created_at).toLocaleDateString('pt-BR'),card);
     if(item.review_note)el('p',item.review_note,card);
+    if(item.reviewed_at)el('small','Validado em '+new Date(item.reviewed_at).toLocaleString('pt-BR'),card);
     if(item.status==='pending'||item.status==='verified'){
      const track=el('div',null,card);track.className='gc-professional-track';
      el('small','E-mail: '+(mailNames[item.invite_email_status]||mailNames.not_sent),track);
@@ -66,6 +79,12 @@ export async function professionalsPage({db,run,el,btn,field,sec,user,coach}){
        const wa=el('a','Enviar pelo WhatsApp',row);wa.href='https://wa.me/?text='+encodeURIComponent('Olá! Você recebeu um convite para sua conta de nutricionista no Gym Club. Entre com o seu e-mail cadastrado, confirme-o e aceite o convite: '+link);wa.target='_blank';wa.rel='noopener noreferrer';wa.className='gc-professional-whatsapp';
        btn(row,item.invite_email_status==='not_sent'?'Enviar e-mail':'Reenviar e-mail',()=>changeInvite('send_invite',item.id)).className='gc-professional-secondary';
       }else if(expired){el('small','O link venceu.',track);btn(card,'Renovar convite',()=>changeInvite('renew',item.id)).className='gc-professional-secondary'}
+     }
+     if(item.status==='pending'&&item.accepted_at){
+      if(canReview){
+       const review=el('div',null,card);review.className='gc-professional-review';el('strong','Pronto para validação',review);el('small','Confirme a inscrição ativa na consulta oficial antes de concluir.',review);
+       btn(review,'Validar CRN e habilitar conta',()=>approve(item)).className='gc-professional-primary';
+      }else{el('small','Aguardando validação da administração.',track)}
      }
      if(item.status==='verified'&&item.accepted_at){
       el('small','Aviso de habilitação: '+(mailNames[item.approval_email_status]||mailNames.not_sent),track);

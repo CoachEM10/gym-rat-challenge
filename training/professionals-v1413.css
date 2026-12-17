@@ -31,3 +31,5 @@ html[data-gc-theme] .gc-professional-footnote{display:block;line-height:1.5;over
 .gc-professional-share .gc-professional-actions{flex-wrap:wrap;justify-content:flex-start;gap:8px}
 .gc-professional-share a.gc-professional-whatsapp{color:#fff;background:#176b48;text-decoration:none;padding:10px 13px;border-radius:8px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;min-height:40px;box-sizing:border-box}
 @media(max-width:520px){.gc-professional-share .gc-professional-actions>*{flex:1 1 100%;width:100%;text-align:center}}
+
+.gc-professional-review{display:grid;gap:8px;margin:10px 0;padding:12px;border:1px solid #a67a86;border-radius:10px}.gc-professional-review button{width:100%;white-space:normal;min-height:44px}.gc-professional-review small{line-height:1.35}
