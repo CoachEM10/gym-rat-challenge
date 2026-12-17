@@ -23,3 +23,11 @@ html[data-gc-theme] .gc-professional-notice:not(:empty){padding:10px;border-left
 html[data-gc-theme] .gc-professional-notice[data-error=true]{border-color:#ba5050}
 html[data-gc-theme] .gc-professional-footnote{display:block;line-height:1.5;overflow-wrap:anywhere}
 @media(max-width:700px){html[data-gc-theme] .gc-professional-panel{padding:12px}html[data-gc-theme] .gc-professional-fields{grid-template-columns:minmax(0,1fr)}html[data-gc-theme] .gc-professional-primary{width:100%;min-width:0}html[data-gc-theme] .gc-professional-request-header{align-items:flex-start}}
+
+.gc-professional-track{display:grid;gap:5px;margin:10px 0;padding:10px;border:1px solid var(--line,#7775);border-radius:9px;overflow-wrap:anywhere}
+.gc-professional-track small{display:block;line-height:1.35}
+.gc-professional-share{display:grid;gap:8px;margin:10px 0}
+.gc-professional-share input{box-sizing:border-box;min-width:0;width:100%;font-size:12px;padding:10px;border:1px solid var(--line,#7775);border-radius:8px;color:inherit;background:transparent}
+.gc-professional-share .gc-professional-actions{flex-wrap:wrap;justify-content:flex-start;gap:8px}
+.gc-professional-share a.gc-professional-whatsapp{color:#fff;background:#176b48;text-decoration:none;padding:10px 13px;border-radius:8px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;min-height:40px;box-sizing:border-box}
+@media(max-width:520px){.gc-professional-share .gc-professional-actions>*{flex:1 1 100%;width:100%;text-align:center}}
