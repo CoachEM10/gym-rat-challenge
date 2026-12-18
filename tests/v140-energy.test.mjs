@@ -21,5 +21,5 @@ test('each macro slider redistributes the two others and preserves total energy'
 test('imported objective selects a food model without imposing a calorie deficit or surplus',()=>{
  const isolatedGoals=source.slice(source.indexOf('export function templateForGoal('),source.indexOf('export function adaptTemplateRoutine(')).replace('export function','function');
  const templateForGoal=new Function(isolatedGoals+';return templateForGoal')();
- assert.equal(templateForGoal('hypertrophy'),'hypertrophy');assert.equal(templateForGoal('maintenance'),'maintenance');assert.equal(templateForGoal('weight'),'whole');assert.equal(templateForGoal('recomposition'),'whole');assert.equal(templateForGoal('unknown'),'');
+ assert.equal(templateForGoal('hypertrophy'),'hypertrophy');assert.equal(templateForGoal('maintenance'),'maintenance');assert.equal(templateForGoal('weight'),'weight-loss');assert.equal(templateForGoal('recomposition'),'whole');assert.equal(templateForGoal('unknown'),'');
 });
