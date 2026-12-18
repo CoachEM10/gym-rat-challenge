@@ -375,3 +375,15 @@ html[data-gc-theme] .gc-nutrition-root .gc-diet-flow{scroll-margin-top:16px}
 html[data-gc-theme] .gc-nutrition-root details.gc-diet-consult-access{padding:8px 10px;margin:0;min-width:0}
 html[data-gc-theme] .gc-nutrition-root details.gc-diet-consult-access>summary{cursor:pointer;font-size:13px;min-height:34px;display:flex;align-items:center;font-weight:650}
 html[data-gc-theme] .gc-nutrition-root details.gc-diet-consult-access>summary::before{content:'+';margin-right:8px}html[data-gc-theme] .gc-nutrition-root details.gc-diet-consult-access[open]>summary::before{content:'−'}
+
+/* V142.0 — selectable PAL explanations and a compact reference guide */
+html[data-gc-theme] .gc-nutrition-root .gc-pal-selected{min-width:0;margin:8px 0;padding:12px;border:1px solid var(--gc-border)!important;border-left:4px solid var(--gc-wine)!important;border-radius:9px;background:var(--gc-card)!important;overflow-wrap:anywhere}
+html[data-gc-theme] .gc-nutrition-root .gc-pal-selected strong{font-size:15px;font-weight:750;color:var(--gc-text)}
+html[data-gc-theme] .gc-nutrition-root .gc-pal-selected p{margin:5px 0 0;font-size:13px;line-height:1.45;color:var(--gc-text)!important}
+html[data-gc-theme] .gc-nutrition-root .gc-pal-guide{margin:8px 0;min-width:0}
+html[data-gc-theme] .gc-nutrition-root .gc-pal-list{display:grid;gap:0;margin:10px 0;min-width:0}
+html[data-gc-theme] .gc-nutrition-root .gc-pal-item{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid var(--gc-border);min-width:0;overflow-wrap:anywhere}
+html[data-gc-theme] .gc-nutrition-root .gc-pal-item:last-child{border-bottom:0}
+html[data-gc-theme] .gc-nutrition-root .gc-pal-number{display:block;text-align:center;border:1px solid var(--gc-border);padding:5px 3px;border-radius:7px;font-variant-numeric:tabular-nums;font-size:14px;color:var(--gc-text)!important}
+html[data-gc-theme] .gc-nutrition-root .gc-pal-item div strong{font-size:13px;font-weight:700;color:var(--gc-text)!important}
+html[data-gc-theme] .gc-nutrition-root .gc-pal-item p{font-size:12px;line-height:1.45;margin:3px 0 0;color:var(--gc-text)!important}

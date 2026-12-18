@@ -83,6 +83,30 @@ export function metabolic({age,weight,height,sex,ffm,measured,gestation}){
 }
 // Display-only decomposition of the existing GET = resting estimate × PAL.
 export function energyActivityLabel(factor){return factor>=1.4&&factor<1.7?'Atividade leve':factor>=1.7&&factor<2?'Atividade moderada':factor>=2&&factor<=2.4?'Atividade elevada':'PAL personalizado'}
+// Illustrative everyday examples within the FAO/WHO/UNU lifestyle ranges; tenths are not validated categories.
+const palExamples=Object.freeze({
+ '1.3':['Abaixo da faixa habitual','Mobilidade muito reduzida. Está abaixo da referência habitual de adultos; requer avaliação individual. Não é um padrão para quem não treina.'],
+ '1.4':['Sedentário · início da faixa leve','Exemplo: passa a maior parte do dia sentado, com poucos deslocamentos e tarefas de baixo esforço.'],
+ '1.5':['Rotina pouco ativa','Exemplo: trabalho predominantemente sentado, caminhadas curtas e algumas tarefas domésticas leves.'],
+ '1.6':['Leve, com mais movimento','Exemplo: deslocamentos e tarefas leves frequentes; alguma atividade física na rotina, sem grande esforço ao longo do dia.'],
+ '1.7':['Início da faixa moderada','Exemplo: rotina mais movimentada, com caminhadas frequentes e/ou exercício regular que eleva o gasto diário.'],
+ '1.8':['Rotina moderadamente ativa','Exemplo: deslocamentos a pé, tempo em movimento no trabalho ou atividade física regular ao longo da semana.'],
+ '1.9':['Faixa moderada alta','Exemplo: dia com bastante movimento e esforço físico, somados a atividades de lazer ou treino.'],
+ '2.0':['Início da faixa elevada','Exemplo: trabalho fisicamente exigente ou atividades intensas e prolongadas realizadas regularmente.'],
+ '2.1':['Rotina muito ativa','Exemplo: muitas horas em tarefas vigorosas, com deslocamentos e atividades físicas adicionais.'],
+ '2.2':['Atividade elevada','Exemplo: esforço físico intenso e prolongado em grande parte da rotina habitual.'],
+ '2.3':['Faixa elevada alta','Exemplo: rotina excepcionalmente exigente, com esforço vigoroso por várias horas; conferir o contexto.'],
+ '2.4':['Limite superior habitual','Exemplo: carga física muito elevada e sustentada. É a extremidade superior da referência; requer boa avaliação da rotina.']
+});
+export function energyActivityGuide(factor){
+ if(!Number.isFinite(factor)||factor<1||factor>3)return {label:'Escolha o fator',description:'O fator multiplica a TMB para estimar o gasto de 24 horas. Considere a rotina inteira: trabalho, deslocamentos, lazer e treino.'};
+ const key=factor.toFixed(1),example=Math.abs(Number(key)-factor)<1e-8?palExamples[key]:null;
+ if(example)return {label:example[0],description:example[1]};
+ if(factor<1.4)return {label:'Abaixo da faixa habitual',description:'Valor personalizado abaixo de 1,4. Requer avaliação individual; não é um padrão para uma rotina sedentária.'};
+ if(factor>2.4)return {label:'Acima da faixa habitual',description:'Valor personalizado acima de 2,4. Valores tão elevados são difíceis de sustentar por longos períodos; confirme a estimativa.'};
+ const label=energyActivityLabel(factor);
+ return {label,description:'Valor intermediário dentro da faixa '+label.toLowerCase().replace('atividade ','')+'. Considere a duração, intensidade e frequência de todas as atividades de 24 horas.'};
+}
 export function energyBreakdown(rest,factor){if(!valid(rest,1,Infinity)||!valid(factor,1,3))return null;const total=rest*factor;return {rest,factor,total,extra:total-rest,restPercent:rest/total*100}}
 export function grams(food,amount,unit){const q=n(amount);if(!valid(q,.001,100000))throw Error('Quantidade inválida');if(unit==='g')return q;if(unit==='ml'){if(!valid(food.density,.1,3))throw Error('Sem densidade confirmada para converter mL em g.');return q*food.density}const size=food.measures?.[unit];if(!valid(size,.001,10000))throw Error('Medida caseira inválida');return q*size}
 export function total(items){const out={};for(const [k] of nutrients){let sum=0,known=0;for(const it of items){const v=n(it.food?.values?.[k]);if(valid(v,0,1e9)){sum+=v*it.grams/100;known++}}out[k]={value:known?sum:null,complete:items.length>0&&known===items.length,known,count:items.length}}return out}
@@ -360,8 +384,20 @@ export async function nutritionPage({db,run,el,btn,field,sel,sec,user,coach,peop
   getPreview.hidden=true;importEnergyNotice.hidden=true;
   const methodBox=el('div',null,output);methodBox.className='gc-energy-fields';const methodDetails=el('details',null,output);methodDetails.className='gc-energy-advanced';el('summary','Método de cálculo (opcional)',methodDetails);
   const method=energyControl(methodDetails,'Equação escolhida',p=>sel(p,'Equação escolhida',calc.values.map(r=>[r.id,r.name+(r.id===calc.suggested?' · referência inicial':'')])));method.value=calc.suggested;
-  const factor=energyControl(methodBox,'Fator de atividade (PAL)',p=>sel(p,'Fator de atividade (PAL)',[['','Selecione o nível de atividade'],...Array.from({length:11},(_,i)=>{const v=(1.4+i*.1).toFixed(1);return [v,v.replace('.',',')+' · '+energyActivityLabel(Number(v))]}),['custom','Personalizado']]));
+  const factor=energyControl(methodBox,'Fator de atividade (PAL)',p=>sel(p,'Fator de atividade (PAL)',[['','Selecione o nível de atividade'],...Array.from({length:11},(_,i)=>{const v=(1.4+i*.1).toFixed(1);return [v,v.replace('.',',')+' · '+energyActivityGuide(Number(v)).label]}),['custom','Personalizado']]));
   const customFactor=energyControl(methodBox,'Fator personalizado',p=>field(p,'Fator personalizado','number'),'Informe um PAL entre 1 e 3.');customFactor.min='1';customFactor.max='3';customFactor.step='.01';customFactor.disabled=true;customFactor.parentElement.hidden=true;
+  const palInfo=el('div',null,output);palInfo.className='gc-pal-selected';palInfo.setAttribute('aria-live','polite');
+  const palTitle=el('strong','',palInfo),palDescription=el('p','',palInfo);
+  const palGuide=el('details',null,output);palGuide.className='gc-energy-advanced gc-pal-guide';el('summary','Entenda cada fator de atividade',palGuide);
+  el('p','O PAL é o multiplicador da TMB e representa a atividade habitual nas 24 horas. Ex.: um fator 1,6 significa que o gasto estimado é 1,6 vez a TMB. Não escolha apenas pelo número de treinos por semana.',palGuide);
+  el('small','Faixas FAO/OMS/UNU: 1,40–1,69 sedentária/leve; 1,70–1,99 moderada; 2,00–2,40 elevada. As descrições de cada décimo abaixo são exemplos ilustrativos, não categorias clínicas nem regras fixas.',palGuide);
+  const palList=el('div',null,palGuide);palList.className='gc-pal-list';
+  for(const [key,[label,description]] of Object.entries(palExamples)){
+   const item=el('div',null,palList);item.className='gc-pal-item';
+   el('strong',key.replace('.',','),item).className='gc-pal-number';
+   const copy=el('div',null,item);el('strong',label,copy);el('p',description,copy);
+  }
+  const source=el('p',null,palGuide);const link=el('a','Fonte: FAO/OMS/UNU — Human energy requirements, seção 5.3',source);link.href='https://www.fao.org/4/y5686e/y5686e00.pdf#page=45';link.target='_blank';link.rel='noopener noreferrer';
   const hint=el('p','Considere trabalho, deslocamentos e treino na rotina inteira, sem contar o exercício duas vezes.',output);hint.className='gc-energy-hint';
   const board=el('div',null,output);board.className='gc-energy-results';board.setAttribute('aria-live','polite');board.setAttribute('aria-atomic','true');
   const comparison=el('details',null,output);comparison.className='gc-energy-advanced';el('summary','Comparar estimativas das equações',comparison);
@@ -372,6 +408,7 @@ export async function nutritionPage({db,run,el,btn,field,sel,sec,user,coach,peop
    selectedMethod=method.value;customFactor.disabled=factor.value!=='custom';customFactor.parentElement.hidden=customFactor.disabled;
    const v=n(factor.value==='custom'?customFactor.value:factor.value),r=calc.values.find(x=>x.id===method.value);
    const result=energyBreakdown(r.kcal,v);activityFactor=result?.factor??null;getEstimate=result?.total??null;
+   const explanation=energyActivityGuide(activityFactor);palTitle.textContent=(activityFactor===null?'':f(activityFactor,2)+' · ')+explanation.label;palDescription.textContent=explanation.description;
    status.textContent='';if(getEstimate===null)clearTransferGET?.();else{syncModelGET?.(getEstimate);syncSuggestedMacros?.()}invalidateReview?.();board.replaceChildren();comparisonRows.replaceChildren();
    const cards=el('div',null,board);cards.className='gc-energy-cards';
    for(const [label,value,unit,desc,primary] of [
