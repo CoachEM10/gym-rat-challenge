@@ -387,3 +387,11 @@ html[data-gc-theme] .gc-nutrition-root .gc-pal-item:last-child{border-bottom:0}
 html[data-gc-theme] .gc-nutrition-root .gc-pal-number{display:block;text-align:center;border:1px solid var(--gc-border);padding:5px 3px;border-radius:7px;font-variant-numeric:tabular-nums;font-size:14px;color:var(--gc-text)!important}
 html[data-gc-theme] .gc-nutrition-root .gc-pal-item div strong{font-size:13px;font-weight:700;color:var(--gc-text)!important}
 html[data-gc-theme] .gc-nutrition-root .gc-pal-item p{font-size:12px;line-height:1.45;margin:3px 0 0;color:var(--gc-text)!important}
+
+/* V142.2 — reference energy adjustment */
+html[data-gc-theme] .gc-nutrition-root .gc-get-adjustment{min-width:0;margin:12px 0;padding:14px;border:1px solid var(--gc-border)!important;border-left:4px solid var(--gc-wine)!important;border-radius:12px;background:var(--gc-card)!important;overflow-wrap:anywhere}
+html[data-gc-theme] .gc-nutrition-root .gc-get-adjustment[hidden]{display:none!important}
+html[data-gc-theme] .gc-nutrition-root .gc-get-adjustment h4{margin:0 0 10px;color:var(--gc-text)!important;font-size:16px}
+html[data-gc-theme] .gc-nutrition-root .gc-get-adjustment select{width:100%;max-width:100%}
+html[data-gc-theme] .gc-nutrition-root .gc-get-adjustment-summary{margin:12px 0 6px;font-size:17px;font-weight:750;color:var(--gc-text)!important;font-variant-numeric:tabular-nums}
+html[data-gc-theme] .gc-nutrition-root .gc-get-adjustment small{display:block;color:var(--gc-text)!important;font-size:12px;line-height:1.4}
