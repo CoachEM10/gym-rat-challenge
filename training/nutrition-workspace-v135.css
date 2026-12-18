@@ -363,3 +363,15 @@ html[data-gc-theme] .gc-nutrition-root .gc-diet-consult-result,html[data-gc-them
 html[data-gc-theme] .gc-nutrition-root .gc-diet-consult-result[hidden]{display:none!important}
 html[data-gc-theme] .gc-nutrition-root .gc-diet-consult-access{border-top:1px solid var(--gc-border);padding-top:9px}
 html[data-gc-theme] .gc-nutrition-root .gc-diet-consult-access button{margin:0;min-height:44px;justify-self:start}
+
+/* V141.8 — visible GET even before calculation; same access controls. */
+html[data-gc-theme] .gc-nutrition-root .gc-get-preview{display:grid;gap:5px;background:#673642!important;color:#fff!important;border:1px solid #673642;border-radius:12px;padding:14px;margin:10px 0 12px;min-width:0;overflow-wrap:anywhere}
+html[data-gc-theme] .gc-nutrition-root .gc-get-preview[hidden]{display:none!important}
+html[data-gc-theme] .gc-nutrition-root .gc-get-preview :is(span,strong,small){color:#fff!important}
+html[data-gc-theme] .gc-nutrition-root .gc-get-preview-label{font-size:15px;font-weight:750}
+html[data-gc-theme] .gc-nutrition-root .gc-get-preview-value{font-size:clamp(25px,3vw,34px);line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
+html[data-gc-theme] .gc-nutrition-root .gc-get-preview small{font-size:13px;line-height:1.4}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-flow{scroll-margin-top:16px}
+html[data-gc-theme] .gc-nutrition-root details.gc-diet-consult-access{padding:8px 10px;margin:0;min-width:0}
+html[data-gc-theme] .gc-nutrition-root details.gc-diet-consult-access>summary{cursor:pointer;font-size:13px;min-height:34px;display:flex;align-items:center;font-weight:650}
+html[data-gc-theme] .gc-nutrition-root details.gc-diet-consult-access>summary::before{content:'+';margin-right:8px}html[data-gc-theme] .gc-nutrition-root details.gc-diet-consult-access[open]>summary::before{content:'−'}
