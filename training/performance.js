@@ -1,5 +1,6 @@
+import {sequencePreference,nextSequence} from './gc-upgrades-v150.js?v=15000';
 import {renderExerciseTrend,renderTempoGuide} from './personal-tempo-v241.js?v=2420';
-import {watchDrafts,readLocal,draftKey} from './session-drafts.js?v=2500';
+import {watchDrafts,readLocal,draftKey} from './session-drafts.js?v=15000';
 import {seriesPlan} from './series-v12.js?v=1200';
 const day=t=>new Date(t).toLocaleDateString('sv-SE'), now=()=>day(Date.now())
 const date=t=>new Date(t).toLocaleDateString('pt-BR')
@@ -107,11 +108,11 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  const personalGuides=[];let count=0
  for(let p of available){
  const items=p.days.filter(x=>!x.phaseStart||(x.phaseStart<=now()&&x.phaseEnd>=now()))
- const todayLetter=p.days.find(x=>Array.isArray(x.week))?.week?.[(new Date().getDay()+6)%7];const ordered=[...new Set(items.map(x=>x.day))].sort((a,b)=>Number(b===todayLetter)-Number(a===todayLetter));if(personal&&!letter&&(!todayLetter||todayLetter==='Descanso'||!ordered.includes(todayLetter)))el('small','Sem treino previsto para hoje nesta ficha. Você pode consultar os outros treinos.',start);
+ const calendarLetter=p.days.find(x=>Array.isArray(x.week))?.week?.[(new Date().getDay()+6)%7];const todayLetter=!coach&&!letter&&sequencePreference(user.id)?nextSequence(p,history):calendarLetter;const ordered=[...new Set(items.map(x=>x.day))].sort((a,b)=>Number(b===todayLetter)-Number(a===todayLetter));if(personal&&!letter&&(!todayLetter||todayLetter==='Descanso'||!ordered.includes(todayLetter)))el('small','Sem treino previsto para hoje nesta ficha. Você pode consultar os outros treinos.',start);
  for(let d of ordered){
  if(letter&&d!==letter)continue
  count++
- let a=group(start,p.title+' · Treino '+d);a.open=!!letter||(personal?d===todayLetter:count===1);if(personal&&d===todayLetter)el('strong','Previsto para hoje',a)
+ let a=group(start,p.title+' · Treino '+d);a.open=!!letter||(personal?d===todayLetter:count===1);if(personal&&d===todayLetter)el('strong',!coach&&sequencePreference(user.id)?'Próximo na sequência':'Previsto para hoje',a)
  const previous=history.find(r=>r.plan_id===p.id&&r.performance?.day===d);
  if(previous){let report=group(a,'Treino anterior · '+date(previous.performed_at));report.className='previous-workout';report.open=!personal;el('p',fmt(total([previous]).volume)+' kg de volume válido',report);for(let x of previous.sets||[])el('small',x.name+' · '+(x.kind==='cardio'?Math.round(x.seconds/60)+' min':x.reps+' reps × '+x.kg+' kg'),box(report,'history-line'));}
 

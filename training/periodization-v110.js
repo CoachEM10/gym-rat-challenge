@@ -1,3 +1,4 @@
+import {prepareFeedback,renderMediaComposer,renderMediaMessage} from './gc-upgrades-v150.js?v=15000';
 /* Gym Club Professional — calendar and local prescription drafts */
 export const clubToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 export const statusOf=(p,t=clubToday())=>p.starts>t?'Programado':p.ends<t?'Encerrado':'Ativo';
@@ -27,7 +28,7 @@ export function draftStore(id,athlete=null){const legacy='gymclub-prescription-v
 export async function messagesPage({db,run,el,btn,sel,sec,user,coach,people,selected,show}){
  const {renderBroadcast,noticeKinds}=await import('./nexus-upgrades-v140.js?v=14000');const root=sec(coach?'Feedbacks e mensagens':'Mensagens');el('small','Conversa privada. Não é canal de urgência.',root);
  const pick=coach?sel(root,'Aluno',[['','Selecione'],...people.map(p=>[p.id,p.name])]):null;if(pick&&people.some(p=>p.id===selected))pick.value=selected;
- if(coach&&show){const followup=el('div',null,root);followup.className='gc-feedback-links';btn(followup,'Consultar check-ins',()=>show('Acompanhamento','Todos',pick.value||null));btn(followup,'Consultar evolução',()=>show('Inteligência','Todos',pick.value||null))}
+ if(coach&&show){const followup=el('div',null,root);followup.className='gc-feedback-links';btn(followup,'Central de atendimentos',()=>show('Prioridades'));btn(followup,'Consultar check-ins',()=>show('Acompanhamento','Todos',pick.value||null));btn(followup,'Consultar evolução',()=>show('Inteligência','Todos',pick.value||null))}
  if(coach&&!selected)renderBroadcast(root,{db,run,el,btn,sel,people});const area=el('div',null,root);let generation=0,channel=null,poll=null,observer=null;
  function detach(){if(channel){db.removeChannel(channel);channel=null}clearInterval(poll);}
  observer=new MutationObserver(()=>{if(!root.isConnected){detach();observer.disconnect()}});observer.observe(document.body,{childList:true,subtree:true});
@@ -40,12 +41,12 @@ export async function messagesPage({db,run,el,btn,sel,sec,user,coach,people,sele
   const active=()=>token===generation&&root.isConnected;
   async function refresh(){if(!active())return;if(busy){again=true;return}busy=true;try{
    const rows=await run(db.from('gc_messages').select('id,sender,body,created_at').eq('athlete',id).order('created_at',{ascending:false}).limit(100));if(!active())return;
-   const signature=JSON.stringify(rows);if(signature!==last){last=signature;list.replaceChildren();if(!rows.length)el('p','Nenhuma mensagem ainda.',list);for(const r of rows.slice().reverse()){const bubble=el('div',null,list);bubble.className='gc-msg-bubble'+(r.sender===user.id?' gc-msg-mine':'');el('small',(r.sender===user.id?'Você':r.sender===id?'Aluno':'Treinador')+' · '+new Date(r.created_at).toLocaleString('pt-BR'),bubble);el('p',r.body,bubble)}list.scrollTop=list.scrollHeight}
+   const signature=JSON.stringify(rows);if(signature!==last){last=signature;list.replaceChildren();if(!rows.length)el('p','Nenhuma mensagem ainda.',list);for(const r of rows.slice().reverse()){const bubble=el('div',null,list);bubble.className='gc-msg-bubble'+(r.sender===user.id?' gc-msg-mine':'');el('small',(r.sender===user.id?'Você':r.sender===id?'Aluno':'Treinador')+' · '+new Date(r.created_at).toLocaleString('pt-BR'),bubble);renderMediaMessage(bubble,{db,run,el,btn,body:r.body,athlete:id})}list.scrollTop=list.scrollHeight}
    status.textContent='Conversa atualizada';
   }catch{if(active())status.textContent='Conexão indisponível. Tentaremos atualizar novamente.'}finally{busy=false;if(again&&active()){again=false;refresh()}}}
-  let sending=false;const send=btn(compose,'Enviar',async()=>{if(sending||!active())return;const message=input.value.trim();if(!message)throw Error('Escreva uma mensagem.');const kind=type?kinds[type.value]:null;const body=kind?kind[0]+'\n\n'+message:message;if(body.length>2000)throw Error('O texto completo deve ter até 2.000 caracteres.');sending=true;try{await run(db.from('gc_messages').insert({athlete:id,body}));if(active()&&input.value.trim()===message)input.value='';await refresh()}finally{sending=false}});
+  let generated=false;if(coach)btn(compose,'Preparar feedback com meus registros',async()=>{if(input.value.trim()&&!confirm('Substituir o texto atual pelo rascunho dos registros?'))return;const period=type.value==='fortnightly'?15:7;if(!type.value)type.value='weekly';const draft=await prepareFeedback({db,run,id,name:people.find(x=>x.id===id)?.name||'',period});if(!active())return;input.value=draft;generated=true;status.textContent='Rascunho preparado. Revise e complete os campos antes de enviar.'});let sending=false;const send=btn(compose,'Enviar',async()=>{if(sending||!active())return;const message=input.value.trim();if(!message)throw Error('Escreva uma mensagem.');if(generated&&/\[(?:revisar|conversar com o aluno|definir após revisão)\]/.test(message))throw Error('Complete os campos do rascunho antes de enviar.');const kind=type?kinds[type.value]:null;const body=kind?kind[0]+'\n\n'+message:message;if(body.length>2000)throw Error('O texto completo deve ter até 2.000 caracteres.');sending=true;try{await run(db.from('gc_messages').insert({athlete:id,body}));if(active()&&input.value.trim()===message){input.value='';generated=false}await refresh()}finally{sending=false}});
  if(type)type.onchange=()=>{const kind=kinds[type.value];input.placeholder=kind?kind[1]:'Escreva sua mensagem';input.maxLength=kind?2000-kind[0].length-2:2000;send.textContent=noticeKinds[type.value]?'Enviar aviso':kind?'Enviar feedback':'Enviar';};
-  btn(area,'Atualizar mensagens',refresh);
+  renderMediaComposer(compose,{db,run,el,btn,athlete:id,active,refresh});btn(area,'Atualizar mensagens',refresh);
   channel=db.channel('gc-msg-'+crypto.randomUUID()).on('postgres_changes',{event:'INSERT',schema:'public',table:'gc_messages',filter:'athlete=eq.'+id},refresh).subscribe();
   poll=setInterval(refresh,12000);await refresh();
  }

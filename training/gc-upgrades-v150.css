@@ -1,0 +1,17 @@
+/* V143–150 — acompanha tema e layout do Gym Club. */
+.gc150-attendance,.gc150-custom-form,.gc150-sequence,.gc150-hybrid,.gc150-student-day{border:1px solid var(--gc-border,#d7c8ca);border-radius:14px;padding:14px;margin:12px 0;background:var(--gc-card,transparent);min-width:0}
+.gc150-attendance article,.gc150-custom-form article{border:1px solid var(--gc-border,#d7c8ca);border-radius:12px;padding:12px;margin:8px 0}
+.gc150-attendance small,.gc150-custom-form small,.gc150-sequence small,.gc150-hybrid small,.gc150-student-day small{display:block;line-height:1.45;margin:8px 0}
+.gc150-attendance button,.gc150-custom-form button,.gc150-sequence button,.gc150-hybrid button{margin:4px 4px 4px 0;white-space:normal}
+.gc150-custom-form summary,.gc150-hybrid summary{font-weight:700;cursor:pointer;padding:5px}
+.gc150-custom-form input:not([type=checkbox]),.gc150-custom-form textarea,.gc150-custom-form select,.gc150-attendance input,.gc150-attendance select{width:100%;max-width:100%;box-sizing:border-box;margin:4px 0 10px}
+.gc150-custom-form [hidden]{display:none!important}
+.gc150-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.gc150-summary-tile{width:100%;min-height:66px;white-space:normal;text-align:left;line-height:1.35;border-radius:12px}
+.gc150-central-quick{margin:10px 0}
+.gc150-hybrid output{font-variant-numeric:tabular-nums;font-size:2rem;font-weight:800;display:block}
+.gc150-hybrid button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:2px}
+@media(min-width:900px){.gc150-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.gc150-attendance,.gc150-custom-form,.gc150-sequence,.gc150-hybrid,.gc150-student-day{padding:10px}.gc150-summary-tile{font-size:.9rem}}
+
+.gc150-media{max-width:100%;max-height:360px;display:block;border-radius:10px;margin-top:8px}
