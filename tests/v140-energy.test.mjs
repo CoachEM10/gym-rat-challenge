@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../training/nutrition-v112.js',import.meta.url),'utf8');
 const isolated=source.slice(source.indexOf('const n=v=>'),source.indexOf('export const nutrients='))+source.slice(source.indexOf('export function metabolic('),source.indexOf('export function grams('));
-const {metabolic,energyActivityLabel,energyBreakdown,redistributeMacros,normalizeMacroShares,rebalanceMacroShares,macroSharesToGrams}=await import('data:text/javascript;base64,'+Buffer.from(isolated).toString('base64'));
+const {metabolic,energyActivityLabel,energyBreakdown,redistributeMacros,normalizeMacroShares,rebalanceMacroShares,macroSharesToGrams,MODEL_ENERGY_REFERENCES}=await import('data:text/javascript;base64,'+Buffer.from(isolated).toString('base64'));
 test('energy cards use the same existing estimate and PAL, including exact display decomposition',()=>{const result=metabolic({age:30,weight:65,height:165,sex:'F',gestation:'no'});assert.equal(result.suggested,'msj');const rest=result.values.find(r=>r.id===result.suggested).kcal;assert.equal(rest,1370.25);const e=energyBreakdown(rest,1.6);assert.equal(e.total,rest*1.6);assert.equal(e.rest+e.extra,e.total);assert.equal(e.restPercent,62.5);assert.equal(energyBreakdown(rest,1).extra,0);for(const v of [null,0,.9,3.01,NaN,Infinity])assert.equal(energyBreakdown(rest,v),null)});
 test('activity labels reflect unchanged PAL ranges and clinical guards',()=>{assert.equal(energyActivityLabel(1.4),'Atividade leve');assert.equal(energyActivityLabel(1.69),'Atividade leve');assert.equal(energyActivityLabel(1.7),'Atividade moderada');assert.equal(energyActivityLabel(2),'Atividade elevada');assert.equal(energyActivityLabel(2.4),'Atividade elevada');assert.equal(energyActivityLabel(2.5),'PAL personalizado');assert.throws(()=>metabolic({age:30,weight:65,height:165,sex:'F',gestation:'yes'}))});
 
@@ -23,3 +23,5 @@ test('imported objective selects a food model without imposing a calorie deficit
  const templateForGoal=new Function(isolatedGoals+';return templateForGoal')();
  assert.equal(templateForGoal('hypertrophy'),'hypertrophy');assert.equal(templateForGoal('maintenance'),'maintenance');assert.equal(templateForGoal('weight'),'weight-loss');assert.equal(templateForGoal('recomposition'),'whole');assert.equal(templateForGoal('unknown'),'');
 });
+
+test('ready models expose all energy reference values in increments of 100, without a default recommendation',()=>{assert.deepEqual(MODEL_ENERGY_REFERENCES,Array.from({length:34},(_,i)=>1200+i*100));assert.ok(Object.isFrozen(MODEL_ENERGY_REFERENCES));assert.match(source,/sel\(modelPanel,'Energia de referência do modelo',\[\['','Personalizar \/ usar GET'\]/);});
