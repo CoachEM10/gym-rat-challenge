@@ -1,3 +1,4 @@
+import {renderCoachGeneralTools} from './coach-general-v1501.js?v=15001';
 import {goalCoverage,confirmedTerms,preferenceRank,budgetAmount,quickRecalculate,quickSwap,costAgainstBudget,duplicateRoutine,downloadDietPDF} from './nutrition-flow-v1409.js?v=14009';
 import {renderNutritionReview} from './em-tools-v40.js?v=4000';
 import {renderAdvancedNutrition} from './em-nutrition-v70.js?v=7000';
@@ -302,7 +303,7 @@ export async function nutritionPage({db,run,el,btn,field,sel,sec,user,coach,peop
  if(show){btn(optionsPanel,'Meus exames e medicamentos · Anamnese',()=>show('Anamnese','Exames'));btn(trackingPanel,'Acompanhamento e evolução',()=>show('Acompanhamento'));btn(optionsPanel,'Orientações e mensagens',()=>show('Mensagens'))}await renderHydration();return
  }
  const professional=await run(db.from('gc_nutrition_professionals').select('name,crn,active').eq('professional',user.id).maybeSingle());if(!root.isConnected)return;const authorized=!!professional?.active;
- const permissionStatus=el('p',authorized?'Profissional habilitado: '+professional.name+' · CRN '+professional.crn:'Conta de treinador: consulta à anamnese e modelos gerais. A montagem individual exige nutricionista habilitado e autorização do aluno.',root);permissionStatus.className='gc-nutrition-permission';
+ const permissionStatus=el('p',authorized?'Profissional habilitado: '+professional.name+' · CRN '+professional.crn:'Conta de treinador: ferramentas gerais de alimentação e acompanhamento disponíveis.',root);permissionStatus.className='gc-nutrition-permission';
  const workspace=el('div',null,root);workspace.className='gc-nutrition-unified';
  const dietWorkspace=el('div',null,workspace);dietWorkspace.className='gc-diet-workspace';dietWorkspace.id='gc-diet-workspace';dietWorkspace.hidden=true;dietWorkspace.append(permissionStatus);
  const contextPanel=el('details',null,dietWorkspace);contextPanel.className='gc-simple-module gc-nutrition-context';el('summary','Ficha original e histórico',contextPanel);contextPanel.open=false;
@@ -531,7 +532,7 @@ searchFood.oninput=sourceFilter.onchange=()=>{shown=40;drawCatalog()};renderFood
  const newMeal=btn(heading,'Nova refeição',()=>{if((editing.length||editingMealIndex!==null)&&!confirm('Descartar a refeição em edição?'))return;editing=[];editingMealIndex=null;mealName.value='';mealTime.value='';mealInstructions.value='';showCurrent();goTo(mealBuilder);mealName.focus({preventScroll:true})});newMeal.className='gc-meal-quiet-button';
  if(!meals.length)el('p','Clique em Criar dieta para gerar as refeições ou acrescente uma refeição manualmente.',results).className='gc-meal-empty';
  if(meals.length){const shortcuts=el('div',null,results);shortcuts.className='gc-plan-actions';
-   if(authorized){btn(shortcuts,'Recalcular dieta',()=>openRecalc?.()).className='gc-nutrition-primary';btn(shortcuts,'Duplicar plano',()=>openCopy?.());btn(shortcuts,'Baixar PDF',()=>exportCurrent?.());btn(shortcuts,'Custo alimentar',()=>openBudget?.())}btn(shortcuts,'Lista de compras',()=>openShopping?.());
+   if(authorized){btn(shortcuts,'Recalcular dieta',()=>openRecalc?.()).className='gc-nutrition-primary';btn(shortcuts,'Duplicar plano',()=>openCopy?.());btn(shortcuts,'Baixar PDF',()=>exportCurrent?.());}btn(shortcuts,'Custo alimentar',()=>openBudget?.());btn(shortcuts,'Lista de compras',()=>openShopping?.());
  }
  for(let i=0;i<meals.length;i++){
    const m=meals[i],row=el('article',null,results);row.className='gc-meal-card';mealHeader(row,el,m);
@@ -545,7 +546,7 @@ searchFood.oninput=sourceFilter.onchange=()=>{shown=40;drawCatalog()};renderFood
      query.oninput=()=>updateFoodSelect(choice,query.value);
      function draw(){preview.replaceChildren();if(!choice.value)return;try{const food=foodCatalog.find(x=>x.id===choice.value);if(!food)throw Error('Selecione um alimento.');const candidate=quickSwap(original,food,metric.value);if(mealAudit([{name:m.name,items:[candidate.item]}],{terms:excludedTerms}).some(x=>x.reason==='Corresponde à exclusão informada'))throw Error('Alimento corresponde a uma exclusão confirmada.');const signature=JSON.stringify(original);
        el('strong',food.name+' · '+f(candidate.grams,1)+' g',preview);const comparison=el('div',null,preview);comparison.className='gc-meal-comparisons';for(const r of candidate.rows.slice(0,4)){const cell=el('div',null,comparison),[,label,unit]=nutrients.find(x=>x[0]===r.key);el('small',label,cell);el('strong',f(r.before,1)+' → '+f(r.after,1)+' '+unit,cell)}el('small','Confira alergias, restrições e rótulos. A equivalência é apenas no nutriente selecionado.',preview);
-       btn(preview,'Aplicar troca',async()=>{if(!athlete||!snapshot?.anam_id||!await checkImportAccess(athlete))throw Error('Aluno sem autorização ativa.');if(m.items[index]!==original||JSON.stringify(original)!==signature||editing.length||editingMealIndex!==null)throw Error('O planejamento mudou. Calcule novamente.');if(mealAudit([{name:m.name,items:[candidate.item]}],{terms:excludedTerms}).some(x=>x.reason==='Corresponde à exclusão informada'))throw Error('Alimento excluído.');if(!confirm('Aplicar a troca ao rascunho? Revise restrições e eventuais alternativas anteriores.'))return;m.items[index]=candidate.item;showMeals()}).className='gc-nutrition-primary'
+       btn(preview,'Aplicar troca',async()=>{if(authorized&&(!athlete||!snapshot?.anam_id||!await checkImportAccess(athlete)))throw Error('Aluno sem autorização ativa.');if(m.items[index]!==original||JSON.stringify(original)!==signature||editing.length||editingMealIndex!==null)throw Error('O planejamento mudou. Calcule novamente.');if(mealAudit([{name:m.name,items:[candidate.item]}],{terms:excludedTerms}).some(x=>x.reason==='Corresponde à exclusão informada'))throw Error('Alimento excluído.');if(!confirm(authorized?'Aplicar a troca ao rascunho? Revise restrições e eventuais alternativas anteriores.':'Aplicar esta equivalência ao modelo geral? A troca é apenas uma comparação nutricional.'))return;m.items[index]=candidate.item;showMeals()}).className='gc-nutrition-primary'
      }catch(e){el('p',e.message,preview)}}choice.onchange=metric.onchange=draw;swapPanel.scrollIntoView({block:'nearest',behavior:'smooth'});query.focus({preventScroll:true})}
    const detail=el('details',null,row);detail.className='gc-meal-adjust';el('summary','Ajustar quantidades e unidades',detail);const editQty=btn(actions,'Editar quantidades',()=>{detail.open=true;detail.scrollIntoView({block:'nearest',behavior:'smooth'});detail.querySelector('input[type=number]')?.focus({preventScroll:true})});editQty.className='gc-meal-quiet-button';
    for(let j=0;j<m.items.length;j++){
@@ -567,7 +568,7 @@ searchFood.oninput=sourceFilter.onchange=()=>{shown=40;drawCatalog()};renderFood
    btn(more,'Duplicar refeição',()=>{if(editing.length||editingMealIndex!==null)throw Error('Conclua a edição primeiro.');meals.splice(i+1,0,{...structuredClone(m),name:m.name+' — cópia',time:''});showMeals()}).className='gc-meal-quiet-button';
    btn(more,'Remover refeição',()=>{if(editing.length||editingMealIndex!==null)throw Error('Conclua ou cancele a refeição em edição primeiro.');if(!confirm('Remover esta refeição?'))return;meals.splice(i,1);showMeals()}).className='gc-meal-quiet-button';
    const subtotal=mealDetails(row,el,m.items);
-   mealTotals.push({redraw:()=>{foodRows(foodList,el,m.items,{alternatives:true,nutrition:true,onSwap:authorized?openSwap:null});mealMacroGrid(macros,el,m.items);subtotal.replaceChildren();table(subtotal,el,m.items)}})
+   mealTotals.push({redraw:()=>{foodRows(foodList,el,m.items,{alternatives:true,nutrition:true,onSwap:openSwap});mealMacroGrid(macros,el,m.items);subtotal.replaceChildren();table(subtotal,el,m.items)}})
  }
  const detailTotals=el('details',null,results);el('summary','Detalhamento nutricional de todas as refeições',detailTotals);dailyTotal=el('div',null,detailTotals);refreshTotals()
 }
@@ -735,13 +736,13 @@ for(const c of [title,energyTarget,pTarget,cTarget,fTarget,notes,routine,...dayC
  }
  if(!authorized)el('h3','Plano alimentar',dietFlow);
  mealPanel.prepend(planner);planner.open=true;
- libraryPanel.append(library,favoritesPanel);if(!authorized)modelPanel.open=false;else planner.insertBefore(results,mealBuilder);
+ libraryPanel.append(library,favoritesPanel);if(!authorized){modelPanel.open=false;const general=renderCoachGeneralTools(dietWorkspace,{el,btn,field,userId:user.id,getMeals:()=>meals,getFoods:()=>foodCatalog,canReplace:()=>!meals.length&&!editing.length&&editingMealIndex===null||confirm('Substituir o modelo geral em edição?'),replaceMeals:next=>{meals.splice(0,meals.length,...next);editing=[];editingMealIndex=null;activeTemplate=null;activeLabel.textContent='Modelo geral salvo em edição';dailyFromGET=false;daily.value='';mealName.value='';mealTime.value='';mealInstructions.value='';showCurrent();showMeals();goTo(results)},macroSharesToGrams,rebalanceMacroShares,format:f,navigateTo:goTo,modelPanel,energy});dietWorkspace.insertBefore(general,mealPanel)}else planner.insertBefore(results,mealBuilder);
  // A single entry action reveals the complete diet workspace in place.
  planner.insertBefore(macro,results);
- function enterDiet(){dietWorkspace.hidden=false;openDiet.setAttribute('aria-expanded','true');planner.open=true;energy.open=true;if(authorized){objectiveBoard.open=goalSection.open=modelPanel.open=true}}
+ function enterDiet(){dietWorkspace.hidden=false;openDiet.setAttribute('aria-expanded','true');planner.open=true;energy.open=true;if(authorized){objectiveBoard.open=goalSection.open=modelPanel.open=true}else{modelPanel.open=true}}
  const entry=el('div',null,workspace);entry.className='gc-diet-entry';workspace.prepend(entry);
  const openDiet=btn(entry,'Montar dieta',()=>{enterDiet();dietFlow.scrollIntoView({block:'start',behavior:'smooth'})});openDiet.className='gc-diet-entry-primary';openDiet.setAttribute('aria-label','Montar dieta');openDiet.setAttribute('aria-controls',dietWorkspace.id);openDiet.setAttribute('aria-expanded','false');
- el('p',authorized?'Traga a anamnese já concluída, calcule o gasto energético e monte um plano alimentar adaptado à rotina do aluno.':'Calcule o gasto energético e monte refeições e modelos gerais. A prescrição individual exige nutricionista habilitado e autorização do aluno.',entry).className='gc-diet-entry-notice';
+ el('p',authorized?'Traga a anamnese já concluída, calcule o gasto energético e monte um plano alimentar adaptado à rotina do aluno.':'Consulte a rotina, calcule referências, monte e salve modelos gerais e compare alimentos.',entry).className='gc-diet-entry-notice';
  planner.append(buy,budgetPanel);
  mealName.addEventListener('input',()=>updateMacroSummary?.());mealTime.addEventListener('input',()=>updateMacroSummary?.());
  staging.remove();
