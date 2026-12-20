@@ -57,7 +57,7 @@ export function fitGeneralMacros(meals,energy,targets,{scale,fit,total,terms=[]}
  }catch{return {meals:base,note:'Não foi possível aproximar os macros com os alimentos disponíveis. Confira os totais reais e ajuste os ingredientes.'}}
 }
 export function renderGeneralMacroEditor(parent,{el,btn,field,getEnergy,getTotals,onChange,onApply,macroSharesToGrams,rebalanceMacroShares,normalizeMacroShares,format}){
- const macro=el('section',null,parent);macro.className='gc-simple-module gc-diet-macro-goals gc-general-model-macros';el('h3','Distribuição de macronutrientes',macro);
+ const macro=el('details',null,parent);macro.className='gc-simple-module gc-diet-macro-goals gc-general-model-macros';macro.open=true;el('summary','Distribuição de macronutrientes',macro);
  el('small','Ajuste os três macros com a energia de referência escolhida acima. As proporções iniciais são apenas ilustrativas até você escolher a distribuição ou um modelo.',macro);
  const wrap=el('div',null,macro);wrap.className='gc-macro-pie-wrap';const pie=el('div',null,wrap);pie.className='gc-macro-pie';pie.setAttribute('role','img');const center=el('div',null,pie);center.className='gc-macro-pie-center';el('strong','100%',center);const energyText=el('small','— kcal',center);
  const grid=el('div',null,macro);grid.className='gc-macro-sliders';const colors=['#81424F','#C9A66B','#6D9188'],labels=['Carboidratos','Proteínas','Lipídios'],keys=['carbs','protein','fat'],factors=[4,4,9];let shares=[34,33,33],manual=false,chosen=false;
