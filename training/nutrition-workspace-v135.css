@@ -406,3 +406,15 @@ html[data-gc-theme] .gc-nutrition-root .gc-diet-consult-preview[hidden]{display:
 html[data-gc-theme] .gc-nutrition-root .gc-diet-model .gc-create-diet{width:100%;margin:6px 0 12px}
 html[data-gc-theme] .gc-nutrition-root .gc-diet-manual .gc-meal-builder{margin:10px 0 0}
 @media(max-width:700px){html[data-gc-theme] .gc-nutrition-root .gc-diet-primary-choices{grid-template-columns:1fr;gap:10px}}
+
+/* V150.5 — compact alternatives, aligned with the food they replace. */
+html[data-gc-theme] .gc-nutrition-root .gc-food-exchange-list{grid-column:1/-1;margin:0;min-width:0;padding:0 0 2px}
+html[data-gc-theme] .gc-nutrition-root .gc-food-exchange-list>summary{font-size:13px;font-weight:700;cursor:pointer;padding:7px 0;color:var(--gc-text)}
+html[data-gc-theme] .gc-nutrition-root .gc-food-exchange-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;padding:10px 0;border-bottom:1px solid var(--gc-border);align-items:start;min-width:0}
+html[data-gc-theme] .gc-nutrition-root .gc-food-exchange-row>div{min-width:0;overflow-wrap:anywhere}
+html[data-gc-theme] .gc-nutrition-root .gc-food-exchange-row small{display:block;font-size:11px;margin-top:3px}
+html[data-gc-theme] .gc-nutrition-root .gc-food-exchange-qty{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+html[data-gc-theme] .gc-nutrition-root .gc-food-exchange-actions{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
+html[data-gc-theme] .gc-nutrition-root .gc-food-exchange-actions button{margin:0;width:auto;min-height:35px;padding:5px 10px;font-size:12px}
+html[data-gc-theme] .gc-nutrition-root .gc-student-exchanges{margin:0 0 10px;padding:6px 9px;border:1px solid var(--gc-border);border-radius:8px}
+html[data-gc-theme] .gc-nutrition-root .gc-student-exchanges>summary{font-size:13px;font-weight:650;cursor:pointer}
