@@ -1,4 +1,4 @@
-import {suggestFoodExchanges,withDraftFoodExchanges,exchangeMetricLabel} from './food-exchanges-v1505.js?v=15005';
+import {suggestFoodExchanges,withDraftFoodExchanges,exchangeMetricLabel,foodPortionEnergy,sameCalorieExchange} from './food-exchanges-v1505.js?v=15006';
 import {renderCoachGeneralTools,renderGeneralMacroEditor,fitGeneralMacros} from './coach-general-v1501.js?v=15003';
 import {goalCoverage,confirmedTerms,preferenceRank,budgetAmount,quickRecalculate,quickSwap,costAgainstBudget,duplicateRoutine,downloadDietPDF} from './nutrition-flow-v1409.js?v=14009';
 import {renderNutritionReview} from './em-tools-v40.js?v=4000';
@@ -14,7 +14,7 @@ import {renderFoodImport} from './roadmap-v24.js?v=2400';
 import {composition} from './assessment-v102.js?v=1060';
 import {renderFullReport} from './anamnese-v13.js?v=1310';
 import {buildReport} from './anam-report-v104.js?v=1410';
-import {routines,weekdays,dateLocal,newestRoutines,todayPlans,renderStudentPlan,saveDietOffline,DIET_KEY} from './nutrition-ui-v15.js?v=15005';
+import {routines,weekdays,dateLocal,newestRoutines,todayPlans,renderStudentPlan,saveDietOffline,DIET_KEY} from './nutrition-ui-v15.js?v=15006';
 const n=v=>v===null||v===undefined||String(v).trim()===''?null:Number(String(v).trim().replace(',','.'));
 const valid=(v,lo,hi)=>v!==null&&Number.isFinite(v)&&v>=lo&&v<=hi;
 const f=(v,d=2)=>v===null||!Number.isFinite(v)?'—':v.toLocaleString('pt-BR',{maximumFractionDigits:d});
@@ -241,19 +241,20 @@ function foodRows(parent,el,items,{alternatives=false,nutrition=false,onSwap=nul
      }
    }
    if(alternatives){
-     const included=it.alternatives||[],known=new Set(included.map(a=>a.food?.id)),proposals=suggestions?(suggestions(it)||[]).filter(a=>!known.has(a.food?.id)):[];
+     const included=it.alternatives||[],known=new Set(included.filter(a=>sameCalorieExchange(it,a)).map(a=>a.food?.id)),proposals=suggestions?(suggestions(it)||[]).filter(a=>!known.has(a.food?.id)):[];
      if(included.length||proposals.length||suggestions){
        const detail=el('details',null,line);detail.className='gc-meal-alternatives gc-food-exchange-list';detail.dataset.exchangeKey=index+':'+it.food?.id;detail.open=previouslyOpen.has(detail.dataset.exchangeKey);
-       el('summary',included.length+proposals.length?'Substituições · '+(included.length+proposals.length)+' opções':'Substituições',detail);
+       const count=new Set([...included,...proposals].map(a=>a.food?.id)).size;const summary=el('summary','Ver substituições'+(count?' ('+count+')':''),detail);summary.className='gc-food-exchange-button';summary.setAttribute('aria-label','Ver substituições de '+(it.food?.name||'alimento'));const kcal=foodPortionEnergy(it);if(kcal!==null)el('p','Porção original: '+f(it.grams,1)+' g · '+f(kcal,1)+' kcal',detail).className='gc-food-exchange-reference';
        const addAction=(parent,label,action)=>{const b=el('button',label,parent);b.type='button';b.className='gc-meal-quiet-button gc-exchange-action';b.onclick=()=>Promise.resolve().then(action).catch(e=>alert(e.message))};
-       const draw=(a,added)=>{const alt=el('div',null,detail);alt.className='gc-food-exchange-row';const name=el('div',null,alt);el('strong',a.food?.name||'Alimento não encontrado',name);if(a.metric)el('small',exchangeMetricLabel(a.metric),name);const qty=el('div',null,alt);qty.className='gc-food-exchange-qty';el('strong',f(n(a.grams),1)+' g',qty);
-         if(nutrition){const e=total([a]).kcal;if(e.complete)el('small',f(e.value,0)+' kcal',qty)}
-         const actions=el('div',null,alt);actions.className='gc-food-exchange-actions';if(added&&onRemove)addAction(actions,'Remover',()=>onRemove(index,a));if(!added&&onInclude)addAction(actions,'Incluir no rascunho',()=>onInclude(index,a));if(!added&&onUse)addAction(actions,'Usar no modelo',()=>onUse(index,a));if(!actions.children.length)actions.remove();
+       const draw=(a,added)=>{const alt=el('div',null,detail);alt.className='gc-food-exchange-row';const name=el('div',null,alt);el('strong',a.food?.name||'Alimento não encontrado',name);if(a.metric)el('small',a.metric==='kcal'?'Calorias equivalentes':exchangeMetricLabel(a.metric),name);const qty=el('div',null,alt);qty.className='gc-food-exchange-qty';el('strong',f(n(a.grams),1)+' g',qty);
+         const aKcal=foodPortionEnergy(a);if(aKcal!==null)el('small',f(aKcal,1)+' kcal',qty);if(added&&!sameCalorieExchange(it,a)&&kcal!==null&&aKcal!==null&&Math.abs(kcal-aKcal)>.11)el('small','Energia diferente da porção original',name);
+         const actions=el('div',null,alt);actions.className='gc-food-exchange-actions';if(added&&onRemove)addAction(actions,'Remover',()=>onRemove(index,a));if(!added&&onInclude)addAction(actions,included.some(x=>x.food?.id===a.food?.id)?'Atualizar equivalência':'Incluir no rascunho',()=>onInclude(index,a));if(!added&&onUse)addAction(actions,'Usar no modelo',()=>onUse(index,a));if(!actions.children.length)actions.remove();
        };
        if(included.length){if(nutrition)el('small','Incluídas no rascunho · revisar antes de liberar',detail);for(const a of included)draw(a,true)}
-       if(proposals.length){if(included.length)el('small','Outras opções calculadas',detail);for(const a of proposals)draw(a,false)}
-       if(!included.length&&!proposals.length)el('small','Sem opção automática para este alimento. Use Trocar alimento para comparar manualmente.',detail);
-       else el('small',nutrition?'Trocas aproximadas por uma referência; confira composição, restrições e preparo.':'Escolha uma opção aprovada no lugar do alimento principal.',detail);
+       if(proposals.length){el('small','Opções com calorias equivalentes',detail);for(const a of proposals)draw(a,false)}
+       if(!included.length&&!proposals.length)el('small','Sem equivalência automática com os dados disponíveis.',detail);
+       if(onSwap)addAction(detail,'Buscar outro alimento',()=>onSwap(index));
+       if(included.length||proposals.length)el('small',nutrition?'A quantidade iguala a energia nas opções calculadas; os demais nutrientes podem variar.':'Escolha uma opção aprovada no lugar do alimento principal.',detail);
      }
    }
  }
@@ -587,7 +588,7 @@ searchFood.oninput=sourceFilter.onchange=()=>{shown=40;drawCatalog()};renderFood
    btn(more,'Duplicar refeição',()=>{if(editing.length||editingMealIndex!==null)throw Error('Conclua a edição primeiro.');meals.splice(i+1,0,{...structuredClone(m),name:m.name+' — cópia',time:''});showMeals()}).className='gc-meal-quiet-button';
    btn(more,'Remover refeição',()=>{if(editing.length||editingMealIndex!==null)throw Error('Conclua ou cancele a refeição em edição primeiro.');if(!confirm('Remover esta refeição?'))return;meals.splice(i,1);showMeals()}).className='gc-meal-quiet-button';
    const subtotal=mealDetails(row,el,m.items);
-   const includeExchange=async(index,a)=>{if(!authorized||!athlete||!snapshot?.anam_id||editing.length||editingMealIndex!==null)throw Error('Confira a autorização e finalize a edição.');const it=m.items[index],signature=JSON.stringify(it);if(!it||!await checkImportAccess(athlete)||!meals.includes(m)||JSON.stringify(m.items[index])!==signature)throw Error('O planejamento mudou.');const candidate=suggestedExchanges(it).find(x=>x.food.id===a.food.id);if(!candidate)throw Error('Opção não disponível.');if(!confirm('Conferiu os ingredientes, as restrições e as diferenças de nutrientes? Incluir no rascunho para revisão?'))return;if(!(it.alternatives||[]).some(x=>x.food?.id===candidate.food.id))it.alternatives=[...(it.alternatives||[]),candidate];refreshTotals()};
+   const includeExchange=async(index,a)=>{if(!authorized||!athlete||!snapshot?.anam_id||editing.length||editingMealIndex!==null)throw Error('Confira a autorização e finalize a edição.');const it=m.items[index],signature=JSON.stringify(it);if(!it||!await checkImportAccess(athlete)||!meals.includes(m)||JSON.stringify(m.items[index])!==signature)throw Error('O planejamento mudou.');const candidate=suggestedExchanges(it).find(x=>x.food.id===a.food.id);if(!candidate)throw Error('Opção não disponível.');if(!confirm('Conferiu os ingredientes, as restrições e as diferenças de nutrientes? Incluir no rascunho para revisão?'))return;it.alternatives=[...(it.alternatives||[]).filter(x=>x.food?.id!==candidate.food.id),candidate];refreshTotals()};
    const removeExchange=(index,a)=>{const it=m.items[index];if(!it||editing.length||editingMealIndex!==null)throw Error('Finalize a edição primeiro.');it.alternatives=(it.alternatives||[]).filter(x=>x!==a);refreshTotals()};
    const useExchange=(index,a)=>{if(authorized||editing.length||editingMealIndex!==null)throw Error('Finalize a edição primeiro.');const it=m.items[index];const candidate=suggestedExchanges(it).find(x=>x.food.id===a.food.id);if(!candidate)throw Error('Opção não disponível.');m.items[index]={...candidate,locked:!!it.locked,alternatives:[]};showMeals()};
    mealTotals.push({redraw:()=>{foodRows(foodList,el,m.items,{alternatives:true,nutrition:true,onSwap:openSwap,suggestions:suggestedExchanges,onInclude:authorized?includeExchange:null,onRemove:authorized?removeExchange:null,onUse:authorized?null:useExchange});mealMacroGrid(macros,el,m.items);subtotal.replaceChildren();table(subtotal,el,m.items)}})
