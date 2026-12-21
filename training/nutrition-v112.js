@@ -330,7 +330,7 @@ export async function nutritionPage({db,run,el,btn,field,sel,sec,user,coach,peop
  const height=energyControl(energyGrid,'Altura (cm)',p=>field(p,'Altura (cm)','number'));height.min='120';height.max='230';height.step='any';height.placeholder='cm';
  const sex=energyControl(energyGrid,'Referência da equação',p=>sel(p,'Referência da equação',[['','Selecione'],['F','Feminina'],['M','Masculina']]));
  const safetyBox=el('details',null,energy);safetyBox.className='gc-energy-advanced gc-diet-safety';el('summary','Verificação de saúde',safetyBox);const gest=energyControl(safetyBox,'Gestação ou lactação',p=>sel(p,'Gestação ou lactação',[['','Confirme quando necessário'],['no','Não / não se aplica'],['yes','Sim ou não confirmado']]));el('small','Confirme se a estimativa padrão para adultos é adequada ao aluno. A avaliação individual continua necessária em condições especiais.',safetyBox);
- const goal=energyControl(energyGrid,'Objetivo informado',p=>sel(p,'Objetivo informado',[['','Selecione'],['maintenance','Manutenção'],['hypertrophy','Hipertrofia'],['recomposition','Recomposição corporal'],['weight','Redução de peso']]));
+ const goal=energyControl(energyGrid,'Objetivo informado',p=>sel(p,'Objetivo informado',[['','Selecione'],['maintenance','Manutenção'],['hypertrophy','Hipertrofia'],['recomposition','Recomposição corporal'],['weight','Emagrecimento']]));
  const advancedEnergy=el('details',null,energy);advancedEnergy.className='gc-energy-advanced';el('summary','Dados opcionais · composição corporal e calorimetria',advancedEnergy);
  const optionalGrid=el('div',null,advancedEnergy);optionalGrid.className='gc-energy-fields';
  const ffm=energyControl(optionalGrid,'Massa livre de gordura (kg)',p=>field(p,'Massa livre de gordura (kg)','number'),'Informe somente se medida ou estimada de forma válida.');ffm.step='any';
@@ -371,9 +371,9 @@ export async function nutritionPage({db,run,el,btn,field,sel,sec,user,coach,peop
  }
  useAnamnesis=async()=>{if(!pick.value){status.textContent=!allowed.size||selected&&!allowed.has(selected)?consentHelp:'Selecione o aluno para trazer a anamnese.';if(!pick.disabled&&allowed.size)pick.focus();return}if(snapshot?.anam_id&&(meals.length||editing.length||editingMealIndex!==null)&&!confirm('Atualizar a anamnese e revisar os dados importados? As refeições existentes serão mantidas.'))return;await importReport('');if(snapshot?.anam_id){contextPanel.open=false;energy.open=true}};
  btn(context,'Trazer versão selecionada',()=>importReport(versions.value));
- pick.onchange=()=>{if(pick.value){if(studentContext)studentContext.textContent='Aluno: '+(people.find(p=>p.id===pick.value)?.name||'Aluno selecionado');status.textContent='Toque em Trazer dados da anamnese para consultar a ficha mais recente.'}else{if(studentContext)studentContext.textContent='Selecione um aluno autorizado.';status.textContent='Selecione o aluno para trazer a anamnese.'}};
+ pick.onchange=()=>{if(pick.value){if(studentContext)studentContext.textContent='Aluno: '+(people.find(p=>p.id===pick.value)?.name||'Aluno selecionado');status.textContent='Consultando anamnese…'}else{if(studentContext)studentContext.textContent='Selecione um aluno autorizado.';status.textContent='Selecione o aluno para trazer a anamnese.'}};
  if(show)btn(context,'Abrir anamnese original',()=>{if(!pick.value)throw Error('Selecione um aluno.');return show('Anamnese','Todos',pick.value)});
- if(selected&&allowed.has(selected)&&people.some(p=>p.id===selected)){pick.value=selected;pick.onchange();if(anamId)initialImport=()=>importReport(anamId)}
+ if(selected&&allowed.has(selected)&&people.some(p=>p.id===selected)){pick.value=selected;pick.onchange();initialImport=()=>importReport(anamId||'')}
  else if(selected)status.textContent='Aluno sem autorização nutricional ativa. '+consentHelp;
  }
 
@@ -381,6 +381,7 @@ export async function nutritionPage({db,run,el,btn,field,sel,sec,user,coach,peop
  gest.addEventListener('change',()=>{if(authorized&&snapshot?.anam_id)prepareImportedEnergy()});
  function prepareImportedEnergy(){
    if(!authorized||!snapshot?.anam_id)return;
+   energy.open=true;
    try{if(!calc)calculateEnergy();importEnergyNotice.hidden=false;importEnergyNotice.textContent=getEstimate===null?'TMB calculada com os dados da anamnese. Escolha o fator de atividade.':'Gasto calculado com os dados da anamnese.';energyData.open=false;safetyBox.open=false}
    catch(e){importEnergyNotice.hidden=false;importEnergyNotice.textContent=gest.value!=='no'?'Confira a verificação de saúde para calcular a TMB.':'Confira os dados da anamnese para calcular a TMB.';energyData.open=true;if(gest.value!=='no')safetyBox.open=true}
  }
@@ -480,12 +481,12 @@ searchFood.oninput=sourceFilter.onchange=()=>{shown=40;drawCatalog()};renderFood
  let activeTemplate=null,dailyFromGET=false,modelBusy=false,generalMacroEditor=null,applyModelMacros=null,fitModelMacros=null,openRecalc=null,clearRecalc=null,openShopping=null,openBudget=null,exportCurrent=null,refreshBudget=null,clearBudget=null,openCopy=null;const chosenTemplate=()=>{const t=mealTemplates.find(x=>x.id===modelPick.value);if(!t)throw Error('Escolha um modelo.');if(t.clinical&&!authorized)throw Error('Modelos clínicos exigem nutricionista habilitado.');return t};
  const templatePreview=el('details',null,modelPanel);el('summary','Ver alimentos e detalhes do modelo',templatePreview);const previewList=el('div',null,templatePreview);
  const activeLabel=el('p','Nenhum plano criado.',modelPanel);activeLabel.className='gc-diet-model-active';
- syncGoalModel=()=>{if(!authorized||meals.length||editing.length||editingMealIndex!==null)return;const id=templateForGoal(goal.value);modelPick.value=id;previewTemplate();modelHint.textContent=id?'Modelo selecionado pelo objetivo informado.':'Objetivo não identificado. Escolha um modelo.';syncSuggestedMacros?.()};
+ syncGoalModel=()=>{if(meals.length||editing.length||editingMealIndex!==null)return;const id=templateForGoal(goal.value);modelPick.value=id;previewTemplate();modelHint.textContent=id?'Modelo selecionado. Escolha a energia e confirme.':'Escolha um objetivo ou um modelo.';if(!authorized&&id){generalMacroEditor?.setFromTotals(total(loadMealTemplate(id,foodCatalog).flatMap(m=>m.items)));updateMacroSummary?.()}syncSuggestedMacros?.()};
  function previewTemplate(){const t=mealTemplates.find(x=>x.id===modelPick.value);previewList.replaceChildren();if(t){el('p',t.note,previewList);for(const [name,items] of t.meals){el('strong',name,previewList);foodRows(el('div',null,previewList),el,items.map(([id,g])=>({food:foodCatalog.find(x=>x.id===id),grams:g})))}}}
  showImportedRoutine=ctx=>{if(!meals.length&&!editing.length){modelRoutine.value=ctx.routine;modelHint.textContent=ctx.routine==='shift'?'Rotina de plantão importada. Horários desconhecidos ficarão em branco.':'Rotina da anamnese disponível para montar o modelo.'}preferenceField.value=(ctx.preferred||[]).join('; ');exclusionField.value=[...new Set([...(ctx.disliked||[]),...(ctx.avoid||[])])].join('; ');preferredTerms=confirmedTerms(preferenceField.value);excludedTerms=confirmedTerms(exclusionField.value);syncFoods();clearRecalc?.();prefSummary.hidden=false;prefSummary.textContent='Preferências trazidas: '+preferredTerms.length+' · exclusões por nome: '+excludedTerms.length+(ctx.review?' · conferir restrições e ingredientes':'')+(ctx.preferences&&!preferredTerms.length&&!excludedTerms.length?' · veja as respostas da ficha':'');refreshBudget?.(ctx.budget)};
  clearTransferGET=()=>{refGET.textContent='Calcule o gasto energético para preencher a energia de referência.';if(dailyFromGET&&!meals.length){daily.value='';dailyFromGET=false;syncObjectiveEnergy?.('');generalMacroEditor?.refresh()}if(goalGETRef)goalGETRef.textContent='Calcule o gasto energético acima para consultar uma referência.'};
  syncModelGET=(v,force=false)=>{const target=Math.round(v)-selectedDeficit;const value='GET estimado: '+f(v,0)+' kcal/dia. '+(selectedDeficit?'Redução: '+f(selectedDeficit,0)+' kcal. Referência: '+f(target,0)+' kcal/dia.':'Sem redução de referência.');refGET.textContent=value;if(goalGETRef)goalGETRef.textContent=value;if(force||dailyFromGET||(!meals.length&&!daily.value)){daily.value=String(target);dailyFromGET=true;syncObjectiveEnergy?.(daily.value);generalMacroEditor?.refresh();if(force){preset.value='';refreshTotals()}}if(!authorized){modelPanel.open=true;if(!modelPick.value&&!meals.length)modelHint.textContent='Energia disponível como referência. Escolha um modelo geral e toque em Montar modelo para revisão.'}if(meals.length&&activeTemplate)modelHint.textContent='Referência atualizada. As refeições foram preservadas; recalcule as porções quando estiver pronto.'};
- transferGET=v=>{syncModelGET(v,true);goTo(authorized&&objectiveBoard?objectiveBoard:modelPanel)};
+ transferGET=v=>{syncModelGET(v,true);goTo(modelPanel);if(authorized)objectiveBoard.open=true;else advancedModel.open=true};
  daily.oninput=()=>{dailyFromGET=false;preset.value=MODEL_ENERGY_REFERENCES.includes(n(daily.value))?String(n(daily.value)):'';refreshTotals();if(meals.length&&activeTemplate)modelHint.textContent='Energia alterada. Recalcule as porções quando estiver pronto.'};
  modelRoutine.onchange=()=>{if(meals.length&&activeTemplate)modelHint.textContent='Rotina alterada. Use Criar dieta para reorganizar as refeições.';invalidateReview?.();notifyDraft?.()};
  const advancedModel=el('details',null,modelPanel);advancedModel.className='gc-energy-advanced';el('summary','Opções do modelo',advancedModel);
@@ -493,7 +494,7 @@ searchFood.oninput=sourceFilter.onchange=()=>{shown=40;drawCatalog()};renderFood
  const prefBox=el('details',null,advancedModel);el('summary','Preferências e alimentos a evitar',prefBox);const preferenceField=field(prefBox,'Preferidos confirmados (separe por ;)');const exclusionField=field(prefBox,'Alimentos a evitar confirmados (separe por ;)');preferenceField.setAttribute('aria-label','Preferidos confirmados');exclusionField.setAttribute('aria-label','Alimentos a evitar confirmados');el('small','Nomes explícitos da ficha são trazidos automaticamente. Confira e ajuste se necessário. As exclusões por nome não garantem ausência de alergênicos, ingredientes ocultos ou contato cruzado.',prefBox);
  btn(prefBox,'Aplicar preferências e exclusões',()=>{preferredTerms=confirmedTerms(preferenceField.value);excludedTerms=confirmedTerms(exclusionField.value);syncFoods();clearRecalc?.();invalidateReview?.();notifyDraft?.();prefSummary.hidden=false;prefSummary.textContent='Preferências confirmadas: '+preferredTerms.length+' · alimentos a evitar: '+excludedTerms.length});
 
- const preset=sel(modelPanel,'Energia de referência do modelo',[['','Personalizar / usar GET'],...MODEL_ENERGY_REFERENCES.map(x=>[String(x),f(x,0)+' kcal/dia'])]);preset.id='gc-ready-model-energy';preset.previousElementSibling.htmlFor=preset.id;modelPanel.insertBefore(preset.previousElementSibling,modelPick.previousElementSibling);modelPanel.insertBefore(preset,modelPick.previousElementSibling);const energyReferenceNote=el('small','Valores de referência para cálculo, não recomendações individuais; escolha o modelo e revise as porções.',modelPanel);modelPanel.insertBefore(energyReferenceNote,modelPick.previousElementSibling);preset.onchange=()=>{if(preset.value){daily.value=preset.value;dailyFromGET=false;syncObjectiveEnergy?.(daily.value);refreshTotals();modelHint.textContent=meals.length?'Referência alterada. Recalcule as porções quando estiver pronto.':'Referência selecionada. Escolha o modelo para montar as refeições.'}};
+ const preset=sel(modelPanel,'Energia de referência do modelo',[['','Personalizar / usar GET'],...MODEL_ENERGY_REFERENCES.map(x=>[String(x),f(x,0)+' kcal/dia'])]);preset.id='gc-ready-model-energy';preset.previousElementSibling.htmlFor=preset.id;modelPanel.insertBefore(preset.previousElementSibling,modelPick.previousElementSibling);modelPanel.insertBefore(preset,modelPick.previousElementSibling);const energyReferenceNote=el('small','Valores de referência para cálculo, não recomendações individuais; escolha o modelo e revise as porções.',modelPanel);modelPanel.insertBefore(energyReferenceNote,modelPick.previousElementSibling);preset.onchange=()=>{if(preset.value){daily.value=preset.value;dailyFromGET=false;syncObjectiveEnergy?.(daily.value);refreshTotals();modelHint.textContent=meals.length?'Referência alterada. Recalcule as porções quando estiver pronto.':'Energia selecionada. Confira o modelo e monte as refeições.'}else{if(authorized)objectiveBoard.open=true;else advancedModel.open=true}};
  btn(advancedModel,'Usar GET como referência de energia',()=>{if(getEstimate===null)throw Error('Calcule o GET primeiro.');preset.value='';syncModelGET(getEstimate,true)});
  async function loadSelected(scale,{auto=false}={}){
    if(modelBusy)return;const t=chosenTemplate();if(scale&&!valid(n(daily.value),1,10000))throw Error('Informe a energia do plano.');if(scale&&t.id==='weight-loss'&&!validWeightModelReference(daily.value,getEstimate))throw Error('Revise a energia de referência do modelo. Use o ajuste calórico disponível no GET.');
@@ -699,7 +700,8 @@ for(const c of [title,energyTarget,pTarget,cTarget,fTarget,notes,routine,...dayC
  planner.insertBefore(dietFlow,planner.children[1]);
  if(authorized){
    const importBar=el('div',null,dietFlow);importBar.className='gc-diet-import-bar';const pickBox=el('div',null,importBar);pickBox.className='gc-diet-import-picker';const label=importPicker.previousElementSibling;label.htmlFor='gc-diet-anam-student';importPicker.id='gc-diet-anam-student';pickBox.append(label,importPicker);const importButton=btn(importBar,'Trazer dados da anamnese',()=>useAnamnesis?.());importButton.className='gc-diet-entry-primary';importBar.append(importStatus);importStatus.className='gc-diet-import-status';importAlert=el('p','',importBar);importAlert.className='gc-diet-import-alert';importAlert.hidden=true;importDetails=el('details',null,dietFlow);importDetails.className='gc-simple-module gc-diet-import-details';importDetails.hidden=true;el('summary','Dados trazidos da anamnese',importDetails);importDetails.append(routineContext);contextPanel.append(context);dietFlow.append(contextPanel);
-   const blocks=el('div',null,dietFlow);blocks.className='gc-diet-boards';blocks.append(energy,objectiveBoard,goalSection,modelPanel);for(const board of blocks.children){board.classList.add('gc-diet-board');board.open=true}
+   const blocks=el('div',null,dietFlow);blocks.className='gc-diet-boards gc-diet-quick-flow';blocks.append(modelPanel,energy,objectiveBoard,goalSection);for(const board of blocks.children){board.classList.add('gc-diet-board');board.open=board===modelPanel}
+   importPicker.addEventListener('change',()=>{if(importPicker.value)useAnamnesis().catch(e=>{contextPanel.open=true;importStatus.textContent='Importação não concluída: '+e.message})});
    mealPanel.append(publishSection);trackingPanel.append(savedPanel,diarySection);
  }else{
    contextPanel.remove();
@@ -708,10 +710,10 @@ for(const c of [title,energyTarget,pTarget,cTarget,fTarget,notes,routine,...dayC
    const consultPicker=el('div',null,consultation);consultPicker.className='gc-diet-import-picker';
    const consultStudent=sel(consultPicker,'Aluno',[['','Selecione'],...people.map(p=>[p.id,p.name])]);consultStudent.id='gc-diet-consult-student';consultStudent.previousElementSibling.htmlFor=consultStudent.id;if(selected&&people.some(p=>p.id===selected))consultStudent.value=selected;
    const consultStatus=el('p',null,consultation);consultStatus.className='gc-diet-import-status';consultStatus.setAttribute('role','status');consultStatus.textContent='Selecione o aluno para consultar a anamnese concluída. Nenhum dado será usado para gerar uma prescrição individual nesta conta.';
-   const consultResult=el('div',null,consultation);consultResult.className='gc-diet-consult-result';consultResult.hidden=true;
+   const consultDetails=el('details',null,consultation);consultDetails.className='gc-diet-consult-preview';consultDetails.hidden=true;el('summary','Ver anamnese consultada',consultDetails);const consultResult=el('div',null,consultDetails);consultResult.className='gc-diet-consult-result';consultResult.hidden=true;
    let consultSequence=0;
    const consultButton=btn(consultation,'Trazer dados da anamnese',async()=>{
-     const id=consultStudent.value,token=++consultSequence;consultResult.hidden=true;consultResult.replaceChildren();
+     const id=consultStudent.value,token=++consultSequence;consultDetails.hidden=true;consultDetails.open=false;consultResult.hidden=true;consultResult.replaceChildren();
      if(!id||!people.some(p=>p.id===id)){consultStatus.textContent='Selecione o aluno primeiro.';consultStudent.focus();return}
      consultStatus.textContent='Consultando a ficha mais recente…';consultStudent.disabled=true;
      try{
@@ -723,19 +725,20 @@ for(const c of [title,energyTarget,pTarget,cTarget,fTarget,notes,routine,...dayC
        el('small','Consulta da rotina já registrada. Não altera os dados do aluno nem preenche o cálculo individual.',consultResult);
        const list=el('div',null,consultResult);list.className='gc-diet-routine-summary';
        for(const [label,value] of [['Objetivo',g['Objetivo principal']],['Rotina de trabalho',g['Profissão e rotina de trabalho']],['Turnos',sleep['Trabalho em turnos']],['Número de refeições',d['Número de refeições']],['Horários habituais',d['Horários habituais']],['Organização',d['Organização das refeições']],['Hábitos relatados',d['Recordatório alimentar de 24 horas']],['Preferências e rejeições',d['Alimentos preferidos e rejeitados']||d['Preferências alimentares']]])if(typeof value==='string'&&value.trim()){const card=el('div',null,list);el('small',label,card);el('strong',value,card)}
-       consultResult.hidden=false;consultStatus.textContent='Ficha encontrada. Consulta concluída; integração individual aguardando habilitação.';
+       consultResult.hidden=false;consultDetails.hidden=false;consultStatus.textContent='Anamnese consultada. Escolha o objetivo do modelo geral.';
      }catch(e){consultStatus.textContent='Não foi possível consultar a anamnese. '+e.message}
      finally{consultStudent.disabled=!!selected}
    });consultButton.className='gc-diet-entry-primary';consultation.insertBefore(consultButton,consultStatus);
-   consultStudent.onchange=()=>{consultSequence++;consultResult.hidden=true;consultResult.replaceChildren();consultStatus.textContent='Toque em Trazer dados da anamnese para consultar a ficha mais recente.'};
+   consultStudent.onchange=()=>{consultSequence++;consultDetails.hidden=true;consultResult.hidden=true;consultResult.replaceChildren();consultStatus.textContent='Selecione o aluno para consultar a anamnese.';if(consultStudent.value)consultButton.click()};
+   if(consultStudent.value)initialImport=()=>consultButton.click();
    const access=el('details',null,consultation);access.className='gc-diet-consult-access';el('summary','Montagem individual e autorização',access);el('small','Para utilizar automaticamente medidas, restrições clínicas e alergias na dieta, é necessário um nutricionista com CRN habilitado na plataforma. O aluno autoriza em Nutrição > Opções > Privacidade e autorização.',access);
    if(show)btn(access,'Cadastrar nutricionista',()=>show('Profissionais'));
    if(show)btn(access,'Abrir anamnese original',()=>{if(!consultStudent.value){consultStatus.textContent='Selecione o aluno primeiro.';consultStudent.focus();return}return show('Anamnese','Todos',consultStudent.value)});
-   dietFlow.append(energy,modelPanel);energy.open=true;
+   dietFlow.append(modelPanel,energy);energy.open=false;
    trackingPanel.hidden=true;
    updateMacroSummary=()=>{generalMacroEditor?.refresh();paintMacroSummary(generalMacroEditor?.targets()||{})};updateMacroSummary();
  }
- if(!authorized)el('h3','Plano alimentar',dietFlow);
+ 
  mealPanel.prepend(planner);planner.open=true;
  libraryPanel.append(library,favoritesPanel);if(!authorized){modelPanel.open=false;const general=renderCoachGeneralTools(dietWorkspace,{el,btn,field,userId:user.id,getMeals:()=>meals,getFoods:()=>foodCatalog,canReplace:()=>!meals.length&&!editing.length&&editingMealIndex===null||confirm('Substituir o modelo geral em edição?'),replaceMeals:next=>{meals.splice(0,meals.length,...next);editing=[];editingMealIndex=null;activeTemplate=null;activeLabel.textContent='Modelo geral salvo em edição';dailyFromGET=false;daily.value='';mealName.value='';mealTime.value='';mealInstructions.value='';generalMacroEditor?.reset();const sum=total(all());if(sum.kcal.complete){daily.value=String(Math.round(sum.kcal.value));preset.value=MODEL_ENERGY_REFERENCES.includes(n(daily.value))?daily.value:''}generalMacroEditor?.setFromTotals(sum);showCurrent();showMeals();goTo(results)},navigateTo:goTo,modelPanel,energy});dietWorkspace.insertBefore(general,mealPanel);
  generalMacroEditor=renderGeneralMacroEditor(modelPanel,{el,btn,field,getEnergy:()=>daily.value,getTotals:()=>total(all()),onChange:()=>updateMacroSummary?.(),macroSharesToGrams,rebalanceMacroShares,normalizeMacroShares,format:f,onApply:targets=>{
@@ -744,18 +747,25 @@ for(const c of [title,energyTarget,pTarget,cTarget,fTarget,notes,routine,...dayC
   const fit=fitGeneralMacros(meals,n(daily.value),targets,{scale:scaleMealSet,fit:quickRecalculate,total,terms:excludedTerms});
   if(!confirm('Ajustar quantidades do modelo geral conforme a referência escolhida? Quantidades fixadas serão preservadas.'))return;
   meals.splice(0,meals.length,...fit.meals);showMeals();modelHint.textContent=fit.note||'Modelo geral recalculado. Confira os nutrientes reais.';goTo(results);
- }});modelPanel.insertBefore(generalMacroEditor.element,createDietButton);updateMacroSummary();
- }else planner.insertBefore(results,mealBuilder);
+ }});const macroDetails=el('details',null,modelPanel);macroDetails.className='gc-simple-module gc-diet-optional-macros';el('summary','Ajustar macronutrientes',macroDetails);macroDetails.append(generalMacroEditor.element);modelPanel.insertBefore(macroDetails,advancedModel);updateMacroSummary();
+ }
+ // V150.4 — keep the primary choices together, and tuck optional controls away.
+ const choices=el('div',null,modelPanel);choices.className='gc-diet-primary-choices';modelPanel.insertBefore(choices,modelPanel.children[1]);choices.append(goal.parentElement);
+ for(const control of [preset,modelPick]){const label=control.previousElementSibling;const card=el('div',null,choices);card.className='gc-diet-choice';card.append(label,control)}
+ modelPanel.insertBefore(createDietButton,choices.nextElementSibling);modelPanel.insertBefore(modelHint,createDietButton);
+ if(!authorized){advancedModel.append(refGET,daily.previousElementSibling,daily)}
+ advancedModel.append(modelRoutine.previousElementSibling,modelRoutine,energyReferenceNote);if(prefSummary.parentElement===modelPanel)advancedModel.append(prefSummary);
+ const manualMeal=el('details',null,planner);manualMeal.className='gc-simple-module gc-diet-manual';el('summary','Montar refeição manualmente',manualMeal);planner.insertBefore(manualMeal,mealBuilder);manualMeal.append(mealBuilder);planner.insertBefore(results,manualMeal);
  // A single entry action reveals the complete diet workspace in place.
  planner.insertBefore(macro,results);
- function enterDiet(){dietWorkspace.hidden=false;openDiet.setAttribute('aria-expanded','true');planner.open=true;energy.open=true;if(authorized){objectiveBoard.open=goalSection.open=modelPanel.open=true}else{modelPanel.open=true}}
+ function enterDiet(){dietWorkspace.hidden=false;openDiet.setAttribute('aria-expanded','true');planner.open=true;modelPanel.open=true}
  const entry=el('div',null,workspace);entry.className='gc-diet-entry';workspace.prepend(entry);
  const openDiet=btn(entry,'Montar dieta',()=>{enterDiet();dietFlow.scrollIntoView({block:'start',behavior:'smooth'})});openDiet.className='gc-diet-entry-primary';openDiet.setAttribute('aria-label','Montar dieta');openDiet.setAttribute('aria-controls',dietWorkspace.id);openDiet.setAttribute('aria-expanded','false');
- el('p',authorized?'Traga a anamnese já concluída, calcule o gasto energético e monte um plano alimentar adaptado à rotina do aluno.':'Consulte a rotina, calcule referências, monte e salve modelos gerais e compare alimentos.',entry).className='gc-diet-entry-notice';
+ el('p',authorized?'Selecione o aluno, confira o objetivo e a energia, e escolha o modelo.':'Selecione o aluno para consultar a ficha e escolha objetivo, energia e modelo geral.',entry).className='gc-diet-entry-notice';
  planner.append(buy,budgetPanel);
  mealName.addEventListener('input',()=>updateMacroSummary?.());mealTime.addEventListener('input',()=>updateMacroSummary?.());
  staging.remove();
- if(initialImport)try{await initialImport()}catch(e){contextPanel.open=true;el('p','Não foi possível importar a anamnese: '+e.message,context)}
+ if(initialImport)try{await initialImport()}catch(e){if(authorized){contextPanel.open=true;el('p','Não foi possível importar a anamnese: '+e.message,context)}}
  if((initialSection==='planner'||anamId)&&selected&&root.isConnected)enterDiet();
  el('small','Referências de metabolismo: Mifflin 1990 (PMID 2305711); FAO/WHO/UNU 1985; Roza & Shizgal 1984 (PMID 6741850); Cunningham 1980 (PMID 7435418). Fontes: TACO 4ª ed., NEPA/UNICAMP (2011), USDA FoodData Central / SR Legacy e rótulos oficiais identificados. Não é diagnóstico nem prescrição automática.',toolsPanel);
 }

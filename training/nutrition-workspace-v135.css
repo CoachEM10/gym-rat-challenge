@@ -395,3 +395,14 @@ html[data-gc-theme] .gc-nutrition-root .gc-get-adjustment h4{margin:0 0 10px;col
 html[data-gc-theme] .gc-nutrition-root .gc-get-adjustment select{width:100%;max-width:100%}
 html[data-gc-theme] .gc-nutrition-root .gc-get-adjustment-summary{margin:12px 0 6px;font-size:17px;font-weight:750;color:var(--gc-text)!important;font-variant-numeric:tabular-nums}
 html[data-gc-theme] .gc-nutrition-root .gc-get-adjustment small{display:block;color:var(--gc-text)!important;font-size:12px;line-height:1.4}
+
+/* V150.4 — a compact goal / energy / model flow, with supporting tools on demand. */
+html[data-gc-theme] .gc-nutrition-root .gc-diet-quick-flow>.gc-diet-model{grid-column:1/-1}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-primary-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0;align-items:start}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-primary-choices>div{display:grid;gap:5px;min-width:0}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-primary-choices select{width:100%;min-width:0;margin:0;min-height:48px}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-consult-preview{grid-column:1/-1;margin:0;min-width:0}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-consult-preview[hidden]{display:none!important}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-model .gc-create-diet{width:100%;margin:6px 0 12px}
+html[data-gc-theme] .gc-nutrition-root .gc-diet-manual .gc-meal-builder{margin:10px 0 0}
+@media(max-width:700px){html[data-gc-theme] .gc-nutrition-root .gc-diet-primary-choices{grid-template-columns:1fr;gap:10px}}
