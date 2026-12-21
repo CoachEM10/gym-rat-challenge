@@ -418,3 +418,13 @@ html[data-gc-theme] .gc-nutrition-root .gc-food-exchange-actions{grid-column:1/-
 html[data-gc-theme] .gc-nutrition-root .gc-food-exchange-actions button{margin:0;width:auto;min-height:35px;padding:5px 10px;font-size:12px}
 html[data-gc-theme] .gc-nutrition-root .gc-student-exchanges{margin:0 0 10px;padding:6px 9px;border:1px solid var(--gc-border);border-radius:8px}
 html[data-gc-theme] .gc-nutrition-root .gc-student-exchanges>summary{font-size:13px;font-weight:650;cursor:pointer}
+
+/* V150.6 — the per-food disclosure looks and behaves like a prominent button. */
+html[data-gc-theme] .gc-nutrition-root summary.gc-food-exchange-button{display:inline-flex!important;align-items:center;justify-content:space-between;gap:8px;min-height:39px;padding:8px 14px!important;border-radius:9px;cursor:pointer;background:#673642!important;color:#fff!important;font-size:13px!important;font-weight:700;max-width:100%;width:auto;list-style:none;border:1px solid #673642;box-sizing:border-box}
+html[data-gc-theme] .gc-nutrition-root summary.gc-food-exchange-button::-webkit-details-marker{display:none}
+html[data-gc-theme] .gc-nutrition-root summary.gc-food-exchange-button::before{content:none!important}
+html[data-gc-theme] .gc-nutrition-root summary.gc-food-exchange-button::after{content:'▾';margin-left:4px;color:inherit}
+html[data-gc-theme] .gc-nutrition-root details[open]>summary.gc-food-exchange-button::after{content:'▴'}
+html[data-gc-theme] .gc-nutrition-root summary.gc-food-exchange-button:focus-visible{outline:2px solid #dfbb8f;outline-offset:3px}
+html[data-gc-theme] .gc-nutrition-root .gc-food-exchange-reference{font-size:13px;font-weight:700;margin:10px 0 6px;color:var(--gc-text)!important}
+html[data-gc-theme] .gc-nutrition-root .gc-student-exchanges{border:0;padding:0 0 8px}
