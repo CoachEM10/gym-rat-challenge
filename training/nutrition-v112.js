@@ -1,3 +1,4 @@
+import {suggestFoodExchanges,withDraftFoodExchanges,exchangeMetricLabel} from './food-exchanges-v1505.js?v=15005';
 import {renderCoachGeneralTools,renderGeneralMacroEditor,fitGeneralMacros} from './coach-general-v1501.js?v=15003';
 import {goalCoverage,confirmedTerms,preferenceRank,budgetAmount,quickRecalculate,quickSwap,costAgainstBudget,duplicateRoutine,downloadDietPDF} from './nutrition-flow-v1409.js?v=14009';
 import {renderNutritionReview} from './em-tools-v40.js?v=4000';
@@ -13,7 +14,7 @@ import {renderFoodImport} from './roadmap-v24.js?v=2400';
 import {composition} from './assessment-v102.js?v=1060';
 import {renderFullReport} from './anamnese-v13.js?v=1310';
 import {buildReport} from './anam-report-v104.js?v=1410';
-import {routines,weekdays,dateLocal,newestRoutines,todayPlans,renderStudentPlan,saveDietOffline,DIET_KEY} from './nutrition-ui-v15.js?v=2500';
+import {routines,weekdays,dateLocal,newestRoutines,todayPlans,renderStudentPlan,saveDietOffline,DIET_KEY} from './nutrition-ui-v15.js?v=15005';
 const n=v=>v===null||v===undefined||String(v).trim()===''?null:Number(String(v).trim().replace(',','.'));
 const valid=(v,lo,hi)=>v!==null&&Number.isFinite(v)&&v>=lo&&v<=hi;
 const f=(v,d=2)=>v===null||!Number.isFinite(v)?'—':v.toLocaleString('pt-BR',{maximumFractionDigits:d});
@@ -223,8 +224,8 @@ function mealMacroGrid(parent,el,items){
    if(!sums[k].complete)el('small',sums[k].known?'Parcial':'Sem dados',cell);
  }
 }
-function foodRows(parent,el,items,{alternatives=false,nutrition=false,onSwap=null}={}){
- parent.replaceChildren();parent.classList.add('gc-meal-food-list');
+function foodRows(parent,el,items,{alternatives=false,nutrition=false,onSwap=null,suggestions=null,onInclude=null,onRemove=null,onUse=null}={}){
+ const previouslyOpen=new Set([...parent.querySelectorAll(':scope > .gc-meal-food-row > details.gc-meal-alternatives[open]')].map(d=>d.dataset.exchangeKey));parent.replaceChildren();parent.classList.add('gc-meal-food-list');
  for(const [index,it] of (items||[]).entries()){
    const line=el('div',null,parent);line.className='gc-meal-food-row';
    const name=el('span',it.food?.name||'Alimento não encontrado',line);name.className='gc-meal-food-name';
@@ -239,9 +240,21 @@ function foodRows(parent,el,items,{alternatives=false,nutrition=false,onSwap=nul
        const cell=el('div',null,strip);cell.className='gc-meal-food-nutrient gc-meal-food-nutrient-'+key;el('small',label,cell);el('strong',values[key].value===null?'—':f(values[key].value,1)+' '+unit,cell);
      }
    }
-   if(alternatives&&it.alternatives?.length){
-     const detail=el('details',null,line);detail.className='gc-meal-alternatives';el('summary','Substituições aprovadas',detail);
-     for(const a of it.alternatives){const alt=el('div',null,detail);alt.className='gc-meal-food-row';el('span',a.food?.name||'Alimento não encontrado',alt);el('strong',f(n(a.grams),1)+' g',alt);if(a.metric)el('small','Ajuste por '+(nutrients.find(x=>x[0]===a.metric)?.[1]||a.metric),alt)}
+   if(alternatives){
+     const included=it.alternatives||[],known=new Set(included.map(a=>a.food?.id)),proposals=suggestions?(suggestions(it)||[]).filter(a=>!known.has(a.food?.id)):[];
+     if(included.length||proposals.length||suggestions){
+       const detail=el('details',null,line);detail.className='gc-meal-alternatives gc-food-exchange-list';detail.dataset.exchangeKey=index+':'+it.food?.id;detail.open=previouslyOpen.has(detail.dataset.exchangeKey);
+       el('summary',included.length+proposals.length?'Substituições · '+(included.length+proposals.length)+' opções':'Substituições',detail);
+       const addAction=(parent,label,action)=>{const b=el('button',label,parent);b.type='button';b.className='gc-meal-quiet-button gc-exchange-action';b.onclick=()=>Promise.resolve().then(action).catch(e=>alert(e.message))};
+       const draw=(a,added)=>{const alt=el('div',null,detail);alt.className='gc-food-exchange-row';const name=el('div',null,alt);el('strong',a.food?.name||'Alimento não encontrado',name);if(a.metric)el('small',exchangeMetricLabel(a.metric),name);const qty=el('div',null,alt);qty.className='gc-food-exchange-qty';el('strong',f(n(a.grams),1)+' g',qty);
+         if(nutrition){const e=total([a]).kcal;if(e.complete)el('small',f(e.value,0)+' kcal',qty)}
+         const actions=el('div',null,alt);actions.className='gc-food-exchange-actions';if(added&&onRemove)addAction(actions,'Remover',()=>onRemove(index,a));if(!added&&onInclude)addAction(actions,'Incluir no rascunho',()=>onInclude(index,a));if(!added&&onUse)addAction(actions,'Usar no modelo',()=>onUse(index,a));if(!actions.children.length)actions.remove();
+       };
+       if(included.length){if(nutrition)el('small','Incluídas no rascunho · revisar antes de liberar',detail);for(const a of included)draw(a,true)}
+       if(proposals.length){if(included.length)el('small','Outras opções calculadas',detail);for(const a of proposals)draw(a,false)}
+       if(!included.length&&!proposals.length)el('small','Sem opção automática para este alimento. Use Trocar alimento para comparar manualmente.',detail);
+       else el('small',nutrition?'Trocas aproximadas por uma referência; confira composição, restrições e preparo.':'Escolha uma opção aprovada no lugar do alimento principal.',detail);
+     }
    }
  }
 }
@@ -506,6 +519,8 @@ searchFood.oninput=sourceFilter.onchange=()=>{shown=40;drawCatalog()};renderFood
    if((meals.length||editing.length||editingMealIndex!==null)&&!confirm('Carregar novo modelo e substituir as refeições atuais?'))return;
    modelBusy=true;try{
     let next=loadMealTemplate(t.id,foodCatalog);let tasteChanges=[];if(authorized){const adapted=adaptDeclaredFoodChoices(next,foodCatalog,{preferred:preferredTerms,excluded:excludedTerms,clinical:!!(t.clinical||dietContext.review)});next=adapted.meals;tasteChanges=adapted.changes;const conflicts=mealAudit(next,{terms:excludedTerms}).filter(x=>x.reason==='Corresponde à exclusão informada');if(conflicts.length){modelHint.textContent='O modelo contém alimentos a evitar: '+[...new Set(conflicts.map(x=>x.food))].join(', ')+'. Selecione outro modelo ou ajuste manualmente antes de liberar.';throw Error(modelHint.textContent)}}let fitNote='';if(scale){if(!authorized&&generalMacroEditor?.targets()){const fit=fitGeneralMacros(next,n(daily.value),generalMacroEditor.targets(),{scale:scaleMealSet,fit:quickRecalculate,total,terms:excludedTerms});next=fit.meals;fitNote=fit.note}else next=scaleMealSet(next,daily.value)}if(authorized&&scale&&fitModelMacros){const fit=fitModelMacros(next,n(daily.value));next=fit.meals;fitNote=fit.note}if(authorized)next=adaptTemplateRoutine(next,dietContext,modelRoutine.value);
+    // Only ordinary, authorized draft plans receive automatic alternatives. Publication still requires explicit professional review.
+    if(authorized&&scale&&!t.clinical&&!dietContext.review&&gest.value==='no')next=withDraftFoodExchanges(next,foodCatalog,{terms:excludedTerms});
     meals.splice(0,meals.length,...next);activeTemplate=t.id;activeLabel.textContent='Modelo em edição: '+t.name.split(' — ')[0];editing=[];editingMealIndex=null;mealName.value='';mealTime.value='';mealInstructions.value='';
     if(scale&&publishTarget){publishTarget.value=daily.value;publishTarget.dispatchEvent(new Event('input',{bubbles:true}));applyModelMacros?.(next)}
     showCurrent();showMeals();
@@ -528,13 +543,15 @@ searchFood.oninput=sourceFilter.onchange=()=>{shown=40;drawCatalog()};renderFood
  function paintMacroSummary(targets={}){const pending=editing.length>0||editingMealIndex!==null,projected=projectedMeals(),items=projected.flatMap(m=>m.items);const summary=total(items),wasOpen=!!macro.querySelector('details[open]');macro.hidden=items.length===0;macro.replaceChildren();const status=el('small',pending?'Total do dia · prévia com refeição em edição (ainda não salva)':'Total do dia · refeições salvas no conjunto',macro);status.className='gc-nutrition-macro-status';for(const [key,label,unit] of nutrients.slice(0,4)){const sum=summary[key],target=targets[key]??null,row=el('div',null,macro);row.className='gc-nutrition-macro';el('small',label,row);el('strong',f(sum.value,1)+' '+unit,row);if(target!==null)el('small','Meta: '+f(target,1)+' '+unit,row);if(!sum.complete)el('small',sum.known?'Parcial':'Sem dados',row);if(sum.complete&&target!==null){if(target>0){const cover=goalCoverage(sum.value,target,sum.complete);if(cover){const meter=el('progress',null,row);meter.max=100;meter.value=cover.bar;meter.className='gc-goal-progress'+(cover.near?' is-near':'');meter.setAttribute('aria-label',label+' · '+f(cover.percent,1)+'% da meta');const covered=el('strong',f(cover.percent,1)+'% da meta',row);covered.className='gc-goal-percent'+(cover.near?' is-near':'')}}el('small','Diferença: '+f(sum.value-target,1)+' '+unit,row)}}const details=el('details',null,macro);details.className='gc-nutrition-macro-details';details.open=wasOpen;const incomplete=items.length?nutrients.filter(([k])=>!summary[k].complete).length:0;el('summary','Fibras: '+f(summary.fiber.value,1)+' g · Sódio: '+f(summary.sodium.value,1)+' mg · detalhes'+(incomplete?' · '+incomplete+' nutrientes com dados incompletos':''),details);if(items.length){for(const [key,label,unit] of nutrients.slice(4)){const v=summary[key];el('small',label+': '+f(v.value,1)+' '+unit+(v.complete?'':' · '+v.known+'/'+v.count+' ingredientes com dados'),details)}const issues=auditMeals(projected);el('p',issues.length?'Conferência: '+issues.length+' ponto(s) para revisar':'Sem inconsistências nos critérios conferidos.',details);for(const issue of issues)el('small',issue,details);el('small','Valores calculados a partir dos alimentos informados; não indicam adequação clínica.',details)}else el('small','Adicione alimentos para conferir nutrientes.',details)}
 
  const metabolicReview=renderNutritionReview(toolsPanel,{el,btn,field,authorized,getMeals:()=>meals,getTotals:()=>total(all())});const advancedReview=renderAdvancedNutrition(toolsPanel,{el,btn,field,sel,authorized,getMeals:()=>meals,total,nutrients});const clinicalReview=authorized?renderClinicalReview(toolsPanel,{el,btn,field,sel,professional:true,checkAccess:async()=>!!athlete&&!!snapshot?.anam_id&&await checkImportAccess(athlete),getTotals:()=>total(all()),onNutrient:key=>{goTo(library);foodIntelligence?.open(key)},getMedicationContext:()=>importedIntake?medicationContext(importedIntake):null}):null;
- let mealTotals=[],dailyTotal=null,editingMealIndex=null,invalidateShopping=null,invalidateReview=null;function refreshTotals(){clearRecalc?.();clearBudget?.();metabolicReview.clear();advancedReview.clear();clinicalReview?.clearAnalysis();smartReview?.clear();notifyDraft?.();if(typeof invalidateReview==='function')invalidateReview();if(typeof invalidateShopping==='function')invalidateShopping();for(const m of mealTotals)m.redraw();if(dailyTotal){dailyTotal.replaceChildren();table(dailyTotal,el,all());const target=n(daily.value),o=total(all()).kcal;if(valid(target,1,10000)&&o.complete)el('p','Meta '+f(target,0)+' kcal · diferença '+f(o.value-target,1)+' kcal',dailyTotal)}if(typeof updateMacroSummary==='function')updateMacroSummary()}function showMeals(){
+ let mealTotals=[],dailyTotal=null,editingMealIndex=null,invalidateShopping=null,invalidateReview=null;function refreshTotals(){clearRecalc?.();clearBudget?.();metabolicReview.clear();advancedReview.clear();clinicalReview?.clearAnalysis();smartReview?.clear();notifyDraft?.();if(typeof invalidateReview==='function')invalidateReview();if(typeof invalidateShopping==='function')invalidateShopping();for(const m of mealTotals)m.redraw();if(dailyTotal){dailyTotal.replaceChildren();table(dailyTotal,el,all());const target=n(daily.value),o=total(all()).kcal;if(valid(target,1,10000)&&o.complete)el('p','Meta '+f(target,0)+' kcal · diferença '+f(o.value-target,1)+' kcal',dailyTotal)}if(typeof updateMacroSummary==='function')updateMacroSummary()}function suggestedExchanges(it){return suggestFoodExchanges(it,foodCatalog,{terms:authorized?excludedTerms:[]})}
+ function canIncludeAllExchanges(){return authorized&&!!athlete&&!!snapshot?.anam_id&&gest.value==='no'&&!dietContext.review&&!mealTemplates.find(x=>x.id===activeTemplate)?.clinical}
+ function showMeals(){
  results.replaceChildren();mealTotals=[];
  const heading=el('div',null,results);heading.className='gc-meal-section-heading';el('h3','Plano alimentar',heading);el('span',String(meals.length),heading).className='gc-meal-count';
  const newMeal=btn(heading,'Nova refeição',()=>{if((editing.length||editingMealIndex!==null)&&!confirm('Descartar a refeição em edição?'))return;editing=[];editingMealIndex=null;mealName.value='';mealTime.value='';mealInstructions.value='';showCurrent();goTo(mealBuilder);mealName.focus({preventScroll:true})});newMeal.className='gc-meal-quiet-button';
  if(!meals.length)el('p','Clique em Criar dieta para gerar as refeições ou acrescente uma refeição manualmente.',results).className='gc-meal-empty';
  if(meals.length){const shortcuts=el('div',null,results);shortcuts.className='gc-plan-actions';
-   if(authorized){btn(shortcuts,'Recalcular dieta',()=>openRecalc?.()).className='gc-nutrition-primary';btn(shortcuts,'Duplicar plano',()=>openCopy?.());btn(shortcuts,'Baixar PDF',()=>exportCurrent?.());}btn(shortcuts,'Custo alimentar',()=>openBudget?.());btn(shortcuts,'Lista de compras',()=>openShopping?.());
+   if(authorized){btn(shortcuts,'Recalcular dieta',()=>openRecalc?.()).className='gc-nutrition-primary';btn(shortcuts,'Duplicar plano',()=>openCopy?.());btn(shortcuts,'Baixar PDF',()=>exportCurrent?.());if(canIncludeAllExchanges())btn(shortcuts,'Atualizar substituições para revisão',async()=>{if(editing.length||editingMealIndex!==null||!await checkImportAccess(athlete)||!canIncludeAllExchanges())throw Error('Confira a autorização e finalize a edição.');if(!confirm('Incluir as opções calculadas nas porções atuais? Todas serão parte do rascunho para sua revisão.'))return;const next=withDraftFoodExchanges(meals,foodCatalog,{terms:excludedTerms});meals.splice(0,meals.length,...next);showMeals()});}btn(shortcuts,'Custo alimentar',()=>openBudget?.());btn(shortcuts,'Lista de compras',()=>openShopping?.());
  }
  for(let i=0;i<meals.length;i++){
    const m=meals[i],row=el('article',null,results);row.className='gc-meal-card';mealHeader(row,el,m);
@@ -570,7 +587,10 @@ searchFood.oninput=sourceFilter.onchange=()=>{shown=40;drawCatalog()};renderFood
    btn(more,'Duplicar refeição',()=>{if(editing.length||editingMealIndex!==null)throw Error('Conclua a edição primeiro.');meals.splice(i+1,0,{...structuredClone(m),name:m.name+' — cópia',time:''});showMeals()}).className='gc-meal-quiet-button';
    btn(more,'Remover refeição',()=>{if(editing.length||editingMealIndex!==null)throw Error('Conclua ou cancele a refeição em edição primeiro.');if(!confirm('Remover esta refeição?'))return;meals.splice(i,1);showMeals()}).className='gc-meal-quiet-button';
    const subtotal=mealDetails(row,el,m.items);
-   mealTotals.push({redraw:()=>{foodRows(foodList,el,m.items,{alternatives:true,nutrition:true,onSwap:openSwap});mealMacroGrid(macros,el,m.items);subtotal.replaceChildren();table(subtotal,el,m.items)}})
+   const includeExchange=async(index,a)=>{if(!authorized||!athlete||!snapshot?.anam_id||editing.length||editingMealIndex!==null)throw Error('Confira a autorização e finalize a edição.');const it=m.items[index],signature=JSON.stringify(it);if(!it||!await checkImportAccess(athlete)||!meals.includes(m)||JSON.stringify(m.items[index])!==signature)throw Error('O planejamento mudou.');const candidate=suggestedExchanges(it).find(x=>x.food.id===a.food.id);if(!candidate)throw Error('Opção não disponível.');if(!confirm('Conferiu os ingredientes, as restrições e as diferenças de nutrientes? Incluir no rascunho para revisão?'))return;if(!(it.alternatives||[]).some(x=>x.food?.id===candidate.food.id))it.alternatives=[...(it.alternatives||[]),candidate];refreshTotals()};
+   const removeExchange=(index,a)=>{const it=m.items[index];if(!it||editing.length||editingMealIndex!==null)throw Error('Finalize a edição primeiro.');it.alternatives=(it.alternatives||[]).filter(x=>x!==a);refreshTotals()};
+   const useExchange=(index,a)=>{if(authorized||editing.length||editingMealIndex!==null)throw Error('Finalize a edição primeiro.');const it=m.items[index];const candidate=suggestedExchanges(it).find(x=>x.food.id===a.food.id);if(!candidate)throw Error('Opção não disponível.');m.items[index]={...candidate,locked:!!it.locked,alternatives:[]};showMeals()};
+   mealTotals.push({redraw:()=>{foodRows(foodList,el,m.items,{alternatives:true,nutrition:true,onSwap:openSwap,suggestions:suggestedExchanges,onInclude:authorized?includeExchange:null,onRemove:authorized?removeExchange:null,onUse:authorized?null:useExchange});mealMacroGrid(macros,el,m.items);subtotal.replaceChildren();table(subtotal,el,m.items)}})
  }
  const detailTotals=el('details',null,results);el('summary','Detalhamento nutricional de todas as refeições',detailTotals);dailyTotal=el('div',null,detailTotals);refreshTotals()
 }
