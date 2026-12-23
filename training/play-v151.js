@@ -13,7 +13,7 @@ function soundStorage(){try{return globalThis.localStorage}catch{return null}}
 export async function playBrandCue(){
  let audio;
  try{
-  const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio)return;
+  const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio||globalThis.navigator?.userActivation?.isActive===false)return;
   audio=new Audio();await audio.resume();if(audio.state!=='running'){await audio.close();return}
   const start=audio.currentTime;
   const master=audio.createGain();master.gain.value=.16;master.connect(audio.destination);
