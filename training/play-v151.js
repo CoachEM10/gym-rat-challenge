@@ -1,5 +1,11 @@
 /* Gym Club Play — isolated, member-only guided sessions and coach content studio. */
 export const CATEGORIES=['Full Body','Em casa','Glúteos e pernas','Abdômen','Cardio','Mobilidade'];
+export const PLAY_INTRO_MS=1500;
+export const normalizePlayText=s=>String(s??'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+export function groupPlayLessons(lessons,{category='Tudo',level='Todos',query=''}={}){
+ const filter=normalizePlayText(query.trim());
+ return CATEGORIES.filter(c=>category==='Tudo'||c===category).map(c=>({category:c,lessons:lessons.filter(l=>l.published&&l.category===c&&(level==='Todos'||l.level===level)&&normalizePlayText([l.title,l.category,l.equipment,l.description].join(' ')).includes(filter))})).filter(g=>g.lessons.length);
+}
 export const LEVELS=['Iniciante','Intermediário','Todos os níveis'];
 export const fmtTime=n=>Math.floor(Math.max(0,n)/60)+':'+String(Math.max(0,n)%60).padStart(2,'0');
 export const durationOf=steps=>Math.max(1,Math.ceil(steps.reduce((s,v)=>s+v.seconds,0)/60));
@@ -34,7 +40,7 @@ const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Pau
 
 export async function playPage({db,run,el,btn,sec,user,coach}){
  const root=sec('');root.id='gc-play';root.replaceChildren();
- let tab=coach?'studio':'catalog',category='Tudo',level='Todos',query='',model=null,cleanup=()=>{};
+ let tab='catalog',category='Tudo',level='Todos',query='',model=null,cleanup=()=>{},railCleanups=[];
  const create=(tag,t,p=root,c)=>{const n=el(tag,t,p);if(c)n.className=c;return n};
  const action=(p,t,fn,c)=>{const b=btn(p,t,fn);if(c)b.className=c;return b};
  const box=(p,c='play-panel')=>create('div',null,p,c);
@@ -54,50 +60,96 @@ export async function playPage({db,run,el,btn,sec,user,coach}){
   ]);
   model={lessons,programs,progress};return model;
  }
- function reset(){cleanup();cleanup=()=>{};root.replaceChildren()}
+ function reset(){cleanup();cleanup=()=>{};railCleanups.forEach(fn=>fn());railCleanups=[];root.replaceChildren()}
  function heading(label,sub){const p=box(root,'play-heading');create('h2',label,p);if(sub)create('p',sub,p);return p}
  function menu(){
   const nav=box(root,'play-tabs');
-  for(const [k,label] of coach?[['studio','Gerenciar'],['catalog','Prévia do aluno'],['access','Acessos'],['stats','Progresso']]:[['catalog','Explorar'],['progress','Meu progresso']]){
+  for(const [k,label] of coach?[['catalog','Explorar'],['studio','Gerenciar'],['access','Acessos'],['stats','Progresso']]:[['catalog','Explorar'],['progress','Meu progresso']]){
    const b=action(nav,label,()=>{tab=k;render()},'play-tab');b.setAttribute('aria-pressed',String(tab===k));
   }
  }
- function hero(){
-  const p=box(root,'play-hero');create('small','TEMPORADA DE VERÃO',p);create('h2','Gym Club Play',p);
-  create('p','Treine no seu ritmo, em casa ou na academia.',p);
-  const count=model.lessons.filter(x=>x.published).length;
-  create('span',count+' aulas disponíveis',p,'play-pill');
+ function intro(){
+  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
+  return new Promise(resolve=>{
+   const splash=box(root,'play-intro');splash.setAttribute('role','region');splash.setAttribute('aria-label','Abertura Gym Club Play');
+   const stage=box(splash,'play-intro-stage'),mark=box(stage,'play-intro-mark');
+   const logo=create('img',null,mark,'play-intro-logo');logo.src='/club-monogram.svg?v=1042';logo.alt='GC';create('span','▶',mark,'play-intro-triangle').setAttribute('aria-hidden','true');
+   const word=box(stage,'play-intro-word');create('strong','GYM CLUB',word);create('span','PLAY',word);
+   const skip=create('button','Pular abertura',splash,'play-intro-skip');skip.type='button';
+   let finished=false;const end=()=>{if(finished)return;finished=true;clearTimeout(timeout);splash.remove();resolve()};
+   const timeout=setTimeout(end,PLAY_INTRO_MS);skip.onclick=end;splash.addEventListener('keydown',e=>{if(e.key==='Escape')end()});
+  });
  }
- function tiles(p,list){
-  if(!list.length)return empty(p,'Nenhuma aula encontrada. Experimente outro filtro.');
-  const grid=box(p,'play-grid');
-  for(const l of list){const c=box(grid,'play-card');const visual=box(c,'play-cover');visual.dataset.category=l.category;create('span','▶',visual,'play-symbol');create('small',l.category,visual);
-   create('h3',l.title,c);create('p',[l.duration_min+' min',l.level,lessonLabel(l)].join(' · '),c,'play-meta');
-   if(l.equipment)create('small',l.equipment,c);
-   const complete=keyset().has(progressKey(l.id));action(c,complete?'Repetir aula':'Abrir aula',()=>openLesson(l),'play-primary');
-   if(complete)create('small','✓ Concluída',c,'play-done');
-  }
+ function programCategory(pr){return lessonMap().get(pr.lesson_ids[0])?.category||'Full Body'}
+ function artwork(p,category,visualClass='play-cover'){
+  const visual=box(p,visualClass+' play-art');visual.dataset.category=category;
+  return visual;
+ }
+ function hero(){
+  const p=box(root,'play-hero play-cinema-hero'),available=model.programs.filter(x=>x.published);
+  const featured=available.find(x=>x.id==='summer-challenge')||available[0],category=featured?programCategory(featured):'Full Body';
+  artwork(p,category,'play-hero-art').setAttribute('aria-hidden','true');
+  const content=box(p,'play-hero-content');create('small','TEMPORADA DE VERÃO',content);create('h2','Gym Club Play',content);
+  create('p','Treine onde estiver, no seu ritmo.',content);
+  if(featured){const line=box(content,'play-featured');create('strong',featured.title,line);create('span',featured.weeks+' semanas · '+featured.lesson_ids.length+' sessões',line);action(content,'▶  Conhecer programa',()=>openProgram(featured),'play-hero-action')}
+  else action(content,'Explorar aulas',()=>root.querySelector('#play-library')?.scrollIntoView({behavior:'smooth',block:'start'}),'play-hero-action');
+  create('small',model.lessons.filter(x=>x.published).length+' aulas disponíveis',content,'play-hero-count');
+ }
+ function rail(p,label,items,draw){
+  if(!items.length)return;
+  const section=box(p,'play-shelf'),header=box(section,'play-shelf-heading');create('h3',label,header);
+  const controls=box(header,'play-rail-controls'),track=box(section,'play-rail');track.setAttribute('role','group');track.setAttribute('aria-label',label);
+  const prev=create('button','‹',controls,'play-rail-arrow'),next=create('button','›',controls,'play-rail-arrow');
+  prev.type=next.type='button';prev.setAttribute('aria-label','Anterior em '+label);next.setAttribute('aria-label','Próximo em '+label);
+  prev.onclick=()=>track.scrollBy({left:-Math.max(160,track.clientWidth*.75),behavior:'smooth'});
+  next.onclick=()=>track.scrollBy({left:Math.max(160,track.clientWidth*.75),behavior:'smooth'});
+  items.forEach(item=>draw(track,item));
+  const update=()=>{if(!track.isConnected)return;const max=track.scrollWidth-track.clientWidth;controls.hidden=max<=2;prev.disabled=track.scrollLeft<=2;next.disabled=track.scrollLeft>=max-2};
+  track.addEventListener('scroll',update,{passive:true});requestAnimationFrame(update);
+  if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(()=>{if(!track.isConnected)observer.disconnect();else update()});observer.observe(track);railCleanups.push(()=>observer.disconnect())}
+  else{window.addEventListener('resize',update);railCleanups.push(()=>window.removeEventListener('resize',update))}
+ }
+ function lessonCard(p,l){
+  const complete=keyset().has(progressKey(l.id)),c=action(p,'',()=>openLesson(l),'play-stream-card');
+  c.setAttribute('aria-label',(complete?'Repetir aula: ':'Abrir aula: ')+l.title);
+  const visual=artwork(c,l.category);create('span','▶',visual,'play-poster-play');create('span',l.duration_min+' min',visual,'play-duration');
+  const info=box(c,'play-poster-info');create('strong',l.title,info);create('small',l.level+' · '+lessonLabel(l),info);
+  if(complete)create('small','✓ Concluída',info,'play-done');
  }
  function programCards(p){
-  const all=model.programs.filter(x=>x.published);
-  if(!all.length)return;
-  create('h3','Programas de treinamento',p);
-  const grid=box(p,'play-grid');
-  for(const pr of all){const c=box(grid,'play-program');create('span',pr.weeks+' semanas · '+pr.lesson_ids.length+' sessões',c,'play-pill');create('h3',pr.title,c);create('p',pr.description,c);
+  const all=model.programs.filter(x=>x.published);if(!all.length)return;
+  rail(p,'Programas de treinamento',all,(track,pr)=>{
+   const c=box(track,'play-program play-stream-program');const visual=artwork(c,programCategory(pr),'play-program-cover');create('span',pr.weeks+' semanas',visual,'play-duration');
+   create('h3',pr.title,c);create('small',pr.lesson_ids.length+' sessões',c);
    const done=programProgress(pr,lessonMap(),keyset()),bar=create('progress',null,c);bar.max=pr.lesson_ids.length;bar.value=done;bar.setAttribute('aria-label','Progresso de '+pr.title);
    create('small',done+' de '+pr.lesson_ids.length+' sessões concluídas',c);
    action(c,done?'Continuar programa':'Ver programa',()=>openProgram(pr),'play-primary');
-  }
+  });
+ }
+ function continueCard(){
+  if(coach)return;
+  const program=model.programs.find(pr=>{const done=programProgress(pr,lessonMap(),keyset());return pr.published&&done>0&&done<pr.lesson_ids.length});
+  if(!program)return;
+  const i=program.lesson_ids.findIndex((id,j)=>lessonMap().get(id)?.published&&!keyset().has(progressKey(id,program.id,j+1)));if(i<0)return;
+  const l=lessonMap().get(program.lesson_ids[i]),p=box(root,'play-continue');
+  artwork(p,l.category,'play-continue-art').setAttribute('aria-hidden','true');const info=box(p,'play-continue-info');create('small','CONTINUE SEU PROGRAMA',info);create('strong',program.title,info);create('p','Próxima: '+l.title,info);
+  action(p,'Continuar',()=>openLesson(l,program,i+1),'play-primary');
  }
  function catalog(){
-  hero();const library=box(root,'play-panel');programCards(library);
-  create('h3','Todas as aulas',library);
+  hero();continueCard();const programs=box(root,'play-programs-area');programCards(programs);
+  const library=box(root,'play-library');library.id='play-library';create('h3','Todas as aulas',library);
   const filters=box(library,'play-filters');
-  const search=input(filters,'Buscar aula',query,'search');search.placeholder='Ex.: glúteos, casa, mobilidade';
+  const search=input(filters,'Buscar aula',query,'search');search.placeholder='Buscar treino…';
   const cat=select(filters,'Categoria',pairs(['Tudo',...CATEGORIES]),category);
   const lvl=select(filters,'Nível',pairs(['Todos',...LEVELS]),level);
   const results=box(library,'play-results');
-  function draw(){category=cat.value;level=lvl.value;query=search.value;results.replaceChildren();const s=query.toLocaleLowerCase('pt-BR');tiles(results,model.lessons.filter(l=>l.published&&(category==='Tudo'||l.category===category)&&(level==='Todos'||l.level===level)&&[l.title,l.category,l.equipment,l.description].join(' ').toLocaleLowerCase('pt-BR').includes(s)))}
+  let filterCleanups=[];
+  function draw(){filterCleanups.forEach(fn=>{fn();railCleanups=railCleanups.filter(x=>x!==fn)});filterCleanups=[];category=cat.value;level=lvl.value;query=search.value;results.replaceChildren();
+   const groups=groupPlayLessons(model.lessons,{category,level,query}),old=railCleanups.length;
+   if(!groups.length)empty(results,'Nenhuma aula encontrada. Experimente outro filtro.');
+   for(const group of groups)rail(results,group.category,group.lessons,lessonCard);
+   filterCleanups=railCleanups.slice(old);
+  }
   search.oninput=draw;cat.onchange=draw;lvl.onchange=draw;draw();
  }
  function openProgram(pr){
@@ -223,5 +275,5 @@ export async function playPage({db,run,el,btn,sec,user,coach}){
   for(const profile of profiles){const n=rows.filter(r=>r.athlete===profile.id).length;if(n){const r=box(p,'play-list-row');create('strong',profile.name,r);create('span',n+' sessões',r)}}
  }
  function render(){reset();menu();if(tab==='catalog')catalog();else if(tab==='progress')myProgress();else if(tab==='studio')studio();else if(tab==='access')accessPage().catch(e=>empty(root,e.message));else if(tab==='stats')stats().catch(e=>empty(root,e.message));}
- try{await refresh();if(root.isConnected)render()}catch(e){if(root.isConnected){heading('Gym Club Play','Não foi possível carregar as aulas.');action(root,'Tentar novamente',async()=>{await refresh();render()},'play-primary')}}
+ try{heading('Carregando Play…','Preparando suas aulas.');await Promise.all([refresh(),intro()]);if(root.isConnected)render()}catch(e){if(root.isConnected){reset();heading('Gym Club Play','Não foi possível carregar as aulas.');action(root,'Tentar novamente',async()=>{await refresh();render()},'play-primary')}}
 }
