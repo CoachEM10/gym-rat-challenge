@@ -1,6 +1,31 @@
 /* Gym Club Play — isolated, member-only guided sessions and coach content studio. */
 export const CATEGORIES=['Full Body','Em casa','Glúteos e pernas','Abdômen','Cardio','Mobilidade'];
 export const PLAY_INTRO_MS=1500;
+// A short original GC chord, kept off unless explicitly enabled on this device.
+export const PLAY_CUE_NOTES=Object.freeze([293.66,440,659.25]);
+export function playSoundEnabled(storage,id){
+ try{return storage?.getItem('gc-play-sound:'+id)==='1'}catch{return false}
+}
+export function setPlaySound(storage,id,enabled){
+ try{storage?.setItem('gc-play-sound:'+id,enabled?'1':'0')}catch{}
+}
+function soundStorage(){try{return globalThis.localStorage}catch{return null}}
+export async function playBrandCue(){
+ let audio;
+ try{
+  const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio||globalThis.navigator?.userActivation?.isActive===false)return;
+  audio=new Audio();await audio.resume();if(audio.state!=='running'){await audio.close();return}
+  const start=audio.currentTime;
+  const master=audio.createGain();master.gain.value=.16;master.connect(audio.destination);
+  PLAY_CUE_NOTES.forEach((hz,i)=>{
+   const tone=audio.createOscillator(),envelope=audio.createGain(),t=start+i*.085;
+   tone.type='triangle';tone.frequency.value=hz;tone.connect(envelope);envelope.connect(master);
+   envelope.gain.setValueAtTime(0,t);envelope.gain.linearRampToValueAtTime(.22,t+.04);
+   envelope.gain.exponentialRampToValueAtTime(.001,t+.48);tone.start(t);tone.stop(t+.49);
+  });
+  setTimeout(()=>{audio.close().catch(()=>{})},850);
+ }catch{if(audio)try{await audio.close()}catch{}}
+}
 export const normalizePlayText=s=>String(s??'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 export function groupPlayLessons(lessons,{category='Tudo',level='Todos',query=''}={}){
  const filter=normalizePlayText(query.trim());
@@ -41,6 +66,7 @@ const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Pau
 export async function playPage({db,run,el,btn,sec,user,coach}){
  const root=sec('');root.id='gc-play';root.replaceChildren();
  let tab='catalog',category='Tudo',level='Todos',query='',model=null,cleanup=()=>{},railCleanups=[];
+ let soundOn=playSoundEnabled(soundStorage(),user.id);
  const create=(tag,t,p=root,c)=>{const n=el(tag,t,p);if(c)n.className=c;return n};
  const action=(p,t,fn,c)=>{const b=btn(p,t,fn);if(c)b.className=c;return b};
  const box=(p,c='play-panel')=>create('div',null,p,c);
@@ -67,9 +93,16 @@ export async function playPage({db,run,el,btn,sec,user,coach}){
   for(const [k,label] of coach?[['catalog','Explorar'],['studio','Gerenciar'],['access','Acessos'],['stats','Progresso']]:[['catalog','Explorar'],['progress','Meu progresso']]){
    const b=action(nav,label,()=>{tab=k;render()},'play-tab');b.setAttribute('aria-pressed',String(tab===k));
   }
+  const soundButton=action(nav,'',()=>{
+   soundOn=!soundOn;setPlaySound(soundStorage(),user.id,soundOn);syncSound();
+   if(soundOn)void playBrandCue();
+  },'play-secondary play-sound');
+  const syncSound=()=>{soundButton.textContent=soundOn?'Som da abertura: ligado':'Som da abertura: desligado';soundButton.setAttribute('aria-pressed',String(soundOn))};
+  syncSound();
  }
  function intro(){
   if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
+  if(soundOn)void playBrandCue();
   return new Promise(resolve=>{
    const splash=box(root,'play-intro');splash.setAttribute('role','region');splash.setAttribute('aria-label','Abertura Gym Club Play');
    const stage=box(splash,'play-intro-stage'),mark=box(stage,'play-intro-mark');
@@ -133,10 +166,11 @@ export async function playPage({db,run,el,btn,sec,user,coach}){
   const i=program.lesson_ids.findIndex((id,j)=>lessonMap().get(id)?.published&&!keyset().has(progressKey(id,program.id,j+1)));if(i<0)return;
   const l=lessonMap().get(program.lesson_ids[i]),p=box(root,'play-continue');
   artwork(p,l.category,'play-continue-art').setAttribute('aria-hidden','true');const info=box(p,'play-continue-info');create('small','CONTINUE SEU PROGRAMA',info);create('strong',program.title,info);create('p','Próxima: '+l.title,info);
+  const completed=programProgress(program,lessonMap(),keyset()),bar=create('progress',null,info);bar.max=program.lesson_ids.length;bar.value=completed;bar.setAttribute('aria-label','Progresso do programa: '+completed+' de '+bar.max+' sessões');
   action(p,'Continuar',()=>openLesson(l,program,i+1),'play-primary');
  }
  function catalog(){
-  hero();continueCard();const programs=box(root,'play-programs-area');programCards(programs);
+  continueCard();hero();const programs=box(root,'play-programs-area');programCards(programs);
   const library=box(root,'play-library');library.id='play-library';create('h3','Todas as aulas',library);
   const filters=box(library,'play-filters');
   const search=input(filters,'Buscar aula',query,'search');search.placeholder='Buscar treino…';

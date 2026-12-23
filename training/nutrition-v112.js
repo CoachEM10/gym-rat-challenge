@@ -259,8 +259,26 @@ function foodRows(parent,el,items,{alternatives=false,nutrition=false,onSwap=nul
    }
  }
 }
+// Decorative illustrations only. Unknown or custom names have no photo.
+export function mealArtworkKind(name){
+ const n=String(name??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ if(/\b(cafe da manha|desjejum)\b/.test(n))return 'breakfast';
+ if(/\b(lanche da manha|colacao)\b/.test(n))return 'morning';
+ if(/\balmoco\b/.test(n))return 'lunch';
+ if(/\b(lanche da tarde|cafe da tarde)\b/.test(n))return 'afternoon';
+ if(/\b(jantar|janta)\b/.test(n))return 'dinner';
+ if(/\bceia\b/.test(n))return 'supper';
+ return '';
+}
 function mealHeader(parent,el,m){
- const head=el('div',null,parent);head.className='gc-meal-header';el('h4',m.name,head);
+ const head=el('div',null,parent);head.className='gc-meal-header';
+ const kind=mealArtworkKind(m.name);
+ if(kind){
+  const art=el('div',null,head);art.className='gc-meal-art';art.dataset.kind=kind;
+  const photo=el('span',null,art);photo.className='gc-meal-art-image';photo.setAttribute('aria-hidden','true');
+  const label=el('small','Foto ilustrativa',art);label.title='A foto não representa os alimentos ou quantidades deste plano.';
+ }
+ el('h4',m.name,head);
  if(m.time){const time=el('span',m.time,head);time.className='gc-meal-time'}
 }
 function mealDetails(parent,el,items){
