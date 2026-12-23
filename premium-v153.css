@@ -1,0 +1,88 @@
+/* Gym Club V153 — original Premium Experience visual layer.
+   Presentation only: no data, access, calculation or workout changes. */
+@media screen {
+html[data-gc-theme=light]{
+ --gc-premium-line:#ded5d4;--gc-premium-card:#fff;--gc-premium-soft:#f3ebeb;--gc-premium-shadow:0 3px 18px #401b2710;
+ --gc-premium-hero:linear-gradient(120deg,#492730 0%,#783f49 70%,#945862 100%);
+}
+html[data-gc-theme=dark]{
+ --gc-premium-line:#3d3036;--gc-premium-card:#151217;--gc-premium-soft:#22191e;--gc-premium-shadow:0 4px 20px #0005;
+ --gc-premium-hero:linear-gradient(120deg,#24151e 0%,#63333f 65%,#783f49 100%);
+}
+html[data-gc-theme] body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+html[data-gc-theme] :is(main,#app) :is(h1,h2,h3,h4){font-style:normal;letter-spacing:-.025em;line-height:1.23;text-wrap:pretty}
+html[data-gc-theme] :is(main,#app) :is(h2,h3,h4){font-weight:720}
+html[data-gc-theme] :is(main,#app) :is(p,small,label){line-height:1.5}
+html[data-gc-theme] :is(main,#app) :is(.hero,.gc .lead){
+ background:var(--gc-premium-hero)!important;color:#fff!important;border:1px solid #996571!important;
+ box-shadow:var(--gc-premium-shadow)!important;border-radius:18px!important;
+}
+html[data-gc-theme] :is(main,#app) .hero :is(h1,h2,h3,strong,p,small,span){color:#fff!important}
+html[data-gc-theme] :is(main,#app) .hero strong{font-style:normal;letter-spacing:-.03em}
+html[data-gc-theme] :is(main,#app) :is(.metric,.gc-compact-metric,.gc-coach-hub-card,.gym-notification-card,.gc-access-card){
+ border-radius:14px!important;border-color:var(--gc-premium-line)!important;box-shadow:var(--gc-premium-shadow)!important;
+}
+html[data-gc-theme] :is(main,#app) :is(.metrics,.actions,.gc-coach-hub-grid){gap:12px}
+html[data-gc-theme] :is(main,#app) :is(.metric,.gc-compact-metric) strong{font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+html[data-gc-theme] :is(main,#app) :is(button,a,summary,input,select,textarea):focus-visible{
+ outline:2px solid var(--gc-focus,#783f49)!important;outline-offset:3px;
+}
+html[data-gc-theme] :is(main,#app) :is(button,input,select,textarea){font-family:inherit}
+html[data-gc-theme] :is(main,#app) :is(.exercise-item,.exercise-collapse,.weekly-plan,.gc .previous-workout,.gc .live-set,.gc .session-clock,.gc .history-grid span){
+ border-color:var(--gc-premium-line)!important;border-radius:12px;
+}
+html[data-gc-theme] :is(main,#app) :is(.exercise-collapse>summary,.exercise-item>summary){font-weight:700}
+html[data-gc-theme] :is(main,#app) :is(.gc17-analysis,.gc-intel-chart,.gc-risk-legend,.gc-cycle-stats){
+ font-variant-numeric:tabular-nums;
+}
+html[data-gc-theme] :is(main,#app) :is(.gc-intel-chart, .gc-risk-legend){border-radius:12px}
+html[data-gc-theme] :is(main,#app) :is(.gc-intel-legend,.gc-risk-legend){gap:9px 14px}
+html[data-gc-theme] #main .gc1417-profile .gc1417-today{
+ background:var(--gc-premium-hero)!important;color:#fff!important;border-color:#996571!important;border-radius:16px!important;
+}
+html[data-gc-theme] #main .gc1417-profile .gc1417-today :is(small,h3,p){color:#fff!important}
+html[data-gc-theme] #main .gc1417-profile .gc1417-today-action{background:#e8d6b8!important;color:#271820!important;border-color:#e8d6b8!important}
+html[data-gc-theme] #main .gc1417-profile :is(.gc1417-today,.gc1417-action,.gc1417-fold){box-shadow:var(--gc-premium-shadow)!important;border-radius:14px!important}
+html[data-gc-theme] #main .gc1417-profile .gc1417-action:not(.gc1417-action-main){border-color:var(--gc-premium-line)!important}
+html[data-gc-theme] #main .gc-nutrition-root :is(.gc-meal-card,.gc-diet-board,.gc-meal-builder,.gc-meal-food-builder){
+ border-color:var(--gc-premium-line)!important;border-radius:16px!important;
+}
+html[data-gc-theme] #main .gc-nutrition-root :is(.gc-meal-card,.gc-diet-board){box-shadow:var(--gc-premium-shadow)!important}
+html[data-gc-theme] #main :is(.gc-meal-card,.gc-nutrition-root) .gc-meal-header{border-color:var(--gc-premium-line)!important;align-items:center}
+html[data-gc-theme] #main :is(.gc-meal-card,.gc-nutrition-root) .gc-meal-food-row{border-color:var(--gc-premium-line)!important}
+html[data-gc-theme] #main :is(.gc-meal-card,.gc-nutrition-root) .gc-meal-macro{border-radius:10px!important;border-color:var(--gc-premium-line)!important}
+html[data-gc-theme] #main #gc-play{background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-gc-theme] #gc-play .play-cinema-hero{border:1px solid #8b5762!important;box-shadow:var(--gc-premium-shadow)!important;border-radius:20px}
+html[data-gc-theme] #gc-play .play-continue{border:1px solid #a57683!important;border-radius:16px;background:var(--gc-premium-soft)!important}
+html[data-gc-theme] #gc-play .play-continue-info strong{font-size:clamp(16px,2vw,20px);font-weight:750}
+html[data-gc-theme] #gc-play .play-continue-info progress{height:8px;min-height:8px;margin:6px 0 0;accent-color:#a36679}
+html[data-gc-theme] #gc-play :is(.play-stream-card,.play-stream-program){border-color:var(--gc-premium-line)!important;border-radius:15px;background:var(--gc-premium-card)!important;box-shadow:var(--gc-premium-shadow)!important}
+html[data-gc-theme] #gc-play .play-tabs{padding-block:3px 8px;border-bottom:1px solid var(--gc-premium-line)}
+html[data-gc-theme] #gc-play .play-sound{margin-left:auto;font-size:12px;font-weight:650;padding-inline:10px;min-height:44px}
+html[data-gc-theme] #gc-play .play-sound[aria-pressed=true]{background:var(--gc-premium-soft)!important;color:var(--gc-text)!important;border-color:var(--gc-focus)!important}
+html[data-gc-theme] #gc-play .play-rail{padding-bottom:14px}
+html[data-gc-theme] #gc-play :is(.play-programs-area,.play-library){margin-top:23px}
+html[data-gc-theme] #gc-play :is(.play-rail-title,.play-library>h3){font-size:19px;letter-spacing:-.02em}
+html[data-gc-theme] #gc-play .play-art{filter:saturate(.9)}
+html[data-gc-theme] #gc-play .play-program-cover{position:relative}
+html[data-gc-theme] #gc-play .play-program-cover:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#100d105c,transparent 45%)}
+html[data-gc-theme] #gc-play .play-program-cover>*{position:relative;z-index:1}
+@media(min-width:851px){
+ html[data-gc-theme] body:has(>aside>#nav) #nav button{border-radius:9px}
+ html[data-gc-theme] body:has(>aside>#nav) #nav button.active{box-shadow:0 2px 8px #51232e28}
+ html[data-gc-theme] body:has(>aside>#nav) #nav button svg{stroke-width:1.7}
+}
+@media(max-width:540px){
+ html[data-gc-theme] :is(main,#app) :is(.metrics,.actions,.gc-coach-hub-grid){gap:8px}
+ html[data-gc-theme] #gc-play .play-sound{margin-left:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-gc-theme] #main>section{animation:gc-premium-enter .18s ease-out both}
+ html[data-gc-theme] #gc-play :is(.play-continue,.play-hero){animation:gc-premium-enter .24s ease-out both}
+ html[data-gc-theme] :is(main,#app) :is(.gc-coach-hub-card,.gc1417-action,.gc-compact-metric){transition:border-color .16s ease,box-shadow .16s ease}
+ @keyframes gc-premium-enter{from{opacity:.72;transform:translateY(3px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-gc-theme] #main>section,html[data-gc-theme] #gc-play :is(.play-continue,.play-hero){animation:none!important}
+}
+}
