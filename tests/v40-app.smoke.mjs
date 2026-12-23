@@ -89,7 +89,10 @@ try{browser=await chromium.launch({headless:true});
   const page=await browser.newPage({viewport:{width:393,height:852},serviceWorkers:'block'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',async route=>{const url=route.request().url();if(url.startsWith('https://esm.sh/@supabase/supabase-js@2'))return route.fulfill({contentType:'text/javascript',body:mock});if(url.startsWith(origin+'/'))return route.continue();return route.abort();});
   await page.goto(origin+'/training/?role=student&play=1');await page.waitForFunction(()=>document.documentElement.dataset.gcCentralReady==='true');
-  await page.locator('#nav button[data-tab="Play"]').click();await page.locator('#gc-play').getByRole('heading',{name:'Gym Club Play',exact:true}).waitFor();
+  await page.locator('#nav button[data-tab="Play"]').click();await page.locator('#gc-play .play-intro').waitFor();await page.getByRole('button',{name:'Pular abertura',exact:true}).click();await page.locator('#gc-play').getByRole('heading',{name:'Gym Club Play',exact:true}).waitFor();
+  assert.equal(await page.locator('#gc-play .play-intro').count(),0);assert.ok(await page.locator('#gc-play .play-cinema-hero').isVisible());assert.ok(await page.locator('.play-rail[aria-label="Full Body"]').isVisible());assert.equal(await page.locator('.play-stream-card').count(),1);
+  assert.ok(await page.locator('.play-art').first().evaluate(e=>getComputedStyle(e,'::before').backgroundImage.startsWith('url(')));
+  await page.getByRole('searchbox',{name:'Buscar aula'}).fill('sem resultado');assert.equal(await page.locator('.play-stream-card').count(),0);await page.getByRole('searchbox',{name:'Buscar aula'}).fill('sintetica');assert.equal(await page.locator('.play-stream-card').count(),1);await page.getByRole('searchbox',{name:'Buscar aula'}).fill('');
   assert.ok(await page.locator('#gc-play').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
   await page.getByRole('button',{name:'Ver programa',exact:true}).click();await page.getByRole('button',{name:'Abrir',exact:true}).click();
   await page.getByRole('button',{name:'Iniciar',exact:true}).click();await page.getByRole('button',{name:'Pausar',exact:true}).click();
@@ -97,6 +100,17 @@ try{browser=await chromium.launch({headless:true});
   await page.getByRole('heading',{name:'Aula concluída!',exact:true}).waitFor();assert.equal(await page.evaluate(()=>window.playProgress.length),1);
   await page.getByRole('button',{name:'Voltar ao programa',exact:true}).click();await page.getByText('1 de 1 sessões concluídas',{exact:true}).waitFor();assert.deepEqual(errors,[]);await page.close();
   console.log('PASS Gym Club Play mobile navigation and guided session completion');
+ }
+ // Play trainer landing also honors reduced motion and retains content management.
+ {
+  const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce',serviceWorkers:'block'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',async route=>{const url=route.request().url();if(url.startsWith('https://esm.sh/@supabase/supabase-js@2'))return route.fulfill({contentType:'text/javascript',body:mock});if(url.startsWith(origin+'/'))return route.continue();return route.abort();});
+  await page.goto(origin+'/training/?role=coach&play=1');await page.waitForFunction(()=>document.documentElement.dataset.gcCentralReady==='true');
+  await page.locator('#nav button[data-tab="Play"]').click();await page.locator('#gc-play').getByRole('heading',{name:'Gym Club Play',exact:true}).waitFor();
+  assert.equal(await page.locator('#gc-play .play-intro').count(),0);assert.ok(await page.locator('.play-rail[aria-label="Programas de treinamento"]').isVisible());
+  await page.getByRole('button',{name:'Gerenciar',exact:true}).click();await page.getByRole('heading',{name:'Estúdio Gym Club Play',exact:true}).waitFor();
+  assert.ok(await page.getByRole('button',{name:'+ Nova aula',exact:true}).isVisible());assert.deepEqual(errors,[]);await page.close();
+  console.log('PASS Gym Club Play trainer cinema landing and studio');
  }
  // Professional navigation and feedback use isolated synthetic records only.
   {
