@@ -1,8 +1,18 @@
-const CACHE='gym-club-offline-2500';
+const CACHE='gym-club-offline-15400';
+// Prepared packs are managed by the student's explicit offline download flow.
+// They must survive service worker updates; only superseded shell caches are pruned.
+const PACK_CACHE='gym-club-offline-1410';
+const DIET_CACHE='gym-club-diet-v25';
+async function readOfflineAsset(path){
+ for(const cacheName of [CACHE,PACK_CACHE,DIET_CACHE]){
+  try{const response=await caches.match(path,{cacheName});if(response)return response}catch{}
+ }
+ return undefined;
+}
 const FILES=['/offline-workout.html','/training/offline-screen-v14.js?v=1410','/training/offline-pack-v14.js?v=1410','/training/offline-v12.js?v=1200','/training/series-v12.js?v=1200','/offline-diet.html','/training/nutrition-offline-v15.js?v=2500','/training/nutrition-ui-v15.js?v=2500'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{await self.clients.claim();for(const k of await caches.keys())if(k.startsWith('gym-club-offline-')&&k!==CACHE)await caches.delete(k)})()));
-self.addEventListener('fetch',event=>{const u=new URL(event.request.url);if(event.request.method!=='GET'||u.origin!==self.location.origin)return;const p=u.pathname+u.search;if(FILES.includes(p)){event.respondWith(caches.open(CACHE).then(async c=>await c.match(p)||fetch(event.request)));return}if(event.request.mode==='navigate')event.respondWith(fetch(event.request).catch(async()=>await caches.match(u.pathname==='/offline-diet.html'?'/offline-diet.html':'/offline-workout.html')||new Response('Conecte-se para preparar o treino offline.',{headers:{'Content-Type':'text/plain; charset=utf-8'}})));});
+self.addEventListener('activate',event=>event.waitUntil((async()=>{await self.clients.claim();for(const k of await caches.keys())if(k.startsWith('gym-club-offline-')&&k!==CACHE&&k!==PACK_CACHE)await caches.delete(k)})()));
+self.addEventListener('fetch',event=>{const u=new URL(event.request.url);if(event.request.method!=='GET'||u.origin!==self.location.origin)return;const p=u.pathname+u.search;if(FILES.includes(p)){event.respondWith(readOfflineAsset(p).then(hit=>hit||fetch(event.request)));return}if(event.request.mode==='navigate')event.respondWith(fetch(event.request).catch(async()=>await readOfflineAsset(u.pathname==='/offline-diet.html'?'/offline-diet.html':'/offline-workout.html')||new Response('Conecte-se para preparar o treino offline.',{headers:{'Content-Type':'text/plain; charset=utf-8'}})));});
 self.addEventListener('push',event=>{
  let payload={};try{payload=event.data?.json()||{}}catch{}
  const title=String(payload.title||'Gym Club').slice(0,100);
