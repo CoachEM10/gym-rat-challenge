@@ -63,7 +63,7 @@ const accessText=x=>x==='play'?'Play Premium':'Incluído na conta';
 const lessonLabel=l=>l.video_kind==='none'?'Treino guiado':l.video_kind==='exercise'?'Treino + demonstração':'Videoaula';
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
 
-export async function playPage({db,run,el,btn,sec,user,coach}){
+export async function playPage({db,run,el,btn,sec,user,coach,initialExercise=null}){
  const root=sec('');root.id='gc-play';root.replaceChildren();
  let tab='catalog',category='Tudo',level='Todos',query='',model=null,cleanup=()=>{},railCleanups=[];
  let soundOn=playSoundEnabled(soundStorage(),user.id);
@@ -309,5 +309,5 @@ export async function playPage({db,run,el,btn,sec,user,coach}){
   for(const profile of profiles){const n=rows.filter(r=>r.athlete===profile.id).length;if(n){const r=box(p,'play-list-row');create('strong',profile.name,r);create('span',n+' sessões',r)}}
  }
  function render(){reset();menu();if(tab==='catalog')catalog();else if(tab==='progress')myProgress();else if(tab==='studio')studio();else if(tab==='access')accessPage().catch(e=>empty(root,e.message));else if(tab==='stats')stats().catch(e=>empty(root,e.message));}
- try{heading('Carregando Play…','Preparando suas aulas.');await Promise.all([refresh(),intro()]);if(root.isConnected)render()}catch(e){if(root.isConnected){reset();heading('Gym Club Play','Não foi possível carregar as aulas.');action(root,'Tentar novamente',async()=>{await refresh();render()},'play-primary')}}
+ try{heading('Carregando Play…','Preparando suas aulas.');await Promise.all([refresh(),intro()]);if(root.isConnected){if(coach&&initialExercise?.video_path&&initialExercise?.name){tab='studio';await editLesson({title:initialExercise.name,equipment:initialExercise.equipment||'',video_kind:'exercise',video_ref:initialExercise.video_path,published:false})}else render()}}catch(e){if(root.isConnected){reset();heading('Gym Club Play','Não foi possível carregar as aulas.');action(root,'Tentar novamente',async()=>{await refresh();render()},'play-primary')}}
 }

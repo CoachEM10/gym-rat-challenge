@@ -1,0 +1,47 @@
+/* Original GC catalogue; inherits the premium light/dark theme. */
+.gc155-library{min-width:0;--gc155-line:var(--gc-premium-line,var(--line,#76515a));--gc155-panel:var(--gc-premium-card,var(--gc-card,#191519));--gc155-soft:var(--gc-premium-soft,#2d2028)}
+.gc155-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.gc155-metric{min-width:0;padding:13px;border:1px solid var(--gc155-line);border-radius:12px;background:var(--gc155-panel)}
+.gc155-metric strong{display:block;font-size:clamp(1.4rem,3vw,2rem);font-variant-numeric:tabular-nums;line-height:1.18;color:var(--gc-text,inherit)}
+.gc155-metric span{display:block;font-size:.82rem;line-height:1.4;margin-top:6px;color:var(--gc-text,inherit);overflow-wrap:anywhere}
+.gc155-filter-box{display:grid;gap:8px;margin:12px 0}
+.gc155-filter-box .exercise-search{margin:0}
+.gc155-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gc155-filters>div{min-width:0}
+.gc155-filters label{display:block;font-size:.86rem;font-weight:650}
+.gc155-filters select{min-height:44px;width:100%;margin:4px 0 0}
+.gc155-clear{justify-self:start;min-height:40px;margin:0}
+.gc155-results{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:15px 0 10px}
+.gc155-results strong{font-size:.95rem}
+.gc155-results small{font-size:.83rem}
+.gc155-results button{margin-left:auto}
+.gc155-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.gc155-exercise.exercise-item{min-width:0;margin:0!important;padding:0!important;border:1px solid var(--gc155-line)!important;border-radius:13px!important;background:var(--gc155-panel)!important;overflow:hidden}
+.gc155-exercise.exercise-item>summary.gc155-summary{position:relative;display:grid;gap:9px;padding:13px 33px 13px 13px!important;min-height:104px;list-style:none}
+.gc155-exercise.exercise-item>summary.gc155-summary::after{position:absolute;right:14px;top:14px}
+.gc155-copy{min-width:0;display:grid;gap:3px}
+.gc155-copy strong{font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
+.gc155-copy small{font-size:.83rem;font-weight:500;overflow-wrap:anywhere}
+.gc155-badges{display:flex;gap:5px;flex-wrap:wrap}
+.gc155-pill{display:inline-flex;align-items:center;max-width:100%;padding:4px 7px;border-radius:7px;border:1px solid var(--gc155-line);font-size:.75rem;font-weight:650;line-height:1.25;background:var(--gc155-soft);color:var(--gc-text,inherit)}
+.gc155-pill.gc155-ready{background:#e3f1e7;color:#24543a;border-color:#bdd6c4}
+html[data-gc-theme=dark] .gc155-pill.gc155-ready{background:#18372a;color:#b9e6c7;border-color:#416d50}
+.gc155-body{padding:0 13px 13px;border-top:1px solid var(--gc155-line)}
+.gc155-preview{margin:12px 0;min-width:0}
+.gc155-preview img{display:block;max-width:100%;max-height:260px;border-radius:10px;object-fit:contain;margin:auto}
+.gc155-body video{max-height:360px;width:100%;border-radius:10px}
+.gc155-instructions{font-size:.91rem;line-height:1.5;overflow-wrap:anywhere;white-space:pre-line}
+.gc155-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.gc155-buttons button,.gc155-edit button{min-height:44px;white-space:normal;font-size:.9rem}
+.gc155-edit{padding:10px!important;border:1px solid var(--gc155-line)!important;border-radius:10px;margin:10px 0 0!important}
+.gc155-edit>summary{font-weight:650}
+.gc155-edit-part{display:grid;gap:6px;margin-top:10px}
+.gc155-edit-part+ .gc155-edit-part{padding-top:12px;border-top:1px solid var(--gc155-line)}
+.gc155-edit-part label{font-size:.82rem}
+.gc155-edit-part input[type=file]{font-size:.82rem;max-width:100%;min-width:0}
+.gc155-library .gc155-primary{background:#783f49!important;color:#fff!important;border-color:#a75e70!important}
+.gc155-more{display:block;width:min(100%,320px);margin:15px auto 0!important;min-height:44px}
+.gc155-more[hidden],.gc155-library [hidden]{display:none!important}
+.gc155-empty{grid-column:1/-1;text-align:center;padding:22px 8px}
+@media(max-width:680px){.gc155-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.gc155-filters{grid-template-columns:1fr 1fr}.gc155-filters>div:last-child{grid-column:1/-1}.gc155-grid{grid-template-columns:minmax(0,1fr)}.gc155-results strong{flex-basis:100%}.gc155-metric{padding:10px}}
+@media print{.gc155-filter-box,.gc155-more,.gc155-edit,.gc155-buttons{display:none!important}}
