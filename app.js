@@ -1,5 +1,6 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {URL,KEY} from './config.js';
+import {readSessionUser,singleFlight,SessionUnavailableError} from './stability-v154.js?v=15401';
 // Capture the callback before Supabase consumes the URL fragment.
 const gcAuthHash=new URLSearchParams(location.hash.slice(1));
 const gcAuthQuery=new URLSearchParams(location.search);
@@ -69,7 +70,7 @@ async function gcRecoveryScreen(){
  });
  btn(s,'Solicitar novo link',async()=>{const {error}=await db.auth.signOut({scope:'local'});if(error)throw Error('Não foi possível encerrar a sessão. Tente novamente.');await gcRequestRecovery(session.user.email||'')});
 }
-async function start(){delete root.dataset.gcReady;document.body.classList.remove('gym-recovery-mode');document.body.classList.remove('club-central-mode','club-challenge-mode');root.replaceChildren();profile=null;user=(await db.auth.getSession()).data.session?.user;if(!user){let s=section('Acesso individual'),e=field(s,'email','E-mail'),p=field(s,'password','Senha');btn(s,'Entrar',async()=>{await run(db.auth.signInWithPassword({email:e.value,password:p.value}));await start()});btn(s,'Esqueci minha senha',()=>gcRequestRecovery(e.value.trim()));return}profile=await run(db.from('profiles').select('*').eq('id',user.id).maybeSingle());if(!profile){el('p','Aguardando cadastro pelo treinador.');btn(root,'Sair',async()=>{await db.auth.signOut();start()});return}await home()}
+async function start(){delete root.dataset.gcReady;document.body.classList.remove('gym-recovery-mode');document.body.classList.remove('club-central-mode','club-challenge-mode');root.replaceChildren();profile=null;user=await readSessionUser(db.auth);if(!user){let s=section('Acesso individual'),e=field(s,'email','E-mail'),p=field(s,'password','Senha');e.autocomplete='username';p.autocomplete='current-password';e.required=p.required=true;const enter=btn(s,'Entrar',async()=>{if(!e.value.trim()||!p.value)throw Error('Informe o e-mail e a senha.');if(!e.checkValidity())throw Error('Informe um e-mail válido.');await run(db.auth.signInWithPassword({email:e.value.trim(),password:p.value}));await start()});for(const input of [e,p])input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&!enter.disabled){event.preventDefault();enter.click()}});btn(s,'Esqueci minha senha',()=>gcRequestRecovery(e.value.trim()));return}profile=await run(db.from('profiles').select('*').eq('id',user.id).maybeSingle());if(!profile){el('p','Aguardando cadastro pelo treinador.');btn(root,'Sair',async()=>{await db.auth.signOut();start()});return}await home()}
 let gymHomeLoading = false;
 
 async function home(){
@@ -5864,9 +5865,18 @@ premium = async function(season){
 
   };
 
-  start().catch(error=>{
-    el('p',error.message);root.dataset.gcReady='error';
+  const loadAccess=start;
+  start=singleFlight(async()=>{
+    try{await loadAccess()}catch(error){
+      // Preserve the existing auth session on transient profile/startup failures.
+      user=null;profile=null;root.replaceChildren();
+      document.body.classList.remove('club-central-mode','club-challenge-mode','gym-recovery-mode');
+      const panel=section('Não foi possível abrir o Gym Club');
+      const message=el('p',error instanceof SessionUnavailableError?error.message:'Confira sua conexão e tente novamente para carregar seu acesso.',panel);message.setAttribute('role','status');
+      btn(panel,'Tentar novamente',start);root.dataset.gcReady='error';
+    }
   });
+  start();
 
 })();
 // GYM RAT V5.1 - CENTRAL DE APROVACAO
@@ -6524,7 +6534,7 @@ premium = async function(season){
    const removeReadyListener=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener('message',onCentralReady);removeReadyListener.disconnect()}});
    removeReadyListener.observe(root,{childList:true});
    const toggle=active=>{document.body.classList.toggle('club-central-mode',active);document.body.classList.toggle('club-challenge-mode',!active);for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none';if(active)fitFrame()};
-   training.onclick=()=>{const cycleLink=new URLSearchParams(location.search).get('acompanhamento')==='1';history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=2510&desktop=14000&mode='+(profile.coach?'coach':'athlete')+(cycleLink?'&view=checkin':'');toggle(true)};
+   training.onclick=()=>{const cycleLink=new URLSearchParams(location.search).get('acompanhamento')==='1';history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=2511&desktop=14000&mode='+(profile.coach?'coach':'athlete')+(cycleLink?'&view=checkin':'');toggle(true)};
    challenge.onclick=async()=>{
      if(document.body.classList.contains('club-challenge-mode'))return;
      history.replaceState(null,'','/?module=challenge');
