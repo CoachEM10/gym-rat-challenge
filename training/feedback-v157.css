@@ -1,0 +1,19 @@
+/* V157 — feedback assistant, integrated into the current conversation. */
+.gc157-assistant{border:1px solid var(--gc-border,#a2868b);border-radius:12px;padding:12px;margin:10px 0;min-width:0}
+.gc157-assistant>button{margin:0 6px 6px 0;white-space:normal}
+.gc157-assistant p,.gc157-assistant small{line-height:1.45;color:inherit}
+.gc157-evidence{border:1px solid var(--gc-border,#a2868b);padding:10px;border-radius:10px;margin:8px 0;min-width:0}
+.gc157-report-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.gc157-report-head small{font-size:.82rem}
+.gc157-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}
+.gc157-metrics>div{border:1px solid var(--gc-border,#a2868b);border-radius:9px;padding:8px;display:grid;gap:3px;min-width:0;background:var(--gc-card,transparent)}
+.gc157-metrics strong{font-size:1.3rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.gc157-metrics small{font-size:.76rem;line-height:1.3;overflow-wrap:anywhere}
+.gc157-evidence details{margin:8px 0;padding:7px 0;border-top:1px solid var(--gc-border,#a2868b)}
+.gc157-evidence details summary{font-weight:650;cursor:pointer}
+.gc157-evidence details p,.gc157-evidence details small{margin:6px 0}
+.gc157-warning{border-left:3px solid #c18b58;padding:8px;margin:7px 0}
+.gc157-review{display:flex;gap:8px;align-items:flex-start;padding:10px;border:1px solid var(--gc-border,#a2868b);border-radius:10px;margin:8px 0;line-height:1.4}
+.gc157-review input[type=checkbox]{width:18px;height:18px;flex:none;margin:1px 0}
+.gc157-assistant [hidden],.gc-feedback-compose .gc157-review[hidden]{display:none!important}
+@media(max-width:700px){.gc157-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.gc157-assistant{padding:10px}}

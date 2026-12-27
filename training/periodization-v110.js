@@ -1,4 +1,5 @@
-import {prepareFeedback,renderMediaComposer,renderMediaMessage} from './gc-upgrades-v150.js?v=15000';
+import {renderMediaComposer,renderMediaMessage} from './gc-upgrades-v150.js?v=15000';
+import {fetchFeedbackReport,feedbackMessage,feedbackKinds,validateFeedbackReview,renderFeedbackEvidence} from './feedback-v157.js?v=15700';
 /* Gym Club Professional — calendar and local prescription drafts */
 export const clubToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 export const statusOf=(p,t=clubToday())=>p.starts>t?'Programado':p.ends<t?'Encerrado':'Ativo';
@@ -44,8 +45,35 @@ export async function messagesPage({db,run,el,btn,sel,sec,user,coach,people,sele
    const signature=JSON.stringify(rows);if(signature!==last){last=signature;list.replaceChildren();if(!rows.length)el('p','Nenhuma mensagem ainda.',list);for(const r of rows.slice().reverse()){const bubble=el('div',null,list);bubble.className='gc-msg-bubble'+(r.sender===user.id?' gc-msg-mine':'');el('small',(r.sender===user.id?'Você':r.sender===id?'Aluno':'Treinador')+' · '+new Date(r.created_at).toLocaleString('pt-BR'),bubble);renderMediaMessage(bubble,{db,run,el,btn,body:r.body,athlete:id})}list.scrollTop=list.scrollHeight}
    status.textContent='Conversa atualizada';
   }catch{if(active())status.textContent='Conexão indisponível. Tentaremos atualizar novamente.'}finally{busy=false;if(again&&active()){again=false;refresh()}}}
-  let generated=false;if(coach)btn(compose,'Preparar feedback com meus registros',async()=>{if(input.value.trim()&&!confirm('Substituir o texto atual pelo rascunho dos registros?'))return;const period=type.value==='fortnightly'?15:7;if(!type.value)type.value='weekly';const draft=await prepareFeedback({db,run,id,name:people.find(x=>x.id===id)?.name||'',period});if(!active())return;input.value=draft;generated=true;status.textContent='Rascunho preparado. Revise e complete os campos antes de enviar.'});let sending=false;const send=btn(compose,'Enviar',async()=>{if(sending||!active())return;const message=input.value.trim();if(!message)throw Error('Escreva uma mensagem.');if(generated&&/\[(?:revisar|conversar com o aluno|definir após revisão)\]/.test(message))throw Error('Complete os campos do rascunho antes de enviar.');const kind=type?kinds[type.value]:null;const body=kind?kind[0]+'\n\n'+message:message;if(body.length>2000)throw Error('O texto completo deve ter até 2.000 caracteres.');sending=true;try{await run(db.from('gc_messages').insert({athlete:id,body}));if(active()&&input.value.trim()===message){input.value='';generated=false}await refresh()}finally{sending=false}});
- if(type){type.onchange=()=>{const kind=kinds[type.value];input.placeholder=kind?kind[1]:'Escreva sua mensagem';input.maxLength=kind?2000-kind[0].length-2:2000;send.textContent=noticeKinds[type.value]?'Enviar aviso':kind?'Enviar feedback':'Enviar';};if(id===selected&&['weekly','fortnightly'].includes(initialFeedback)){type.value=initialFeedback;type.onchange();initialFeedback=null;}}
+  // A draft is tied to the selected athlete and its type. No background sending.
+  let generated=false,generatedKind=null,review=null,assistant=null,evidence=null,assistantStatus=null,discard=null,reviewBox=null;
+  const resetAssistant=()=>{generated=false;generatedKind=null;if(review)review.checked=false;if(reviewBox)reviewBox.hidden=true;if(discard)discard.hidden=true;if(evidence){evidence.hidden=true;evidence.replaceChildren()}if(assistantStatus)assistantStatus.textContent='';};
+  if(coach){
+   assistant=el('div',null,compose);assistant.className='gc157-assistant';el('strong','Assistente de feedback',assistant);el('small','Relatório individual a partir dos registros do aluno. Sem envio automático.',assistant);
+   btn(assistant,'Preparar feedback com meus registros',async()=>{
+    if(!active()||!people.some(x=>x.id===id))return;
+    if(input.value.trim()&&!confirm('Substituir o texto atual pelo rascunho dos registros?'))return;
+    if(!type.value){type.value='weekly';type.onchange?.()}
+    const requestedKind=type.value,original=input.value;
+    if(!feedbackKinds.includes(requestedKind))throw Error('Selecione feedback semanal, quinzenal ou de troca de treino.');
+    assistantStatus.textContent='Consultando dados do aluno…';
+    try{
+     const report=await fetchFeedbackReport({db,coach,athlete:id,name:people.find(x=>x.id===id)?.name||'',kind:requestedKind});
+     if(!active())return;
+     if(type.value!==requestedKind||input.value!==original){assistantStatus.textContent='A mensagem ou o tipo mudou durante a consulta. Prepare novamente.';return;}
+     input.value=feedbackMessage(report);renderFeedbackEvidence(evidence,{el,report});evidence.hidden=false;
+     generated=true;generatedKind=requestedKind;review.checked=false;reviewBox.hidden=false;discard.hidden=false;
+     assistantStatus.textContent='Rascunho preparado. Revise e complete os campos antes de enviar.';
+    }catch(e){if(active())assistantStatus.textContent='Não foi possível preparar o relatório. Tente novamente.';throw e}
+   });
+   discard=btn(assistant,'Descartar rascunho',()=>{if(input.value.trim()&&!confirm('Descartar o texto atual?'))return;input.value='';resetAssistant()});discard.hidden=true;
+   assistantStatus=el('p','',assistant);assistantStatus.setAttribute('role','status');evidence=el('div',null,assistant);evidence.hidden=true;
+   compose.insertBefore(assistant,input);
+   reviewBox=el('label',null,compose);reviewBox.className='gc157-review';reviewBox.hidden=true;review=el('input',null,reviewBox);review.type='checkbox';review.setAttribute('aria-label','Revisei e personalizei o feedback');reviewBox.append('Revisei os dados e personalizei o texto para este aluno.');
+   input.addEventListener('input',()=>{if(generated)review.checked=false});
+  }
+  let sending=false;const send=btn(compose,'Enviar',async()=>{if(sending||!active())return;const message=input.value.trim();if(!message)throw Error('Escreva uma mensagem.');validateFeedbackReview({generated,kind:type?.value,generatedKind,approved:review?.checked,message});const kind=type?kinds[type.value]:null;const body=kind?kind[0]+'\n\n'+message:message;if(body.length>2000)throw Error('O texto completo deve ter até 2.000 caracteres.');sending=true;try{await run(db.from('gc_messages').insert({athlete:id,body}));if(active()&&input.value.trim()===message){input.value='';resetAssistant()}await refresh()}finally{sending=false}});
+ if(type){type.onchange=()=>{if(generated&&review)review.checked=false;const kind=kinds[type.value];input.placeholder=kind?kind[1]:'Escreva sua mensagem';input.maxLength=kind?2000-kind[0].length-2:2000;send.textContent=noticeKinds[type.value]?'Enviar aviso':kind?'Enviar feedback':'Enviar';};if(id===selected&&feedbackKinds.includes(initialFeedback)){type.value=initialFeedback;type.onchange();initialFeedback=null;}}
   renderMediaComposer(compose,{db,run,el,btn,athlete:id,active,refresh});btn(area,'Atualizar mensagens',refresh);
   channel=db.channel('gc-msg-'+crypto.randomUUID()).on('postgres_changes',{event:'INSERT',schema:'public',table:'gc_messages',filter:'athlete=eq.'+id},refresh).subscribe();
   poll=setInterval(refresh,12000);await refresh();
