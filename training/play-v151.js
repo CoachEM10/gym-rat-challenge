@@ -1,30 +1,30 @@
 /* Gym Club Play — isolated, member-only guided sessions and coach content studio. */
 export const CATEGORIES=['Full Body','Em casa','Glúteos e pernas','Abdômen','Cardio','Mobilidade'];
 export const PLAY_INTRO_MS=1500;
-// A short original GC chord, kept off unless explicitly enabled on this device.
-export const PLAY_CUE_NOTES=Object.freeze([293.66,440,659.25]);
+export const PLAY_VOICE_MAX_MS=8000;
+export const PLAY_VOICE_URL='/training/play-intro-v1571.mp3?v=15710';
+export const PLAY_VOICE_TEXT='Vamos lá, meus atletas. Disciplina constrói lendas.';
 export function playSoundEnabled(storage,id){
- try{return storage?.getItem('gc-play-sound:'+id)==='1'}catch{return false}
+ // Keep an explicit mute; the newly added voice defaults to on for a Play visit.
+ try{return !!storage&&storage.getItem('gc-play-sound:'+id)!=='0'}catch{return false}
 }
 export function setPlaySound(storage,id,enabled){
  try{storage?.setItem('gc-play-sound:'+id,enabled?'1':'0')}catch{}
 }
 function soundStorage(){try{return globalThis.localStorage}catch{return null}}
-export async function playBrandCue(){
- let audio;
+// Call play() directly from the user action where possible. No delayed retry loop.
+export function playBrandCue({onEnded=()=>{},onBlocked=()=>{},AudioCtor=globalThis.Audio}={}){
+ let audio=null,stopped=false;
+ const stop=()=>{if(stopped)return;stopped=true;try{if(audio){audio.removeEventListener('ended',ended);audio.removeEventListener('error',blocked);audio.pause();audio.currentTime=0;audio.removeAttribute?.('src');audio.load?.()}}catch{}};
+ const ended=()=>{if(stopped)return;stop();onEnded()};
+ const blocked=()=>{if(stopped)return;stop();onBlocked()};
+ if(typeof AudioCtor!=='function'){queueMicrotask(blocked);return {stop}}
  try{
-  const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio||globalThis.navigator?.userActivation?.isActive===false)return;
-  audio=new Audio();await audio.resume();if(audio.state!=='running'){await audio.close();return}
-  const start=audio.currentTime;
-  const master=audio.createGain();master.gain.value=.16;master.connect(audio.destination);
-  PLAY_CUE_NOTES.forEach((hz,i)=>{
-   const tone=audio.createOscillator(),envelope=audio.createGain(),t=start+i*.085;
-   tone.type='triangle';tone.frequency.value=hz;tone.connect(envelope);envelope.connect(master);
-   envelope.gain.setValueAtTime(0,t);envelope.gain.linearRampToValueAtTime(.22,t+.04);
-   envelope.gain.exponentialRampToValueAtTime(.001,t+.48);tone.start(t);tone.stop(t+.49);
-  });
-  setTimeout(()=>{audio.close().catch(()=>{})},850);
- }catch{if(audio)try{await audio.close()}catch{}}
+  audio=new AudioCtor(PLAY_VOICE_URL);audio.preload='auto';audio.volume=.78;
+  audio.addEventListener('ended',ended,{once:true});audio.addEventListener('error',blocked,{once:true});
+  const result=audio.play();if(result&&typeof result.catch==='function')result.catch(blocked);
+ }catch{queueMicrotask(blocked)}
+ return {stop};
 }
 export const normalizePlayText=s=>String(s??'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 export function groupPlayLessons(lessons,{category='Tudo',level='Todos',query=''}={}){
@@ -66,7 +66,15 @@ const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Pau
 export async function playPage({db,run,el,btn,sec,user,coach,initialExercise=null}){
  const root=sec('');root.id='gc-play';root.replaceChildren();
  let tab='catalog',category='Tudo',level='Todos',query='',model=null,cleanup=()=>{},railCleanups=[];
- let soundOn=playSoundEnabled(soundStorage(),user.id);
+ let soundOn=playSoundEnabled(soundStorage(),user.id),voice=null,voiceObserver=null,voiceDeadline=null;
+ function stopVoice(){const previous=voice;voice=null;clearTimeout(voiceDeadline);voiceDeadline=null;voiceObserver?.disconnect();voiceObserver=null;previous?.stop()}
+ function startVoice(onEnded=()=>{},onBlocked=()=>{}){
+  stopVoice();const finish=(fn)=>{if(voice!==handle)return;stopVoice();fn()};
+  const handle=playBrandCue({onEnded:()=>finish(onEnded),onBlocked:()=>finish(onBlocked)});voice=handle;
+  voiceDeadline=setTimeout(()=>finish(onEnded),PLAY_VOICE_MAX_MS);
+  if(typeof MutationObserver==='function'&&document.body){voiceObserver=new MutationObserver(()=>{if(!root.isConnected)stopVoice()});voiceObserver.observe(document.body,{childList:true,subtree:true})}
+  return handle;
+ }
  const create=(tag,t,p=root,c)=>{const n=el(tag,t,p);if(c)n.className=c;return n};
  const action=(p,t,fn,c)=>{const b=btn(p,t,fn);if(c)b.className=c;return b};
  const box=(p,c='play-panel')=>create('div',null,p,c);
@@ -86,7 +94,7 @@ export async function playPage({db,run,el,btn,sec,user,coach,initialExercise=nul
   ]);
   model={lessons,programs,progress};return model;
  }
- function reset(){cleanup();cleanup=()=>{};railCleanups.forEach(fn=>fn());railCleanups=[];root.replaceChildren()}
+ function reset(){stopVoice();cleanup();cleanup=()=>{};railCleanups.forEach(fn=>fn());railCleanups=[];root.replaceChildren()}
  function heading(label,sub){const p=box(root,'play-heading');create('h2',label,p);if(sub)create('p',sub,p);return p}
  function menu(){
   const nav=box(root,'play-tabs');
@@ -95,24 +103,37 @@ export async function playPage({db,run,el,btn,sec,user,coach,initialExercise=nul
   }
   const soundButton=action(nav,'',()=>{
    soundOn=!soundOn;setPlaySound(soundStorage(),user.id,soundOn);syncSound();
-   if(soundOn)void playBrandCue();
+   if(soundOn)previewVoice();else{stopVoice();syncReplay(false)}
   },'play-secondary play-sound');
   const syncSound=()=>{soundButton.textContent=soundOn?'Som da abertura: ligado':'Som da abertura: desligado';soundButton.setAttribute('aria-pressed',String(soundOn))};
-  syncSound();
+  const replay=action(nav,'Ouvir vinheta',()=>{if(voice){stopVoice();syncReplay(false)}else previewVoice()},'play-secondary play-voice-replay');
+  const syncReplay=playing=>{replay.textContent=playing?'Parar vinheta':'Ouvir vinheta';replay.setAttribute('aria-pressed',String(playing))};
+  function previewVoice(){syncReplay(true);startVoice(()=>syncReplay(false),()=>{syncReplay(false);replay.textContent='Tentar ouvir vinheta'})}
+  syncSound();syncReplay(false);
  }
  function intro(){
   if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
-  if(soundOn)void playBrandCue();
   return new Promise(resolve=>{
    const splash=box(root,'play-intro');splash.setAttribute('role','region');splash.setAttribute('aria-label','Abertura Gym Club Play');
    const stage=box(splash,'play-intro-stage'),mark=box(stage,'play-intro-mark');
    const logo=create('img',null,mark,'play-intro-logo');logo.src='/club-monogram.svg?v=1042';logo.alt='GC';create('span','▶',mark,'play-intro-triangle').setAttribute('aria-hidden','true');
    const word=box(stage,'play-intro-word');create('strong','GYM CLUB',word);create('span','PLAY',word);
-   const skip=create('button','Pular abertura',splash,'play-intro-skip');skip.type='button';
-   let finished=false;const end=()=>{if(finished)return;finished=true;clearTimeout(timeout);splash.remove();resolve()};
-   const timeout=setTimeout(end,PLAY_INTRO_MS);skip.onclick=end;splash.addEventListener('keydown',e=>{if(e.key==='Escape')end()});
+   create('p',PLAY_VOICE_TEXT,stage,'play-intro-caption');
+   const actions=box(splash,'play-intro-actions');
+   const replay=create('button','Ouvir abertura',actions,'play-intro-listen');replay.type='button';replay.hidden=true;
+   const mute=create('button','Silenciar',actions,'play-intro-listen');mute.type='button';mute.hidden=!soundOn;
+   const skip=create('button','Pular abertura',actions,'play-intro-skip');skip.type='button';
+   let finished=false,timeout=null;
+   const end=()=>{if(finished)return;finished=true;clearTimeout(timeout);stopVoice();splash.remove();resolve()};
+   const deadline=ms=>{clearTimeout(timeout);timeout=setTimeout(end,ms)};
+   const blocked=()=>{if(finished)return;mute.hidden=true;replay.hidden=false;deadline(3500)};
+   const listen=()=>{if(finished)return;replay.hidden=true;mute.hidden=false;deadline(PLAY_VOICE_MAX_MS);startVoice(end,blocked)};
+   replay.onclick=listen;mute.onclick=()=>{soundOn=false;setPlaySound(soundStorage(),user.id,false);end()};
+   skip.onclick=end;splash.addEventListener('keydown',e=>{if(e.key==='Escape')end()});
+   if(soundOn)listen();else{replay.hidden=false;deadline(PLAY_INTRO_MS)}
   });
  }
+
  function programCategory(pr){return lessonMap().get(pr.lesson_ids[0])?.category||'Full Body'}
  function artwork(p,category,visualClass='play-cover'){
   const visual=box(p,visualClass+' play-art');visual.dataset.category=category;

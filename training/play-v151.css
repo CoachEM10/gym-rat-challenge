@@ -169,3 +169,11 @@
  #gc-play .play-intro,#gc-play .play-intro-stage,#gc-play .play-intro-stage *{animation:none!important}
  #gc-play .play-stream-card:hover,#gc-play .play-stream-program:hover{transform:none}
 }
+
+
+/* V157.1 — original spoken opening; visible caption and immediate skip/mute. */
+#gc-play .play-intro-caption{color:#f5e7d2!important;font-size:clamp(15px,3.6vw,22px);line-height:1.35;font-weight:650;margin:18px 12px 0;max-width:32em}
+#gc-play .play-intro-actions{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));right:14px;left:14px;display:flex;justify-content:flex-end;align-items:center;gap:8px;z-index:2}
+#gc-play .play-intro-actions .play-intro-skip,#gc-play .play-intro-listen{position:static;right:auto;bottom:auto;color:#f2e7db!important;background:#1e1920!important;border:1px solid #6d5964!important;font-size:13px;padding:8px 12px}
+#gc-play .play-intro-actions [hidden]{display:none!important}
+@media(max-width:375px){#gc-play .play-intro-actions{justify-content:center;flex-wrap:wrap}#gc-play .play-intro-caption{margin-inline:16px}}
