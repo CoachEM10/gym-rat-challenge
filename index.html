@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Gym Club</title><script src="/appearance.js?v=92"></script>
+<title>Gym Club</title><script src="/appearance.js?v=93"></script>
 <link rel="manifest" href="/manifest.json?v=1041">
 <meta name="theme-color" content="#090909">
 <link rel="icon" type="image/png" sizes="192x192" href="/gc-icon-192.png">
@@ -174,6 +174,13 @@ progress{accent-color:var(--gold)}
 .gc-opening-monogram{display:block;margin:0 auto 10px;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;object-fit:contain;max-width:70vw;height:auto}
 html[data-gc-theme=light] .gc-opening-monogram{filter:drop-shadow(0 0 .65px #783f49)}
 .club-splash-brand .gc-opening-monogram{margin-bottom:14px}
+#gym-splash .gc-entry-actions{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 16px;margin-top:16px;max-width:380px}
+#gym-splash .gc-entry-actions[hidden],#gym-splash .gc-entry-actions [hidden],#gym-splash .gc-entry-caption[hidden]{display:none!important}
+#gym-splash .gc-entry-actions button{width:auto;min-height:44px;margin:0;padding:8px 13px;border:1px solid #e8d6b8;border-radius:9px;background:#51232e!important;color:#fff!important;font-size:12px;letter-spacing:0}
+#gym-splash .gc-entry-actions button[data-entry-skip]{background:transparent!important;color:#e8d6b8!important}
+#gym-splash .gc-entry-caption{max-width:300px;margin:14px 18px 0;text-align:center;font-size:14px;line-height:1.45;color:#e8d6b8!important}
+html[data-gc-theme=light] #gym-splash .gc-entry-caption,html[data-gc-theme=light] #gym-splash .gc-entry-actions button[data-entry-skip]{color:#51232e!important}
+@media(max-height:520px){#gym-splash .gym-splash-footer{display:none}#gym-splash .gym-splash-track{margin-top:18px}}
 </style>
 <link rel="stylesheet" href="/premium-v153.css?v=15300">
 </head>
@@ -184,7 +191,7 @@ html[data-gc-theme=light] .gc-opening-monogram{filter:drop-shadow(0 0 .65px #783
 
 <div id="app"></div>
 
-<div id="gym-splash" role="status" aria-label="Inicializando Gym Club">
+<div id="gym-splash" aria-label="Abertura Gym Club">
 
 <div class="gym-splash-glow"></div>
 
@@ -198,8 +205,15 @@ CLUBE FITNESS FEMININO
 <div class="gym-splash-bar"></div>
 </div>
 
-<div class="gym-splash-status">
+<div class="gym-splash-status" role="status">
 INICIALIZANDO...
+</div>
+
+<p class="gc-entry-caption" hidden>Vamos lá, meus atletas. Disciplina constrói lendas!</p>
+<div class="gc-entry-actions" hidden>
+<button type="button" data-entry-listen hidden>Ouvir abertura</button>
+<button type="button" data-entry-mute>Silenciar</button>
+<button type="button" data-entry-skip>Pular abertura</button>
 </div>
 
 <div class="gym-splash-footer">
@@ -217,54 +231,85 @@ GYM CLUB
 const splash = document.getElementById('gym-splash');
 const app = document.getElementById('app');
 const started = Date.now();
-
-let finished = false;
-let observer;
-
+const actions=splash.querySelector('.gc-entry-actions');
+const caption=splash.querySelector('.gc-entry-caption');
+const listen=actions.querySelector('[data-entry-listen]');
+const mute=actions.querySelector('[data-entry-mute]');
+const skip=actions.querySelector('[data-entry-skip]');
+const ENTRY_SOUND_KEY='gc-app-intro-sound';
+const ENTRY_SOUND_URL='/training/play-intro-v1571.mp3?v=15710';
+const ENTRY_MAX_MS=8000, ENTRY_FALLBACK_MS=2600;
+let ready=false,finished=false,observer,voice=null,voiceTimer=null,fallbackTimer=null,phase='off';
+function soundEnabled(){try{return localStorage.getItem(ENTRY_SOUND_KEY)!=='0'}catch{return false}}
+function stopVoice(){
+ clearTimeout(voiceTimer);voiceTimer=null;
+ if(!voice)return;
+ const a=voice;voice=null;
+ try{a.onended=null;a.onerror=null;a.pause();a.currentTime=0;a.removeAttribute('src');a.load()}catch{}
+}
+function clearFallback(){clearTimeout(fallbackTimer);fallbackTimer=null}
 function finishSplash(){
-
-if(finished) return;
-
-finished = true;
-observer?.disconnect();
-
-const delay = Math.max(0,900-(Date.now()-started));
-
-setTimeout(()=>{
-
-splash.classList.add('gym-splash-exit');
-
-setTimeout(()=>{
-splash.remove();
-},450);
-
-},delay);
-
+ if(finished||!ready||phase==='playing'||phase==='blocked')return;
+ finished=true;observer?.disconnect();clearFallback();stopVoice();
+ document.removeEventListener('visibilitychange',onVisibility);
+ window.removeEventListener('pagehide',endVoice);
+ const delay=Math.max(0,900-(Date.now()-started));
+ setTimeout(()=>{splash.classList.add('gym-splash-exit');setTimeout(()=>splash.remove(),450)},delay);
 }
-
+function endVoice(){
+ clearFallback();stopVoice();phase='done';actions.hidden=true;caption.hidden=true;
+ finishSplash();
+}
+function armFallback(){
+ if(ready&&phase==='blocked'&&!fallbackTimer)fallbackTimer=setTimeout(endVoice,ENTRY_FALLBACK_MS);
+}
+function blocked(a){
+ if(voice!==a||phase!=='playing')return;
+ stopVoice();phase='blocked';listen.hidden=false;caption.hidden=true;armFallback();
+}
+function startVoice(){
+ if(finished||phase==='done'||phase==='playing')return;
+ clearFallback();phase='playing';actions.hidden=false;caption.hidden=false;listen.hidden=true;
+ try{
+  const a=new Audio(ENTRY_SOUND_URL);voice=a;a.volume=.78;a.preload='auto';
+  a.onended=()=>{if(voice===a)endVoice()};
+  a.onerror=()=>blocked(a);
+  voiceTimer=setTimeout(endVoice,ENTRY_MAX_MS);
+  const playing=a.play();if(playing&&typeof playing.catch==='function')playing.catch(()=>blocked(a));
+ }catch{if(voice)blocked(voice);else endVoice()}
+}
+function onVisibility(){if(document.hidden&&phase!=='off')endVoice()}
+listen.onclick=startVoice;
+mute.onclick=()=>{try{localStorage.setItem(ENTRY_SOUND_KEY,'0')}catch{}endVoice()};
+skip.onclick=endVoice;
 function checkReady(){
-const login=app.querySelector('input[type="password"]');
-const pending=Array.from(app.querySelectorAll('h2')).some(h=>/cadastro em an.lise|cadastro n.o aprovado|cadastro gym rat|aguardando cadastro/i.test(h.textContent));
-if(login||pending||app.dataset.gcReady){finishSplash();}
+ const login=app.querySelector('input[type="password"]');
+ const pending=Array.from(app.querySelectorAll('h2')).some(h=>/cadastro em an.lise|cadastro n.o aprovado|cadastro gym rat|aguardando cadastro/i.test(h.textContent));
+ if(login||pending||app.dataset.gcReady){
+  ready=true;observer?.disconnect();armFallback();finishSplash();
+ }
 }
-
 observer=new MutationObserver(checkReady);
 observer.observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['data-gc-ready']});
-
+// The entrance plays only once per top-level document; loading/auth remains independent.
+if(window.top===window.self&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&soundEnabled()&&typeof Audio==='function'){
+ document.addEventListener('visibilitychange',onVisibility);
+ window.addEventListener('pagehide',endVoice,{once:true});
+ startVoice();
+}
 // Never uncover a partially built Challenge dashboard on the default route.
 setTimeout(()=>{
-if(finished)return;
-const status=splash.querySelector('.gym-splash-status');
-if(status)status.textContent='CARREGANDO GYM CLUB…';
-const retry=document.createElement('button');retry.textContent='Tentar novamente';retry.style.cssText='margin-top:12px;background:#783f49;color:#fff;border:1px solid #e8d6b8;border-radius:10px;padding:12px 20px';retry.onclick=()=>location.reload();splash.append(retry);
+ if(finished||ready)return;
+ const status=splash.querySelector('.gym-splash-status');
+ if(status)status.textContent='CARREGANDO GYM CLUB…';
+ const retry=document.createElement('button');retry.textContent='Tentar novamente';retry.style.cssText='margin-top:12px;background:#783f49;color:#fff;border:1px solid #e8d6b8;border-radius:10px;padding:12px 20px';retry.onclick=()=>location.reload();splash.append(retry);
 },15000);
-
 checkReady();
 
 })();
 </script>
 
-<script type="module" src="app.js?v=club-2515&desktop=14000"></script>
+<script type="module" src="app.js?v=club-2516&desktop=14000"></script>
 
 </body>
 </html>
