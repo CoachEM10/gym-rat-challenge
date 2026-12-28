@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const dataURL=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
-const reference=dataURL(read('training/exercise-reference-v159.js').replace('./exercise-video-catalog-v159.js?v=15900',dataURL(read('training/exercise-video-catalog-v159.js'))));
-const {mediaCoverage,filterMediaExercises,validateExerciseVideo,fetchCoverIds,attachExerciseVideo,VIDEO_LIMIT}=await import('data:text/javascript;base64,'+Buffer.from(read('training/media-library-v155.js').replace('./exercise-reference-v159.js?v=15900',reference)).toString('base64'));
+const reference=dataURL(read('training/exercise-reference-v159.js').replace('./exercise-video-catalog-v159.js?v=16000',dataURL(read('training/exercise-video-catalog-v159.js'))));
+const {mediaCoverage,filterMediaExercises,validateExerciseVideo,fetchCoverIds,attachExerciseVideo,VIDEO_LIMIT}=await import('data:text/javascript;base64,'+Buffer.from(read('training/media-library-v155.js').replace('./exercise-reference-v159.js?v=16000',reference)).toString('base64'));
 const catalog=[
  {id:'a',name:'Elevação pélvica',muscle:'Glúteos',equipment:'Barra',video_path:'coach/hip.mp4'},
  {id:'b',name:'Agachamento',muscle:'Quadríceps',equipment:'Barra',video_path:null},
