@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const data=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
+const catalogURL=data(read('training/exercise-video-catalog-v159.js'));
+const {EXERCISE_VIDEO_CATALOG:catalog}=await import(catalogURL);
+const refURL=data(read('training/exercise-reference-v159.js').replace('./exercise-video-catalog-v159.js?v=15900',catalogURL));
+const {exerciseReference,exerciseVideoSource,hasExerciseVideo,hasOwnExerciseVideo,renderExerciseVideo,closeExerciseVideo}=await import(refURL);
+const {filterMediaExercises}=await import(data(read('training/media-library-v155.js').replace('./exercise-reference-v159.js?v=15900',refURL)));
+test('all 180 provisional entries are specific public video IDs with attribution and equipment',()=>{
+ assert.equal(Object.keys(catalog).length,180);
+ for(const [key,value] of Object.entries(catalog)){
+  const [name,equipment]=key.split('|');assert.ok(name&&equipment&&value.source&&value.title);assert.match(value.id,/^[A-Za-z0-9_-]{11}$/);
+  assert.equal(exerciseReference({name,equipment}),value);
+ }
+});
+test('matches exact variant and equipment; never guesses a reference for unknown movements',()=>{
+ const x={name:'Agachamento búlgaro Smith',equipment:'Smith'};
+ assert.ok(exerciseReference(x));assert.equal(exerciseVideoSource(x),'reference');assert.equal(hasExerciseVideo(x),true);
+ assert.equal(exerciseVideoSource({...x,equipment:'Halteres'}),'none');
+ assert.equal(exerciseReference({...x,name:'Agachamento búlgaro Smith inventado'}),null);
+ assert.ok(exerciseReference({name:'AGACHAMENTO BULGARO SMITH',equipment:'smith'}));
+});
+test('a coach upload takes precedence and existing private media is not relabeled',()=>{
+ const a={id:'a',name:'Cadeira extensora',equipment:'Máquina',video_path:null};
+ const b={...a,id:'b',video_path:'coach/own.mp4'};
+ const c={id:'c',name:'Novo exercício',equipment:'Halteres'};
+ assert.equal(hasOwnExerciseVideo(a),false);assert.equal(exerciseVideoSource(b),'own');
+ assert.deepEqual(filterMediaExercises([a,b,c],{media:'reference'}).map(x=>x.id),['a']);
+ assert.deepEqual(filterMediaExercises([a,b,c],{media:'own'}).map(x=>x.id),['b']);
+ assert.deepEqual(filterMediaExercises([a,b,c],{media:'no-video'}).map(x=>x.id),['c']);
+});
+function stub(tag='div',parent=null){
+ return {tagName:tag.toUpperCase(),parent,children:[],className:'',isConnected:true,
+  append(...nodes){for(const n of nodes){n.parent=this;this.children.push(n)}},
+  remove(){this.isConnected=false;if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this)},
+  querySelectorAll(q){if(q.includes(':scope'))return this.children.filter(n=>n.className==='gc159-video'||n.className==='gc-exercise-player');return this.children.filter(n=>n.tagName==='VIDEO')},
+  setAttribute(k,v){this[k]=v},pause(){this.paused=true},play(){return Promise.resolve()},scrollIntoView(){}};
+}
+const doc={createElement:tag=>stub(tag)};
+test('external player embeds only after a request, attributes source, links directly, and closes without storage calls',async()=>{
+ const host=stub(),exercise={name:'Cadeira extensora',equipment:'Máquina'};
+ const db={storage:{from(){throw Error('no storage read for public references')}}};
+ await renderExerciseVideo({host,exercise,db,run:x=>x,doc});
+ const panel=host.children[0],frame=panel.children.find(x=>x.tagName==='IFRAME'),link=panel.children.find(x=>x.tagName==='A');
+ assert.match(frame.src,/^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}\?/);
+ assert.equal(link.href,'https://www.youtube.com/watch?v='+exerciseReference(exercise).id);
+ assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener noreferrer');
+ assert.match(panel.children.find(x=>x.tagName==='SMALL').textContent,/requer internet/);
+ panel.children[0].children[1].onclick();assert.equal(host.children.length,0);
+});
+test('owned upload uses the protected signed URL and does not introduce a third-party player',async()=>{
+ const host=stub(),exercise={name:'Cadeira extensora',equipment:'Máquina',video_path:'coach/video.mp4'},calls=[];
+ const db={storage:{from(bucket){assert.equal(bucket,'gr6-exercise-videos');return {createSignedUrl(path,seconds){calls.push([path,seconds]);return {signedUrl:'signed-url'}}}}}};
+ await renderExerciseVideo({host,exercise,db,run:x=>x,doc});
+ assert.deepEqual(calls,[['coach/video.mp4',600]]);
+ const panel=host.children[0],video=panel.children.find(x=>x.tagName==='VIDEO');
+ assert.ok(video);assert.equal(video.src,'signed-url');assert.ok(!panel.children.some(x=>x.tagName==='IFRAME'));
+ closeExerciseVideo(host);assert.equal(video.paused,true);assert.equal(host.children.length,0);
+});
+test('wired into professional library, prescription and student execution; uploads remain private',()=>{
+ const html=read('training/index.html'),lib=read('training/media-library-v155.js');
+ assert.match(html,/hasExerciseVideo\(exercise\)/);assert.match(html,/if\(hasExerciseVideo\(e\)\)btn\(a,'Assistir vídeo'/);
+ assert.match(lib,/Enviar meu vídeo/);assert.match(lib,/if\(play\)play.hidden=!hasOwnExerciseVideo\(x\)/);
+ assert.match(lib,/if\(hasOwnExerciseVideo\(x\)\)action\(coverBox,'Extrair imagem/);
+ assert.match(lib,/closeExerciseVideo\(body\)/);
+});

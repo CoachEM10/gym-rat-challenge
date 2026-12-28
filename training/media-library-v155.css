@@ -1,6 +1,6 @@
 /* Original GC catalogue; inherits the premium light/dark theme. */
 .gc155-library{min-width:0;--gc155-line:var(--gc-premium-line,var(--line,#76515a));--gc155-panel:var(--gc-premium-card,var(--gc-card,#191519));--gc155-soft:var(--gc-premium-soft,#2d2028)}
-.gc155-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.gc155-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 18px}
 .gc155-metric{min-width:0;padding:13px;border:1px solid var(--gc155-line);border-radius:12px;background:var(--gc155-panel)}
 .gc155-metric strong{display:block;font-size:clamp(1.4rem,3vw,2rem);font-variant-numeric:tabular-nums;line-height:1.18;color:var(--gc-text,inherit)}
 .gc155-metric span{display:block;font-size:.82rem;line-height:1.4;margin-top:6px;color:var(--gc-text,inherit);overflow-wrap:anywhere}
@@ -45,3 +45,14 @@ html[data-gc-theme=dark] .gc155-pill.gc155-ready{background:#18372a;color:#b9e6c
 .gc155-empty{grid-column:1/-1;text-align:center;padding:22px 8px}
 @media(max-width:680px){.gc155-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.gc155-filters{grid-template-columns:1fr 1fr}.gc155-filters>div:last-child{grid-column:1/-1}.gc155-grid{grid-template-columns:minmax(0,1fr)}.gc155-results strong{flex-basis:100%}.gc155-metric{padding:10px}}
 @media print{.gc155-filter-box,.gc155-more,.gc155-edit,.gc155-buttons{display:none!important}}
+
+/* V159: references load only on demand; responsive player within each workout. */
+.gc159-video{grid-column:1/-1;display:grid;gap:10px;padding:12px;margin:10px 0;background:var(--gc-panel,#181518);border:1px solid #783f49;border-radius:12px;min-width:0;width:100%;max-width:700px;overflow:hidden}
+.gc159-video-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gc159-video-header button{padding:5px 12px;min-height:36px;width:auto}
+.gc159-youtube{display:block;aspect-ratio:16/9;width:100%;max-width:100%;border:0;border-radius:8px;background:#080808}
+.gc159-video video{width:100%;max-height:60vh;border-radius:8px}
+.gc159-external{font-weight:600;text-decoration:underline;color:inherit;justify-self:start;min-height:36px;display:flex;align-items:center}
+.gc159-video small{line-height:1.4}
+.gc159-reference-pill{border-color:#94717a!important}
+@media(max-width:680px){.gc159-video{padding:10px;max-width:100%;}.gc159-video-header{font-size:13px}}

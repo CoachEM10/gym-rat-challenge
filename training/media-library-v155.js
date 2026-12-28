@@ -2,7 +2,8 @@
 export const VIDEO_LIMIT=50*1024*1024;
 export const VIDEO_TYPES=['video/mp4','video/webm','video/quicktime'];
 export const normalizeMediaText=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
-export const hasExerciseVideo=exercise=>typeof exercise?.video_path==='string'&&!!exercise.video_path.trim();
+import {hasExerciseVideo,hasOwnExerciseVideo,exerciseVideoSource,closeExerciseVideo} from './exercise-reference-v159.js?v=15900';
+export {hasExerciseVideo};
 export function mediaCoverage(exercises,coverIds){
  const total=exercises.length,video=exercises.filter(hasExerciseVideo).length;
  const cover=coverIds instanceof Set?exercises.filter(x=>coverIds.has(x.id)).length:null;
@@ -15,6 +16,8 @@ export function filterMediaExercises(exercises,{query='',muscle='',equipment='',
   const hay=normalizeMediaText([x.name,x.muscle,x.equipment].join(' ')),video=hasExerciseVideo(x),cover=coverIds instanceof Set?coverIds.has(x.id):null;
   if(!terms.every(term=>hay.includes(term))||(muscle&&x.muscle!==muscle)||(equipment&&x.equipment!==equipment))return false;
   if(media==='video')return video;
+  if(media==='own')return hasOwnExerciseVideo(x);
+  if(media==='reference')return exerciseVideoSource(x)==='reference';
   if(media==='no-video')return !video;
   if(media==='cover')return cover===true;
   if(media==='no-cover')return cover===false;
@@ -67,7 +70,7 @@ export async function renderMediaLibrary({root,db,run,el,btn,field,sel,ex,coach,
  const create=(tag,text,parent=root,cls)=>{const n=el(tag,text,parent);if(cls)n.className=cls;return n};
  const action=(parent,text,fn,cls)=>{const b=btn(parent,text,fn);b.type='button';if(cls)b.className=cls;return b};
  const metrics=create('div',null,root,'gc155-metrics'),metricNodes={};
- for(const [key,label] of [['total','Exercícios'],['video','Com vídeo'],['cover','Com imagem offline'],['pending','Mídia pendente']]){
+ for(const [key,label] of [['total','Exercícios'],['video','Com vídeo'],['own','Vídeos próprios'],['reference','Provisórios'],['cover','Com imagem offline'],['pending','Mídia pendente']]){
   const metric=create('div',null,metrics,'gc155-metric');metricNodes[key]=create('strong','—',metric);create('span',label,metric);
  }
  const filterBox=create('div',null,root,'gc155-filter-box');
@@ -79,14 +82,14 @@ export async function renderMediaLibrary({root,db,run,el,btn,field,sel,ex,coach,
  const filters=create('div',null,filterBox,'gc155-filters');
  const options=key=>[['','Todos'],...[...new Set(ex.map(x=>x[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(v=>[v,v])];
  function pick(label,opts){const p=create('div',null,filters);const n=sel(p,label,opts);n.setAttribute('aria-label',label);return n}
- const muscle=pick('Músculo',options('muscle')),equipment=pick('Equipamento',options('equipment')),media=pick('Mídia',[['all','Todas'],['video','Com vídeo'],['no-video','Sem vídeo'],['cover','Com imagem offline'],['no-cover','Sem imagem offline'],['complete','Vídeo e imagem'],['pending','Mídia pendente']]);
+ const muscle=pick('Músculo',options('muscle')),equipment=pick('Equipamento',options('equipment')),media=pick('Mídia',[['all','Todas'],['video','Com vídeo'],['own','Vídeos próprios'],['reference','Vídeos provisórios'],['no-video','Sem vídeo'],['cover','Com imagem offline'],['no-cover','Sem imagem offline'],['complete','Vídeo e imagem'],['pending','Mídia pendente']]);
  const results=create('div',null,root,'gc155-results');
  const resultLabel=create('strong','',results);
  const status=create('small','Verificando imagens offline…',results);status.setAttribute('role','status');
  const list=create('div',null,root,'gc155-grid');
  const more=action(root,'Carregar mais exercícios',()=>{limit+=24;draw()},'gc155-more');
  let covers=null,limit=24,coverError=false;
- function updateMetrics(){const m=mediaCoverage(ex,covers);for(const key of Object.keys(metricNodes))metricNodes[key].textContent=m[key]===null?'—':m[key].toLocaleString('pt-BR')}
+ function updateMetrics(){const m=mediaCoverage(ex,covers);for(const key of Object.keys(metricNodes))metricNodes[key].textContent=key==='own'?ex.filter(hasOwnExerciseVideo).length.toLocaleString('pt-BR'):key==='reference'?ex.filter(x=>exerciseVideoSource(x)==='reference').length.toLocaleString('pt-BR'):m[key]===null?'—':m[key].toLocaleString('pt-BR')}
  function mediaOptions(){for(const o of media.options)if(['cover','no-cover','complete','pending'].includes(o.value))o.disabled=covers===null;if(media.selectedOptions[0]?.disabled)media.value='all'}
  function refreshAfterChange(id,message){updateMetrics();draw();const target=[...list.querySelectorAll('details.gc155-exercise')].find(n=>n.dataset.exerciseId===String(id));if(target)target.open=true;if(message)status.textContent=message}
  function pill(parent,label,isReady){const n=create('span',label,parent,'gc155-pill');if(isReady)n.classList.add('gc155-ready');return n}
@@ -96,28 +99,31 @@ export async function renderMediaLibrary({root,db,run,el,btn,field,sel,ex,coach,
   const copy=create('div',null,summary,'gc155-copy');create('strong',x.name||'Exercício',copy);
   create('small',[x.muscle,x.equipment].filter(Boolean).join(' · ')||'Sem classificação',copy);
   const badges=create('div',null,summary,'gc155-badges');
-  const videoBadge=pill(badges,hasExerciseVideo(x)?'Vídeo':'Sem vídeo',hasExerciseVideo(x));
+  const source=exerciseVideoSource(x);
+  const videoBadge=pill(badges,source==='own'?'Vídeo próprio':source==='reference'?'Vídeo provisório':'Sem vídeo',hasExerciseVideo(x));
+  if(source==='reference')videoBadge.classList.add('gc159-reference-pill');
   const imageBadge=pill(badges,covers===null?'Imagem não verificada':covers.has(x.id)?'Imagem offline':'Sem imagem',covers?.has(x.id));
   const body=create('div',null,a,'gc155-body'),preview=create('div',null,body,'gc155-preview');
   const instructions=create('p',x.instructions||'Sem instruções cadastradas.',body,'gc155-instructions');
   const buttons=create('div',null,body,'gc155-buttons');
   const watch=action(buttons,'Assistir vídeo',()=>video(body,x));watch.hidden=!hasExerciseVideo(x);
   const play=coach&&openPlayExercise?action(buttons,'Usar no Gym Club Play',()=>openPlayExercise(x)):null;
-  if(play)play.hidden=!hasExerciseVideo(x);
+  if(play)play.hidden=!hasOwnExerciseVideo(x);
   function paint(image,known=true){
    preview.replaceChildren();
    if(image){const im=create('img',null,preview,'gc14-exercise-cover');im.src=image;im.alt='Referência de '+x.name;im.loading='lazy';}
    else create('small',known?'Nenhuma imagem cadastrada.':'Não foi possível carregar a imagem.',preview);
   }
-  let loaded=false;a.addEventListener('toggle',async()=>{if(a.open&&!loaded){loaded=true;preview.replaceChildren();create('small','Carregando imagem…',preview);const image=await loadCover(db,run,x.id);if(a.isConnected&&a.open){paint(image,!!image||(covers instanceof Set&&!covers.has(x.id)));if(!image&&(covers===null||covers.has(x.id)))loaded=false}else{loaded=false}}else if(!a.open){const v=body.querySelector('video');if(v)v.pause()}});
+  let loaded=false;a.addEventListener('toggle',async()=>{if(a.open&&!loaded){loaded=true;preview.replaceChildren();create('small','Carregando imagem…',preview);const image=await loadCover(db,run,x.id);if(a.isConnected&&a.open){paint(image,!!image||(covers instanceof Set&&!covers.has(x.id)));if(!image&&(covers===null||covers.has(x.id)))loaded=false}else{loaded=false}}else if(!a.open){closeExerciseVideo(body)}});
   if(!coach)return;
   const edit=create('details',null,body,'gc155-edit');
   create('summary','Gerenciar mídia',edit);
   const videoBox=create('div',null,edit,'gc155-edit-part');
   const videoLabel=create('strong','Vídeo de execução',videoBox),file=field(videoBox,'Selecionar vídeo até 50 MB','file');file.accept=VIDEO_TYPES.join(',');file.setAttribute('aria-label','Selecionar vídeo de '+x.name);
-  const upload=action(videoBox,hasExerciseVideo(x)?'Substituir vídeo':'Salvar vídeo',async()=>{
+  if(source==='reference')create('small','O vídeo provisório será substituído automaticamente quando você enviar o seu.',videoBox);
+  const upload=action(videoBox,hasOwnExerciseVideo(x)?'Substituir vídeo':source==='reference'?'Enviar meu vídeo':'Salvar vídeo',async()=>{
    if(!coach)throw Error('Ação restrita ao treinador.');validateExerciseVideo(file.files[0]);
-   if(hasExerciseVideo(x)&&!confirm('Substituir o vídeo deste exercício? O vídeo anterior permanecerá disponível para aulas que já o reutilizam.'))return;
+   if(hasOwnExerciseVideo(x)&&!confirm('Substituir o vídeo deste exercício? O vídeo anterior permanecerá disponível para aulas que já o reutilizam.'))return;
    const path=await attachExerciseVideo({db,user,exercise:x,file:file.files[0]});
    x.video_path=path;file.value='';refreshAfterChange(x.id,'Vídeo salvo no exercício.');
   },'gc155-primary');
@@ -127,7 +133,7 @@ export async function renderMediaLibrary({root,db,run,el,btn,field,sel,ex,coach,
    if(!coach)throw Error('Ação restrita ao treinador.');const img=await compressCover(photo.files[0]);
    await saveCover(db,run,x.id,img);paint(img);photo.value='';if(covers)covers.add(x.id);else await refreshCoverStatus();refreshAfterChange(x.id,'Imagem offline salva.');
   },'gc155-primary');
-  if(hasExerciseVideo(x))action(coverBox,'Extrair imagem do vídeo',async()=>{
+  if(hasOwnExerciseVideo(x))action(coverBox,'Extrair imagem do vídeo',async()=>{
    const signed=await run(db.storage.from('gr6-exercise-videos').createSignedUrl(x.video_path,600));
    const img=await frameFromVideo(signed.signedUrl);if(!img)throw Error('Não foi possível extrair uma imagem. Envie uma foto manualmente.');
    if(!a.isConnected)return;paint(img);

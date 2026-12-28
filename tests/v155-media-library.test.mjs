@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const {mediaCoverage,filterMediaExercises,validateExerciseVideo,fetchCoverIds,attachExerciseVideo,VIDEO_LIMIT}=await import('data:text/javascript;base64,'+Buffer.from(read('training/media-library-v155.js')).toString('base64'));
+const dataURL=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
+const reference=dataURL(read('training/exercise-reference-v159.js').replace('./exercise-video-catalog-v159.js?v=15900',dataURL(read('training/exercise-video-catalog-v159.js'))));
+const {mediaCoverage,filterMediaExercises,validateExerciseVideo,fetchCoverIds,attachExerciseVideo,VIDEO_LIMIT}=await import('data:text/javascript;base64,'+Buffer.from(read('training/media-library-v155.js').replace('./exercise-reference-v159.js?v=15900',reference)).toString('base64'));
 const catalog=[
  {id:'a',name:'Elevação pélvica',muscle:'Glúteos',equipment:'Barra',video_path:'coach/hip.mp4'},
  {id:'b',name:'Agachamento',muscle:'Quadríceps',equipment:'Barra',video_path:null},
@@ -79,7 +81,7 @@ test('concurrent pointer change cleans only the unlinked new upload; ambiguous n
 });
 test('catalog is integrated without new database schema, authenticated video or cover policies, or automatic Play publication',()=>{
  const html=read('training/index.html'),play=read('training/play-v151.js'),source=read('training/media-library-v155.js'),css=read('training/media-library-v155.css');
- assert.match(html,/Gym Club V158\.1 · Premium/);
+ assert.match(html,/Gym Club V159 · Premium/);
  assert.match(html,/renderMediaLibrary\(\{root:b/);
  assert.match(html,/openPlayExercise:coach\?exercise=>show\('Play'/);
  assert.match(play,/if\(coach&&initialExercise\?\.video_path&&initialExercise\?\.name\)/);

@@ -6503,7 +6503,7 @@ premium = async function(season){
    const challenge=document.createElement('button'),training=document.createElement('button');
    challenge.textContent='Gym Rats Challenge';training.textContent='← Voltar à Central';
    nav.append(challenge,training);root.prepend(nav);
-   const frame=document.createElement('iframe');frame.title='Gym Club';frame.setAttribute('allow','web-share');frame.style.cssText='width:100%;height:80vh;border:0;border-radius:14px;display:none';
+   const frame=document.createElement('iframe');frame.title='Gym Club';frame.setAttribute('allow','web-share; fullscreen; picture-in-picture');frame.allowFullscreen=true;frame.style.cssText='width:100%;height:80vh;border:0;border-radius:14px;display:none';
    nav.after(frame);
    // The inner fixed navigation must fit in the actual visible viewport.
    let frameObserver, resizeQueued=false;
@@ -6534,7 +6534,7 @@ premium = async function(season){
    const removeReadyListener=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener('message',onCentralReady);removeReadyListener.disconnect()}});
    removeReadyListener.observe(root,{childList:true});
    const toggle=active=>{document.body.classList.toggle('club-central-mode',active);document.body.classList.toggle('club-challenge-mode',!active);for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none';if(active)fitFrame()};
-   training.onclick=()=>{const cycleLink=new URLSearchParams(location.search).get('acompanhamento')==='1';history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=2518&desktop=14000&mode='+(profile.coach?'coach':'athlete')+(cycleLink?'&view=checkin':'');toggle(true)};
+   training.onclick=()=>{const cycleLink=new URLSearchParams(location.search).get('acompanhamento')==='1';history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=2519&desktop=14000&mode='+(profile.coach?'coach':'athlete')+(cycleLink?'&view=checkin':'');toggle(true)};
    challenge.onclick=async()=>{
      if(document.body.classList.contains('club-challenge-mode'))return;
      history.replaceState(null,'','/?module=challenge');
