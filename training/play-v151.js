@@ -63,9 +63,9 @@ const accessText=x=>x==='play'?'Play Premium':'Incluído na conta';
 const lessonLabel=l=>l.video_kind==='none'?'Treino guiado':l.video_kind==='exercise'?'Treino + demonstração':'Videoaula';
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
 
-export async function playPage({db,run,el,btn,sec,user,coach,initialExercise=null}){
+export async function playPage({db,run,el,btn,sec,user,coach,initialExercise=null,mountExtras=null}){
  const root=sec('');root.id='gc-play';root.replaceChildren();
- let tab='catalog',category='Tudo',level='Todos',query='',model=null,cleanup=()=>{},railCleanups=[];
+ let tab='catalog',category='Tudo',level='Todos',query='',model=null,cleanup=()=>{},railCleanups=[],extraCleanup=()=>{};
  let soundOn=playSoundEnabled(soundStorage(),user.id),voice=null,voiceObserver=null,voiceDeadline=null;
  function stopVoice(){const previous=voice;voice=null;clearTimeout(voiceDeadline);voiceDeadline=null;voiceObserver?.disconnect();voiceObserver=null;previous?.stop()}
  function startVoice(onEnded=()=>{},onBlocked=()=>{}){
@@ -94,7 +94,7 @@ export async function playPage({db,run,el,btn,sec,user,coach,initialExercise=nul
   ]);
   model={lessons,programs,progress};return model;
  }
- function reset(){stopVoice();cleanup();cleanup=()=>{};railCleanups.forEach(fn=>fn());railCleanups=[];root.replaceChildren()}
+ function reset(){stopVoice();extraCleanup();extraCleanup=()=>{};cleanup();cleanup=()=>{};railCleanups.forEach(fn=>fn());railCleanups=[];root.replaceChildren()}
  function heading(label,sub){const p=box(root,'play-heading');create('h2',label,p);if(sub)create('p',sub,p);return p}
  function menu(){
   const nav=box(root,'play-tabs');
@@ -192,6 +192,7 @@ export async function playPage({db,run,el,btn,sec,user,coach,initialExercise=nul
  }
  function catalog(){
   continueCard();hero();const programs=box(root,'play-programs-area');programCards(programs);
+  if(mountExtras)extraCleanup=mountExtras({root,user,coach});
   const library=box(root,'play-library');library.id='play-library';create('h3','Todas as aulas',library);
   const filters=box(library,'play-filters');
   const search=input(filters,'Buscar aula',query,'search');search.placeholder='Buscar treino…';

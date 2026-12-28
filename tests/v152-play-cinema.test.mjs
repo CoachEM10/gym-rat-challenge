@@ -26,7 +26,7 @@ test('image covers use original GC monogram and self-contained WebP, and keep pr
  const b64=css.match(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/)[1];
  const bytes=Buffer.from(b64,'base64');assert.equal(bytes.subarray(0,4).toString(),'RIFF');assert.equal(bytes.subarray(8,12).toString(),'WEBP');
  assert.ok(bytes.length<200000);
- const html=read('training/index.html');assert.match(html,/play-covers-v152\.css\?v=15200/);assert.match(html,/play-v151\.js\?v=15710/);assert.match(html,/Gym Club V159 · Premium/);
+ const html=read('training/index.html');assert.match(html,/play-covers-v152\.css\?v=15200/);assert.match(html,/play-v151\.js\?v=16500/);assert.match(html,/Gym Club V159 · Premium/);
  assert.match(source,/club-monogram\.svg/);assert.match(source,/openLesson\(l\)/);assert.match(source,/editLesson/);
 });
 
@@ -60,3 +60,4 @@ test('illustrative meal art is bounded, included only for known meal labels and 
  for(const [name,kind] of [['Café da manhã','breakfast'],['Lanche da manhã','morning'],['Almoço','lunch'],['Lanche da tarde','afternoon'],['Jantar','dinner'],['Ceia','supper'],['Pós-treino','']])assert.equal(mealArtworkKind(name),kind);
  assert.match(nut,/Foto ilustrativa/);assert.match(nut,/não representa os alimentos ou quantidades/);
 });
+

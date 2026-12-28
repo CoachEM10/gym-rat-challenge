@@ -50,7 +50,7 @@ function loadYoutubeAPI(doc){
  youtubeAPI.then(api=>{if(!api)youtubeAPI=undefined});
  return youtubeAPI;
 }
-export async function renderExerciseVideo({host,exercise,db,run,doc=document,apiLoader=loadYoutubeAPI}){
+export async function renderExerciseVideo({host,exercise,db,run,doc=document,apiLoader=loadYoutubeAPI,allowSearch=true}){
  if(!hasExerciseVideo(exercise))return;
  const source=exerciseVideoSource(exercise),ref=exerciseReference(exercise);
  closeExerciseVideo(host);
@@ -74,7 +74,7 @@ export async function renderExerciseVideo({host,exercise,db,run,doc=document,api
  function add(tag,text,cls){const n=make(tag,text,panel,cls);media.push(n);return n}
  function addButton(text,action){const b=button(text,action);media.push(b);return b}
  function addLink(text,url){const a=anchor(text,url);media.push(a);return a}
- function addSearch(){addLink('Buscar outra demonstração em português',exerciseSearchURL(exercise));add('small','Confira o movimento e o equipamento antes de executar.')}
+ function addSearch(){if(allowSearch){addLink('Buscar outra demonstração em português',exerciseSearchURL(exercise));add('small','Confira o movimento e o equipamento antes de executar.')}else{const instructions=String(exercise.instructions||'').trim();if(instructions)add('p',instructions,'gc165-instructions');add('small','Se não houver uma demonstração disponível, confirme a execução com seu treinador.')}}
  function external(item,isAlternative=false,fromOwn=false){
   clear();caption.textContent='Demonstração de execução';
   const token=generation;
@@ -95,6 +95,7 @@ export async function renderExerciseVideo({host,exercise,db,run,doc=document,api
    if(!connected()||token!==generation)return;
    status.textContent='Este vídeo não pôde ser reproduzido aqui. Abra no YouTube ou escolha outra demonstração.';
    status.className='gc160-video-status gc160-video-error';
+   if(!allowSearch&&!isAlternative&&validId(item.alternative?.id)){external(item.alternative,true,fromOwn);return;}
   }
   frame.addEventListener?.('error',failure,{once:true});
   Promise.resolve().then(()=>apiLoader(doc)).then(api=>{

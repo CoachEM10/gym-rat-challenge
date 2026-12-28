@@ -61,7 +61,7 @@ test('owned upload uses the protected signed URL and does not introduce a third-
 });
 test('wired into professional library, prescription and student execution; uploads remain private',()=>{
  const html=read('training/index.html'),lib=read('training/media-library-v155.js');
- assert.match(html,/hasExerciseVideo\(exercise\)/);assert.match(html,/if\(hasExerciseVideo\(e\)\)btn\(a,'Assistir vídeo'/);
+ assert.match(html,/hasExerciseVideo\(exercise\)/);assert.match(html,/if\(hasExerciseVideo\(e\)\)btn\(a,'Como fazer'/);
  assert.match(lib,/Enviar meu vídeo/);assert.match(lib,/if\(play\)play.hidden=!hasOwnExerciseVideo\(x\)/);
  assert.match(lib,/if\(hasOwnExerciseVideo\(x\)\)action\(coverBox,'Extrair imagem/);
  assert.match(lib,/closeExerciseVideo\(body\)/);
@@ -97,4 +97,15 @@ test('V160: failed private video preserves its path and offers retry plus refere
  await panel.children.find(x=>x.textContent==='Tentar vídeo do treinador novamente').onclick();
  assert.deepEqual(calls,['coach/video.mp4','coach/video.mp4']);assert.equal(exercise.video_path,'coach/video.mp4');
  assert.match(panel.children.find(x=>x.tagName==='IFRAME').src,/Qk0X4x03hR0/);assert.equal(exercise.video_path,'coach/video.mp4')
+});
+test('V165: student playback never exposes search and automatically tries the specific alternative on error',async()=>{
+ const host=stub(),exercise={name:'Elevação lateral máquina',equipment:'Máquina',instructions:'Mantenha o movimento controlado.'};let callbacks;
+ const apiLoader=async()=>({Player:class{constructor(_iframe,options){callbacks=options.events}destroy(){}}});
+ await renderExerciseVideo({host,exercise,doc,apiLoader,allowSearch:false});await new Promise(resolve=>setImmediate(resolve));
+ const panel=host.children[0];assert.ok(!panel.children.some(x=>x.textContent?.includes('Buscar outra demonstração')));
+ callbacks.onError({data:150});await new Promise(resolve=>setImmediate(resolve));
+ assert.match(panel.children.find(x=>x.tagName==='IFRAME').src,/7KmaeJ4z66s/);
+ assert.ok(panel.children.some(x=>x.textContent==='Mantenha o movimento controlado.'));
+ assert.ok(!panel.children.some(x=>x.textContent?.includes('Buscar outra demonstração')));
+ closeExerciseVideo(host);
 });
