@@ -25,6 +25,16 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
    "source": "Dilma e Jennifer"
   }
  },
+ "Abdução de quadril na polia|Polia": {
+  "title": "Abdução de quadril na polia",
+  "id": "Qk0X4x03hR0",
+  "source": "FISIculturismo.com.br",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "wpiZJ8E6afs",
+   "source": "Isabella Duarte Personal Online"
+  }
+ },
  "Abdutora em pé|Máquina": {
   "title": "Abdutora em pé",
   "id": "Xo-PhNDaBJE",

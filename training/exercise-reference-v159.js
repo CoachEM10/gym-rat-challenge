@@ -75,11 +75,12 @@ export async function renderExerciseVideo({host,exercise,db,run,doc=document,api
  function addButton(text,action){const b=button(text,action);media.push(b);return b}
  function addLink(text,url){const a=anchor(text,url);media.push(a);return a}
  function addSearch(){addLink('Buscar outra demonstração em português',exerciseSearchURL(exercise));add('small','Confira o movimento e o equipamento antes de executar.')}
- function external(item,isAlternative=false){
+ function external(item,isAlternative=false,fromOwn=false){
   clear();caption.textContent='Demonstração de execução';
   const token=generation;
+  if(fromOwn){add('small','Vídeo do treinador indisponível. Mostrando uma referência do mesmo exercício.','gc160-video-status');addButton('Tentar vídeo do treinador novamente',own);}
   if(doc.defaultView?.navigator?.onLine===false){
-   add('small','Você está sem internet. Consulte a imagem de referência e as orientações do treinador.','gc160-video-status');addButton('Tentar novamente',()=>external(item,isAlternative));return;
+   add('small','Você está sem internet. Consulte a imagem de referência e as orientações do treinador.','gc160-video-status');addButton('Tentar novamente',()=>external(item,isAlternative,fromOwn));return;
   }
   const frame=add('iframe',null,'gc159-youtube');frame.title='Demonstração: '+exercise.name;
   frame.src=exerciseEmbedURL(item,doc.defaultView?.location?.origin);frame.allow='accelerometer; autoplay; encrypted-media; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
@@ -87,7 +88,7 @@ export async function renderExerciseVideo({host,exercise,db,run,doc=document,api
   const status=add('small','Se a reprodução não abrir aqui, use o link abaixo.','gc160-video-status');status.setAttribute('role','status');
   const url='https://www.youtube.com/watch?v='+item.id+(item.start?'&t='+item.start+'s':'');
   addLink('Abrir no YouTube',url);
-  if(!isAlternative&&validId(item.alternative?.id))addButton('Ver outra demonstração',()=>external(item.alternative,true));
+  if(!isAlternative&&validId(item.alternative?.id))addButton('Ver outra demonstração',()=>external(item.alternative,true,fromOwn));
   addSearch();
   add('small','Siga a prescrição e as orientações do seu treinador.');
   function failure(){
@@ -108,11 +109,11 @@ export async function renderExerciseVideo({host,exercise,db,run,doc=document,api
   let failed=false;
   function failure(){
    if(failed||!connected()||token!==generation)return;
-   failed=true;clear();
+   failed=true;
+   if(ref){external(ref,false,true);return}
+   clear();
    add('small','Não foi possível reproduzir o vídeo do treinador.','gc160-video-status gc160-video-error');
-   addButton('Tentar novamente',own);
-   if(ref)addButton('Assistir demonstração de referência',()=>external(ref));
-   else addSearch();
+   addButton('Tentar novamente',own);addSearch();
   }
   try{
    const data=await run(db.storage.from('gr6-exercise-videos').createSignedUrl(exercise.video_path,600));
