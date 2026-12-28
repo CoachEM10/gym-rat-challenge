@@ -6511,11 +6511,7 @@ premium = async function(season){
      if(resizeQueued)return;resizeQueued=true;
      requestAnimationFrame(()=>{resizeQueued=false;
        if(!frame.isConnected||frame.style.display==='none')return;
-       if(!matchMedia('(max-width:850px)').matches||document.body.classList.contains('gc-student-shell')){frame.style.removeProperty('--gc-frame-height');return}
-       const viewport=window.visualViewport?.height||window.innerHeight;
-       const documentTop=frame.getBoundingClientRect().top+window.scrollY;
-       const height=Math.max(180,Math.floor(viewport-documentTop-12));
-       const value=height+'px';if(frame.style.getPropertyValue('--gc-frame-height')!==value)frame.style.setProperty('--gc-frame-height',value);
+       frame.style.removeProperty('--gc-frame-height');
      });
    }
    window.addEventListener('resize',fitFrame);
@@ -6534,7 +6530,7 @@ premium = async function(season){
    const removeReadyListener=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener('message',onCentralReady);removeReadyListener.disconnect()}});
    removeReadyListener.observe(root,{childList:true});
    const toggle=active=>{document.body.classList.toggle('club-central-mode',active);document.body.classList.toggle('club-challenge-mode',!active);for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none';if(active)fitFrame()};
-   training.onclick=()=>{const cycleLink=new URLSearchParams(location.search).get('acompanhamento')==='1';history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=2519&desktop=14000&mode='+(profile.coach?'coach':'athlete')+(cycleLink?'&view=checkin':'');toggle(true)};
+   training.onclick=()=>{const cycleLink=new URLSearchParams(location.search).get('acompanhamento')==='1';history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=16600&desktop=14000&mode='+(profile.coach?'coach':'athlete')+(cycleLink?'&view=checkin':'');toggle(true)};
    challenge.onclick=async()=>{
      if(document.body.classList.contains('club-challenge-mode'))return;
      history.replaceState(null,'','/?module=challenge');
@@ -6585,5 +6581,20 @@ body.club-central-mode.gc-student-shell>.club-brand{display:none!important}
 body.club-central-mode.gc-student-shell>#app{display:flex!important;flex:1 1 0%!important;flex-direction:column;min-height:0!important;min-width:0!important;width:100%!important;height:auto!important;margin:0!important;padding:0!important;overflow:hidden!important}
 body.club-central-mode.gc-student-shell>#app>iframe{display:block;flex:1 1 0%!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;border-radius:0!important}
 body.gc-student-shell.club-challenge-mode #gym-bottom-nav{position:fixed!important;bottom:env(safe-area-inset-bottom,0px)!important;transition:none!important}
+}
+`;document.head.append(style);}
+
+/* V166: shared mobile shell for coach and student; one internal scrolling surface. */
+{const style=document.createElement('style');style.textContent=`
+@media screen and (max-width:850px){
+html:has(body.club-central-mode){height:100%;overflow:hidden;overscroll-behavior:none}
+html[data-gc-theme] body.club-central-mode,html body.club-central-mode{display:flex!important;flex-direction:column!important;box-sizing:border-box!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;padding:0!important;margin:0!important;gap:0!important;background:var(--gc-bg,#000)!important}
+body.club-central-mode>.club-brand{display:none!important}
+html[data-gc-theme] body.club-central-mode>#gym-premium-header:not([hidden]){flex:0 0 auto!important;min-height:48px!important;margin:0!important;padding:4px 12px!important;border:0!important;border-bottom:1px solid var(--gc-border)!important}
+body.club-central-mode>#club-install-slot{flex:0 0 auto!important;margin:0!important}
+body.club-central-mode>#club-install-slot:empty{display:none!important}
+html[data-gc-theme] body.club-central-mode>#club-install-slot #gym-install{min-height:34px!important;padding:5px 15px!important;margin:3px auto!important;font-size:12px!important}
+html[data-gc-theme] body.club-central-mode>#app,html body.club-central-mode>#app{display:flex!important;flex:1 1 0%!important;flex-direction:column!important;min-height:0!important;min-width:0!important;width:100%!important;height:auto!important;max-width:100%!important;margin:0!important;padding:0!important;overflow:hidden!important}
+html[data-gc-theme] body.club-central-mode>#app>iframe,html body.club-central-mode>#app>iframe{display:block;flex:1 1 0%!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;border-radius:0!important;vertical-align:top}
 }
 `;document.head.append(style);}
