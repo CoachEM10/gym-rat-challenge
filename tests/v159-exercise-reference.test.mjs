@@ -5,11 +5,11 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const data=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
 const catalogURL=data(read('training/exercise-video-catalog-v159.js'));
 const {EXERCISE_VIDEO_CATALOG:catalog}=await import(catalogURL);
-const refURL=data(read('training/exercise-reference-v159.js').replace('./exercise-video-catalog-v159.js?v=15900',catalogURL));
+const refURL=data(read('training/exercise-reference-v159.js').replace('./exercise-video-catalog-v159.js?v=16000',catalogURL));
 const {exerciseReference,exerciseVideoSource,hasExerciseVideo,hasOwnExerciseVideo,renderExerciseVideo,closeExerciseVideo}=await import(refURL);
-const {filterMediaExercises}=await import(data(read('training/media-library-v155.js').replace('./exercise-reference-v159.js?v=15900',refURL)));
-test('all 180 provisional entries are specific public video IDs with attribution and equipment',()=>{
- assert.equal(Object.keys(catalog).length,180);
+const {filterMediaExercises}=await import(data(read('training/media-library-v155.js').replace('./exercise-reference-v159.js?v=16000',refURL)));
+test('all 181 references are specific public video IDs with attribution and equipment',()=>{
+ assert.equal(Object.keys(catalog).length,181);
  for(const [key,value] of Object.entries(catalog)){
   const [name,equipment]=key.split('|');assert.ok(name&&equipment&&value.source&&value.title);assert.match(value.id,/^[A-Za-z0-9_-]{11}$/);
   assert.equal(exerciseReference({name,equipment}),value);
@@ -65,4 +65,36 @@ test('wired into professional library, prescription and student execution; uploa
  assert.match(lib,/Enviar meu vídeo/);assert.match(lib,/if\(play\)play.hidden=!hasOwnExerciseVideo\(x\)/);
  assert.match(lib,/if\(hasOwnExerciseVideo\(x\)\)action\(coverBox,'Extrair imagem/);
  assert.match(lib,/closeExerciseVideo\(body\)/);
+});
+
+test('V160: revised international sources and ambiguous channel IDs are no longer catalog defaults',()=>{
+ const old=['CNHS2OoUi30','XY8KzdDcMFg','h_GFj05NehY','Q2k3kYbtOcI','FCIZZvIM-I0','M5uxEQH5BUM','lRo9zZ7EwpM','EeRz0yzXUvk','2QJ4UfbzdUk','bxn9FBrt4-A','YNK3eQVevIs','pEleWAwLHTU','f51wNnB_gWo','eTCBSFlCJ_s','hQOu7Qwv298','PAauHMIhWKg','Ru51BhiNCbA','scs5XcsZuc8','HrOhaEnwDQY','GfTQ0RLZ7GA','Ko_kZoahbAw','2HYAeF6o7Bc','lYoYwBYU3tQ','jfaJcqGjIJs','lHXShY-FivU','5cTh21BfXzI','A30YKvpWGu4','3QZFTr3v35g','wWLSErG8qGk','FTwvmczf7bE','KBe-D_1Tf7c','VGkF2NTtao0','AX1Lm4c4-Uc','GcY6TZxfS0k','DxUNi119Qzs','Hpnfqiik0i8','4I6txKzGkzk','h4eE6-Hs2hQ','PCQCwP1Xy0g'];
+ for(const x of Object.values(catalog)){assert.ok(!old.includes(x.id));if(x.alternative){assert.match(x.alternative.id,/^[A-Za-z0-9_-]{11}$/);assert.notEqual(x.alternative.id,x.id)}}
+ assert.equal(Object.values(catalog).filter(x=>x.language).length,73);
+});
+test('V160: embed parameters preserve privacy, locale, origin and exercise chapter',async()=>{
+ const {exerciseEmbedURL,exerciseSearchURL}=await import(refURL);
+ const url=new URL(exerciseEmbedURL(exerciseReference({name:'Panturrilha donkey',equipment:'Máquina'}),'https://gym-rat-challenge.nazireunv.workers.dev'));
+ assert.equal(url.hostname,'www.youtube-nocookie.com');assert.equal(url.searchParams.get('hl'),'pt-BR');assert.equal(url.searchParams.get('cc_lang_pref'),'pt');assert.equal(url.searchParams.get('start'),'166');assert.equal(url.searchParams.get('origin'),'https://gym-rat-challenge.nazireunv.workers.dev');
+ const q=new URL(exerciseSearchURL({name:'Remada com apoio peitoral',equipment:'Máquina'}));assert.match(q.searchParams.get('search_query'),/Remada com apoio peitoral Máquina.*português Brasil/)
+});
+test('V160: blocked embed gives clear repair options and can open a different reference',async()=>{
+ const host=stub(),exercise={name:'Elevação lateral máquina',equipment:'Máquina'};let callbacks;
+ const apiLoader=async()=>({Player:class{constructor(_iframe,options){callbacks=options.events}destroy(){}}});
+ await renderExerciseVideo({host,exercise,doc,apiLoader});
+ await new Promise(resolve=>setImmediate(resolve));
+ callbacks.onError({data:150});
+ const panel=host.children[0];assert.ok(panel.children.some(x=>x.textContent?.includes('não pôde ser reproduzido')));
+ const alt=panel.children.find(x=>x.textContent==='Ver outra demonstração');assert.ok(alt);alt.onclick();
+ assert.match(panel.children.find(x=>x.tagName==='IFRAME').src,/7KmaeJ4z66s/);
+ assert.ok(panel.children.some(x=>x.textContent==='Abrir no YouTube'));closeExerciseVideo(host);assert.equal(host.children.length,0);
+});
+test('V160: failed private video preserves its path and offers retry plus reference',async()=>{
+ const host=stub(),exercise={name:'Abdução de quadril na polia',equipment:'Polia',video_path:'coach/video.mp4'},calls=[];
+ const db={storage:{from(){return {createSignedUrl(path){calls.push(path);throw Error('storage unavailable')}}}}};
+ await renderExerciseVideo({host,exercise,db,run:x=>x,doc});
+ const panel=host.children[0];assert.ok(panel.children.some(x=>x.textContent?.includes('Vídeo do treinador indisponível')));
+ await panel.children.find(x=>x.textContent==='Tentar vídeo do treinador novamente').onclick();
+ assert.deepEqual(calls,['coach/video.mp4','coach/video.mp4']);assert.equal(exercise.video_path,'coach/video.mp4');
+ assert.match(panel.children.find(x=>x.tagName==='IFRAME').src,/Qk0X4x03hR0/);assert.equal(exercise.video_path,'coach/video.mp4')
 });

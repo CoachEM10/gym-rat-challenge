@@ -1,9 +1,14 @@
-/* Gym Club V159 — public YouTube reference links, not uploaded video files. Each name and equipment pair was matched to an exercise-specific source. */
+/* Gym Club — referências públicas de execução; preserve o nome e o equipamento cadastrados. Links revisados por título/canal; não são arquivos próprios nem garantia de disponibilidade. */
 export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  "Abdominal máquina|Máquina": {
   "title": "Abdominal máquina",
-  "id": "CNHS2OoUi30",
-  "source": "Live Lean TV Daily Exercises"
+  "id": "KHjb1PM4yc4",
+  "source": "Smart Fit",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "kSWjzsO9KxA",
+   "source": "FitClass Academia"
+  }
  },
  "Abdominal na polia|Polia": {
   "id": "iFzpsOxMTMA",
@@ -12,13 +17,33 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Abdominal reverso|Peso corporal": {
   "title": "Abdominal reverso",
-  "id": "XY8KzdDcMFg",
-  "source": "PureGym"
+  "id": "lncZxHLN88M",
+  "source": "Lauret Training",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "XJNnrZsOhXQ",
+   "source": "Dilma e Jennifer"
+  }
+ },
+ "Abdução de quadril na polia|Polia": {
+  "title": "Abdução de quadril na polia",
+  "id": "Qk0X4x03hR0",
+  "source": "FISIculturismo.com.br",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "wpiZJ8E6afs",
+   "source": "Isabella Duarte Personal Online"
+  }
  },
  "Abdutora em pé|Máquina": {
   "title": "Abdutora em pé",
-  "id": "h_GFj05NehY",
-  "source": "Live Lean TV Daily Exercises"
+  "id": "Xo-PhNDaBJE",
+  "source": "Panobianco Academia",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "Dn8YBTUut5o",
+   "source": "Anna Koffke Personal Online"
+  }
  },
  "Adução de quadril na polia|Polia": {
   "id": "oexco1ihbCg",
@@ -62,8 +87,9 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Avanço reverso|Halteres": {
   "title": "Avanço reverso",
-  "id": "Q2k3kYbtOcI",
-  "source": "OPEX Fitness"
+  "id": "KFZJtZsk-xE",
+  "source": "Ademar Rodrigues Personal",
+  "language": "pt-BR"
  },
  "Barra fixa neutra|Peso corporal": {
   "id": "thg6cGXSlvY",
@@ -71,19 +97,26 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Barra fixa neutra"
  },
  "Barra fixa pronada|Peso corporal": {
-  "id": "thg6cGXSlvY",
-  "source": "Leandro Twin",
-  "title": "Barra fixa pronada"
+  "title": "Barra fixa pronada",
+  "id": "cudjKsC_5XU",
+  "source": "Alan Batista Personal e Fisioterapeuta",
+  "language": "pt-BR"
  },
  "Barra fixa supinada|Peso corporal": {
-  "id": "thg6cGXSlvY",
-  "source": "Leandro Twin",
-  "title": "Barra fixa supinada"
+  "title": "Barra fixa supinada",
+  "id": "oNSMi4d6O0M",
+  "source": "Ademar Rodrigues Personal",
+  "language": "pt-BR"
  },
  "Belt squat|Máquina": {
   "title": "Belt squat",
-  "id": "FCIZZvIM-I0",
-  "source": "Nexus Performance Australia"
+  "id": "yz4_Zpjx6Jw",
+  "source": "Gabriel Martins Fitness",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "-Zto71ouAjY",
+   "source": "COLISEU"
+  }
  },
  "Cadeira abdutora|Máquina": {
   "id": "e2gmqTG1OgQ",
@@ -107,18 +140,25 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Caminhada lateral com elástico|Elástico": {
   "title": "Caminhada lateral com elástico",
-  "id": "M5uxEQH5BUM",
-  "source": "National Academy of Sports Medicine (NASM)"
+  "id": "n-rFUWWZH4w",
+  "source": "Elastos",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "WO7oAT2aeO8",
+   "source": "Elastos"
+  }
  },
  "Chest press|Máquina": {
   "title": "Chest press",
-  "id": "lRo9zZ7EwpM",
-  "source": "National Academy of Sports Medicine (NASM)"
+  "id": "YIwYL1DjXzo",
+  "source": "Fitness Magazine Brasil",
+  "language": "pt-BR"
  },
  "Chest press convergente|Máquina": {
   "title": "Chest press convergente",
-  "id": "EeRz0yzXUvk",
-  "source": "Strong Made Simple"
+  "id": "Q_GpL0Aog5A",
+  "source": "Léo Brasil",
+  "language": "pt-BR"
  },
  "Crossover alto|Polia": {
   "id": "jqTlJt3JXzQ",
@@ -126,14 +166,16 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Crossover alto"
  },
  "Crossover baixo|Polia": {
-  "id": "jqTlJt3JXzQ",
-  "source": "Leandro Twin",
-  "title": "Crossover baixo"
+  "title": "Crossover baixo",
+  "id": "UNNXjsAr0HQ",
+  "source": "Via Brasil Club",
+  "language": "pt-BR"
  },
  "Crossover médio|Polia": {
-  "id": "jqTlJt3JXzQ",
-  "source": "Leandro Twin",
-  "title": "Crossover médio"
+  "title": "Crossover médio",
+  "id": "NJjeW7ssPSc",
+  "source": "Diego Cavalli",
+  "language": "pt-BR"
  },
  "Crucifixo inclinado|Halteres": {
   "id": "uy9Xk3SVrms",
@@ -151,9 +193,10 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "source": "Kronus Fit Cidade das Flores"
  },
  "Crucifixo inverso na polia|Polia": {
-  "id": "5HDkxzxe400",
-  "source": "Leandro Twin",
-  "title": "Crucifixo inverso na polia"
+  "title": "Crucifixo inverso na polia",
+  "id": "7BHjm0qhTQA",
+  "source": "Panobianco Academia",
+  "language": "pt-BR"
  },
  "Crucifixo máquina|Máquina": {
   "id": "FzCnfD0gOXo",
@@ -167,8 +210,9 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Crucifixo unilateral na polia|Polia": {
   "title": "Crucifixo unilateral na polia",
-  "id": "2QJ4UfbzdUk",
-  "source": "KeiserFitness"
+  "id": "PxgYuOxXMoE",
+  "source": "Treinos com Lauro Xavier",
+  "language": "pt-BR"
  },
  "Crunch|Peso corporal": {
   "id": "7YxVRiATugo",
@@ -177,8 +221,9 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Dead bug|Peso corporal": {
   "title": "Dead bug",
-  "id": "bxn9FBrt4-A",
-  "source": "National Academy of Sports Medicine (NASM)"
+  "id": "cejjzAHd4B8",
+  "source": "Ecotrainer",
+  "language": "pt-BR"
  },
  "Desenvolvimento Arnold|Halteres": {
   "title": "Desenvolvimento Arnold",
@@ -197,18 +242,21 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Desenvolvimento sentado|Barra": {
   "title": "Desenvolvimento sentado",
-  "id": "YNK3eQVevIs",
-  "source": "Buff Dudes Workouts"
+  "id": "q4_GDcrCWfQ",
+  "source": "Allan Henrique Evaristo",
+  "language": "pt-BR"
  },
  "Desenvolvimento sentado com halteres|Halteres": {
-  "id": "EuQAfhXBEvs",
-  "source": "Leandro Twin",
-  "title": "Desenvolvimento sentado com halteres"
+  "title": "Desenvolvimento sentado com halteres",
+  "id": "JWlDz1qaMr0",
+  "source": "Personal Trainer Fabio Lima",
+  "language": "pt-BR"
  },
  "Desenvolvimento Smith|Smith": {
-  "id": "EuQAfhXBEvs",
-  "source": "Leandro Twin",
-  "title": "Desenvolvimento Smith"
+  "title": "Desenvolvimento Smith",
+  "id": "kjVYH4k5wDU",
+  "source": "Personal Trainer Fabio Lima",
+  "language": "pt-BR"
  },
  "Desenvolvimento unilateral|Halteres": {
   "title": "Desenvolvimento unilateral",
@@ -246,14 +294,20 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Elevação lateral atrás do corpo"
  },
  "Elevação lateral inclinada|Halteres": {
-  "id": "IwWvZ0rlNXs",
-  "source": "Leandro Twin",
-  "title": "Elevação lateral inclinada"
+  "title": "Elevação lateral inclinada",
+  "id": "FjqvqGWXbTU",
+  "source": "Personal Trainer Fabio Lima",
+  "language": "pt-BR"
  },
  "Elevação lateral máquina|Máquina": {
   "title": "Elevação lateral máquina",
-  "id": "pEleWAwLHTU",
-  "source": "YMCA Calgary"
+  "id": "eAX6p8scKuQ",
+  "source": "BlueFit",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "7KmaeJ4z66s",
+   "source": "Via Brasil Club"
+  }
  },
  "Elevação lateral unilateral na polia|Polia": {
   "id": "sKPJdvVvHuI",
@@ -266,9 +320,10 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Encolhimento com barra"
  },
  "Encolhimento com halteres|Halteres": {
-  "id": "RhGjwIUe16E",
-  "source": "Leandro Twin",
-  "title": "Encolhimento com halteres"
+  "title": "Encolhimento com halteres",
+  "id": "Tenrw4gzViI",
+  "source": "Training for Health",
+  "language": "pt-BR"
  },
  "Encolhimento máquina|Máquina": {
   "title": "Encolhimento máquina",
@@ -276,14 +331,16 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "source": "Tiago Abreu Personal Trainer"
  },
  "Encolhimento Smith|Smith": {
-  "id": "RhGjwIUe16E",
-  "source": "Leandro Twin",
-  "title": "Encolhimento Smith"
+  "title": "Encolhimento Smith",
+  "id": "EhpgzlUSZjE",
+  "source": "Dicas shorts de Treino",
+  "language": "pt-BR"
  },
  "Extensão de quadril banco 45°|Peso corporal": {
   "title": "Extensão de quadril banco 45°",
-  "id": "f51wNnB_gWo",
-  "source": "Charles Glass"
+  "id": "XnbddpLcrgo",
+  "source": "Prof. Renato Perissinotto",
+  "language": "pt-BR"
  },
  "Extensão de quadril máquina|Máquina": {
   "id": "JhodVO0l1vw",
@@ -312,8 +369,13 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Face pull|Polia": {
   "title": "Face pull",
-  "id": "eTCBSFlCJ_s",
-  "source": "National Academy of Sports Medicine (NASM)"
+  "id": "kYMTJAx_dTM",
+  "source": "Personal Online",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "kamdxk0L4Yw",
+   "source": "Isabella Duarte Personal Online"
+  }
  },
  "Farmer walk|Halteres": {
   "title": "Farmer walk",
@@ -327,8 +389,9 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Flexão de joelho na polia|Polia": {
   "title": "Flexão de joelho na polia",
-  "id": "hQOu7Qwv298",
-  "source": "Sears"
+  "id": "McqPGM5iVoA",
+  "source": "Marcio Moura - Personal Trainer",
+  "language": "pt-BR"
  },
  "Flexão declinada|Peso corporal": {
   "title": "Flexão declinada",
@@ -337,8 +400,13 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Flexão diamante|Peso corporal": {
   "title": "Flexão diamante",
-  "id": "PAauHMIhWKg",
-  "source": "Fitclick"
+  "id": "8LnP1TosTt4",
+  "source": "Personal Trainer Fabio Lima",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "a0XOJaiHMv0",
+   "source": "Minuto em Foco"
+  }
  },
  "Flexão inclinada|Peso corporal": {
   "title": "Flexão inclinada",
@@ -357,8 +425,9 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Glute drive|Máquina": {
   "title": "Glute drive",
-  "id": "Ru51BhiNCbA",
-  "source": "Gyms Éconofitness"
+  "id": "UkuXJSerlBU",
+  "source": "Total Health",
+  "language": "pt-BR"
  },
  "Glúteo máquina|Máquina": {
   "id": "JhodVO0l1vw",
@@ -377,8 +446,9 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Hack squat|Máquina": {
   "title": "Hack squat",
-  "id": "scs5XcsZuc8",
-  "source": "PureGym"
+  "id": "O8gOJu9ph2E",
+  "source": "Panobianco Academia",
+  "language": "pt-BR"
  },
  "Hip thrust|Barra": {
   "id": "ptK0azwOXwM",
@@ -386,9 +456,10 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Hip thrust"
  },
  "Hip thrust máquina|Máquina": {
-  "id": "ptK0azwOXwM",
-  "source": "Leandro Twin",
-  "title": "Hip thrust máquina"
+  "title": "Hip thrust máquina",
+  "id": "OCMjir2i6uU",
+  "source": "Total Health",
+  "language": "pt-BR"
  },
  "Hip thrust Smith|Smith": {
   "title": "Hip thrust Smith",
@@ -427,18 +498,22 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Nordic curl|Peso corporal": {
   "title": "Nordic curl",
-  "id": "HrOhaEnwDQY",
-  "source": "Catalyst Athletics"
+  "id": "jMLU5xGA6DI",
+  "source": "Total Health",
+  "language": "pt-BR"
  },
  "Pallof press|Polia": {
   "title": "Pallof press",
-  "id": "GfTQ0RLZ7GA",
-  "source": "Catalyst Athletics"
+  "id": "91zJZhRx2u0",
+  "source": "Wallace Leite Personal",
+  "language": "pt-BR"
  },
  "Panturrilha donkey|Máquina": {
   "title": "Panturrilha donkey",
-  "id": "Ko_kZoahbAw",
-  "source": "Live Lean TV Daily Exercises"
+  "id": "jZlPICG6Uh8",
+  "source": "Snap Maromba",
+  "start": 166,
+  "language": "pt-BR"
  },
  "Panturrilha em pé|Máquina": {
   "id": "824pMjvGXgc",
@@ -456,9 +531,10 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Panturrilha sentada"
  },
  "Panturrilha Smith|Smith": {
-  "id": "824pMjvGXgc",
-  "source": "Leandro Twin",
-  "title": "Panturrilha Smith"
+  "title": "Panturrilha Smith",
+  "id": "yiz9HLxjHI4",
+  "source": "Infinity Academia",
+  "language": "pt-BR"
  },
  "Panturrilha unilateral com halter|Halteres": {
   "title": "Panturrilha unilateral com halter",
@@ -467,8 +543,9 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Paralelas com foco peitoral|Peso corporal": {
   "title": "Paralelas com foco peitoral",
-  "id": "2HYAeF6o7Bc",
-  "source": "PureGym"
+  "id": "OzzzSXL791E",
+  "source": "Lukas Rodrigues Treinador",
+  "language": "pt-BR"
  },
  "Paralelas com foco tríceps|Peso corporal": {
   "title": "Paralelas com foco tríceps",
@@ -492,23 +569,39 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Pendulum squat|Máquina": {
   "title": "Pendulum squat",
-  "id": "lYoYwBYU3tQ",
-  "source": "Colossus Fitness"
+  "id": "gRuC0Cs_Blo",
+  "source": "Total Health",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "bqKM3rg-Iv8",
+   "source": "Körper Academia"
+  }
  },
  "Ponte de glúteos com barra|Barra": {
   "title": "Ponte de glúteos com barra",
-  "id": "jfaJcqGjIJs",
-  "source": "MH Entrenamiento - Mr. Glúteo"
+  "id": "-h-7J2TFIeg",
+  "source": "Filipe Franco",
+  "language": "pt-BR"
  },
  "Ponte de glúteos unilateral|Peso corporal": {
   "title": "Ponte de glúteos unilateral",
-  "id": "lHXShY-FivU",
-  "source": "National Academy of Sports Medicine (NASM)"
+  "id": "2qBIZo4ngpA",
+  "source": "Clínica WA Saúde Integrada",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "MZV46iBPJMM",
+   "source": "Leda Guimarães"
+  }
  },
  "Prancha Copenhagen|Peso corporal": {
   "title": "Prancha Copenhagen",
-  "id": "5cTh21BfXzI",
-  "source": "Horton Barbell"
+  "id": "-tTy6qsI7NY",
+  "source": "XSTEAM",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "DVIPuxT0ZaE",
+   "source": "Henrique Noal"
+  }
  },
  "Prancha frontal|Peso corporal": {
   "id": "qNRqGqESAWU",
@@ -522,13 +615,15 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Pull through|Polia": {
   "title": "Pull through",
-  "id": "A30YKvpWGu4",
-  "source": "OPEX Fitness"
+  "id": "6IZ2EVYfB-o",
+  "source": "Breaking My Limits",
+  "language": "pt"
  },
  "Pulldown articulado|Máquina": {
   "title": "Pulldown articulado",
-  "id": "3QZFTr3v35g",
-  "source": "PRIME Fitness"
+  "id": "vhguuumozF4",
+  "source": "Prime Academia",
+  "language": "pt-BR"
  },
  "Pulldown braços estendidos|Polia": {
   "id": "v6-QIOY0nW0",
@@ -566,14 +661,16 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "source": "Prof. Matheus Gomes"
  },
  "Puxada neutra|Polia": {
-  "id": "pJM_rHhluK8",
-  "source": "Leandro Twin",
-  "title": "Puxada neutra"
+  "title": "Puxada neutra",
+  "id": "093htCVTlOE",
+  "source": "Jonathan Augusto Fit",
+  "language": "pt-BR"
  },
  "Puxada supinada|Polia": {
-  "id": "pJM_rHhluK8",
-  "source": "Leandro Twin",
-  "title": "Puxada supinada"
+  "title": "Puxada supinada",
+  "id": "uA3IrbUAVKA",
+  "source": "Jonathan Augusto Fit",
+  "language": "pt-BR"
  },
  "Puxada unilateral|Polia": {
   "title": "Puxada unilateral",
@@ -581,9 +678,14 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "source": "Vinicius Piffardini"
  },
  "Remada alta máquina|Máquina": {
-  "id": "wWLSErG8qGk",
-  "source": "Life Fitness / Hammer Strength",
-  "title": "Remada alta máquina"
+  "title": "Remada alta máquina",
+  "id": "47JMLSI6k5I",
+  "source": "Waldemar Guimarães",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "EAen_-kM9HE",
+   "source": "RJNET TRAINING"
+  }
  },
  "Remada apoiada no banco inclinado|Halteres": {
   "title": "Remada apoiada no banco inclinado",
@@ -606,19 +708,26 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Remada baixa neutra"
  },
  "Remada cavalinho|Barra": {
-  "id": "TfxJMertfsw",
-  "source": "Leandro Twin",
-  "title": "Remada cavalinho"
+  "title": "Remada cavalinho",
+  "id": "hr5ma7i2ggE",
+  "source": "Treino Mestre",
+  "language": "pt-BR"
  },
  "Remada com apoio peitoral|Máquina": {
   "title": "Remada com apoio peitoral",
-  "id": "FTwvmczf7bE",
-  "source": "Gerardi Performance"
+  "id": "VvT8ZFAo21Y",
+  "source": "Natan Tafarel Ribeiro",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "hpTLYFNVr_s",
+   "source": "Energy Fit Saúde"
+  }
  },
  "Remada convergente|Máquina": {
   "title": "Remada convergente",
-  "id": "KBe-D_1Tf7c",
-  "source": "YouTube"
+  "id": "sOzZZrWC9f0",
+  "source": "Triathlon da Praia",
+  "language": "pt-BR"
  },
  "Remada curvada pronada|Barra": {
   "id": "TfxJMertfsw",
@@ -631,9 +740,10 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "source": "Prof. Matheus Gomes"
  },
  "Remada curvada supinada|Barra": {
-  "id": "TfxJMertfsw",
-  "source": "Leandro Twin",
-  "title": "Remada curvada supinada"
+  "title": "Remada curvada supinada",
+  "id": "tbEt_QOsUxE",
+  "source": "Training for Health",
+  "language": "pt-BR"
  },
  "Remada Pendlay|Barra": {
   "title": "Remada Pendlay",
@@ -646,9 +756,10 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Remada unilateral"
  },
  "Remada unilateral na polia|Polia": {
-  "id": "HpWWreyaBN0",
-  "source": "Leandro Twin",
-  "title": "Remada unilateral na polia"
+  "title": "Remada unilateral na polia",
+  "id": "J4a5-GBIp2s",
+  "source": "Fitness Magazine Brasil",
+  "language": "pt-BR"
  },
  "Rosca alta bilateral|Polia": {
   "title": "Rosca alta bilateral",
@@ -661,9 +772,10 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Rosca alternada"
  },
  "Rosca baixa|Polia": {
-  "id": "Q8TqfD8E7BU",
-  "source": "Leandro Twin",
-  "title": "Rosca baixa"
+  "title": "Rosca baixa",
+  "id": "PfIZwm1P65U",
+  "source": "Filipe Franco Personal Trainer",
+  "language": "pt-BR"
  },
  "Rosca Bayesian|Polia": {
   "title": "Rosca Bayesian",
@@ -671,9 +783,10 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "source": "Treinador Christian Hartmann"
  },
  "Rosca bíceps máquina|Máquina": {
-  "id": "Q8TqfD8E7BU",
-  "source": "Leandro Twin",
-  "title": "Rosca bíceps máquina"
+  "title": "Rosca bíceps máquina",
+  "id": "KpHxwE4jjcs",
+  "source": "Lukas Rodrigues Treinador",
+  "language": "pt-BR"
  },
  "Rosca concentrada|Halteres": {
   "id": "EEpvOQAAtRo",
@@ -682,8 +795,9 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Rosca de punho|Halteres": {
   "title": "Rosca de punho",
-  "id": "VGkF2NTtao0",
-  "source": "Catalyst Athletics"
+  "id": "gp05fvOSlx4",
+  "source": "Nei Farinazo",
+  "language": "pt-BR"
  },
  "Rosca direta|Barra": {
   "id": "Q8TqfD8E7BU",
@@ -691,9 +805,10 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Rosca direta"
  },
  "Rosca direta barra EZ|Barra": {
-  "id": "Q8TqfD8E7BU",
-  "source": "Leandro Twin",
-  "title": "Rosca direta barra EZ"
+  "title": "Rosca direta barra EZ",
+  "id": "UpjnfCk_vsk",
+  "source": "Smart Fit",
+  "language": "pt-BR"
  },
  "Rosca inclinada|Halteres": {
   "title": "Rosca inclinada",
@@ -707,8 +822,13 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "Rosca inversa de punho|Halteres": {
   "title": "Rosca inversa de punho",
-  "id": "AX1Lm4c4-Uc",
-  "source": "Ejercicios en Casa"
+  "id": "cZqqnVXBsdU",
+  "source": "Ademar Rodrigues Personal",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "uJrqRMzFNdE",
+   "source": "Artagnan Consultoria Online"
+  }
  },
  "Rosca martelo|Halteres": {
   "id": "0qkQy8V2FC0",
@@ -716,9 +836,10 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Rosca martelo"
  },
  "Rosca martelo corda|Polia": {
-  "id": "0qkQy8V2FC0",
-  "source": "Leandro Twin",
-  "title": "Rosca martelo corda"
+  "title": "Rosca martelo corda",
+  "id": "BmDaMy2IiD0",
+  "source": "Marcio Moura - Personal Trainer",
+  "language": "pt-BR"
  },
  "Rosca martelo cruzada|Halteres": {
   "title": "Rosca martelo cruzada",
@@ -733,22 +854,30 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  "Rosca Scott unilateral|Halteres": {
   "title": "Rosca Scott unilateral",
   "id": "mNJrXU42Y5I",
-  "source": "YouTube"
+  "source": "Filipe Franco Personal Trainer",
+  "language": "pt-BR"
  },
  "Rosca simultânea|Halteres": {
-  "id": "S1HAcTVQVYE",
-  "source": "Leandro Twin",
-  "title": "Rosca simultânea"
+  "title": "Rosca simultânea",
+  "id": "ocLbyfHPFDs",
+  "source": "Junior Santé",
+  "language": "pt-BR"
  },
  "Shoulder press|Máquina": {
   "title": "Shoulder press",
-  "id": "GcY6TZxfS0k",
-  "source": "PureGym"
+  "id": "K--U1YsMHP8",
+  "source": "Smart Fit",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "xxr4_cPZfF0",
+   "source": "Fitness Magazine Brasil"
+  }
  },
  "Step up|Halteres": {
   "title": "Step up",
-  "id": "DxUNi119Qzs",
-  "source": "PureGym"
+  "id": "KCu2QHbnIZE",
+  "source": "WINZ Personal Academia",
+  "language": "pt-BR"
  },
  "Stiff|Barra": {
   "id": "u1E3_u2gJYE",
@@ -756,14 +885,16 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Stiff"
  },
  "Stiff com halteres|Halteres": {
-  "id": "u1E3_u2gJYE",
-  "source": "Leandro Twin",
-  "title": "Stiff com halteres"
+  "title": "Stiff com halteres",
+  "id": "gDLzXELl6AA",
+  "source": "Diego Cavalli",
+  "language": "pt-BR"
  },
  "Stiff Smith|Smith": {
-  "id": "u1E3_u2gJYE",
-  "source": "Leandro Twin",
-  "title": "Stiff Smith"
+  "title": "Stiff Smith",
+  "id": "sT-lNi04Q7c",
+  "source": "FISIculturismo.com.br",
+  "language": "pt-BR"
  },
  "Supino articulado unilateral|Máquina": {
   "title": "Supino articulado unilateral",
@@ -776,9 +907,14 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Supino declinado"
  },
  "Supino declinado com halteres|Halteres": {
-  "id": "J2g6qPBJfqo",
-  "source": "Leandro Twin",
-  "title": "Supino declinado com halteres"
+  "title": "Supino declinado com halteres",
+  "id": "5oUAqXhViSg",
+  "source": "MyTrainingPRO",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "nYaLW87VO5E",
+   "source": "BlueFit"
+  }
  },
  "Supino fechado|Barra": {
   "id": "ZiemT4r4DcU",
@@ -791,9 +927,10 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Supino inclinado"
  },
  "Supino inclinado com halteres|Halteres": {
-  "id": "WP1VLAt8hbM",
-  "source": "Leandro Twin",
-  "title": "Supino inclinado com halteres"
+  "title": "Supino inclinado com halteres",
+  "id": "o08b-jTMePQ",
+  "source": "Panobianco Academia",
+  "language": "pt-BR"
  },
  "Supino inclinado máquina|Máquina": {
   "title": "Supino inclinado máquina",
@@ -801,9 +938,14 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "source": "Rodrigo Macario"
  },
  "Supino inclinado Smith|Smith": {
-  "id": "WP1VLAt8hbM",
-  "source": "Leandro Twin",
-  "title": "Supino inclinado Smith"
+  "title": "Supino inclinado Smith",
+  "id": "HdI6iAqZC1I",
+  "source": "Ademar Rodrigues Personal",
+  "language": "pt-BR",
+  "alternative": {
+   "id": "lrXFoIyCb1Y",
+   "source": "XSTEAM"
+  }
  },
  "Supino reto|Barra": {
   "id": "EZMYCLKuGow",
@@ -811,24 +953,28 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Supino reto"
  },
  "Supino reto com halteres|Halteres": {
-  "id": "EZMYCLKuGow",
-  "source": "Leandro Twin",
-  "title": "Supino reto com halteres"
+  "title": "Supino reto com halteres",
+  "id": "WRvN4pBQzFs",
+  "source": "Jonathan Augusto Fit",
+  "language": "pt-BR"
  },
  "Supino reto Smith|Smith": {
-  "id": "EZMYCLKuGow",
-  "source": "Leandro Twin",
-  "title": "Supino reto Smith"
+  "title": "Supino reto Smith",
+  "id": "DC_a6yYUEYg",
+  "source": "Diego Cavalli",
+  "language": "pt-BR"
  },
  "Terra romeno máquina|Máquina": {
   "title": "Terra romeno máquina",
-  "id": "Hpnfqiik0i8",
-  "source": "Keren Zumba"
+  "id": "njtux-MdU94",
+  "source": "Treinador Christian Hartmann",
+  "language": "pt-BR"
  },
  "Terra romeno unilateral|Halteres": {
   "title": "Terra romeno unilateral",
-  "id": "4I6txKzGkzk",
-  "source": "Fit Father Project - Fitness For Busy Fathers"
+  "id": "cTL2-komEsk",
+  "source": "Gabriel Martins Fitness",
+  "language": "pt-BR"
  },
  "Tríceps barra reta|Polia": {
   "id": "dTqDKC0D6P4",
@@ -846,14 +992,16 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Tríceps coice"
  },
  "Tríceps coice na polia|Polia": {
-  "id": "PyKv23F-fVM",
-  "source": "Leandro Twin",
-  "title": "Tríceps coice na polia"
+  "title": "Tríceps coice na polia",
+  "id": "EzGoGAwE0hA",
+  "source": "Atlas Treino",
+  "language": "pt-BR"
  },
  "Tríceps corda|Polia": {
-  "id": "dTqDKC0D6P4",
-  "source": "Leandro Twin",
-  "title": "Tríceps corda"
+  "title": "Tríceps corda",
+  "id": "IZs9nXXSQew",
+  "source": "Cortex Movement",
+  "language": "pt-BR"
  },
  "Tríceps francês bilateral|Halteres": {
   "id": "YJ4kGE3eemY",
@@ -861,9 +1009,10 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
   "title": "Tríceps francês bilateral"
  },
  "Tríceps francês na polia|Polia": {
-  "id": "YJ4kGE3eemY",
-  "source": "Leandro Twin",
-  "title": "Tríceps francês na polia"
+  "title": "Tríceps francês na polia",
+  "id": "q8-FIW9EY9Y",
+  "source": "Cloud Gym",
+  "language": "pt-BR"
  },
  "Tríceps francês unilateral|Halteres": {
   "title": "Tríceps francês unilateral",
@@ -892,12 +1041,14 @@ export const EXERCISE_VIDEO_CATALOG=Object.freeze({
  },
  "V squat|Máquina": {
   "title": "V squat",
-  "id": "h4eE6-Hs2hQ",
-  "source": "Live Lean TV Daily Exercises"
+  "id": "HuuXRNF3XtQ",
+  "source": "Bluefit Campo Largo",
+  "language": "pt-BR"
  },
  "Wood chop|Polia": {
   "title": "Wood chop",
-  "id": "PCQCwP1Xy0g",
-  "source": "TurnFit - Vancouver Personal Trainers"
+  "id": "JTSnjRbzKj8",
+  "source": "Panobianco Academia",
+  "language": "pt-BR"
  }
 });
