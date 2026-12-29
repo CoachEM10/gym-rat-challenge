@@ -1,0 +1,14 @@
+/* Compact, legible and keyboard/touch friendly in both themes. */
+.gc169-weekly{border-top:1px solid var(--gc-border,#51434a);padding:12px 0 0;margin-top:12px}
+.gc169-weekly-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.gc169-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%;margin-bottom:8px}
+.gc169-days>div{min-width:0;text-align:center;border:1px solid var(--gc-border,#51434a);border-radius:9px;padding:6px 1px;display:grid;gap:4px;align-content:center;min-height:62px;overflow:hidden}
+.gc169-days>div.today{outline:2px solid #b57784;outline-offset:-2px}
+.gc169-days>div[data-state=registered]{background:#125f3f;color:#fff;border-color:#125f3f}
+.gc169-days>div[data-state=registered] small,.gc169-days>div[data-state=registered] span{color:#fff!important}
+.gc169-days>div>strong{font-size:15px;line-height:1}
+.gc169-days>div>small,.gc169-days>div>span{font-size:10px!important;line-height:1.2;color:var(--gc-text,inherit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gc169-weekly>button{width:100%;margin-top:6px}
+#main :is(button,input,select,textarea,summary):focus-visible{outline:2px solid #b57784!important;outline-offset:2px}
+@media(max-width:850px){#main .gc168-intake>button,#main .gc168-presets button,#main .gc168-renewal button{min-height:44px}#main .gc169-days>div{min-height:56px}.gc169-weekly-heading small{font-size:12px}.gc169-weekly>button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.gc169-weekly,.gc169-weekly *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

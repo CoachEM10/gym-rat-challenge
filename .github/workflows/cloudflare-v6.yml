@@ -27,6 +27,12 @@ jobs:
           node-version: 24
       - name: Run Gym Club regression suite
         run: node --test tests/*.test.mjs
+      - name: Install pinned browser test runner
+        run: npm install --no-save --package-lock=false playwright@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify launch journeys with synthetic accounts
+        run: node tests/v169-launch.smoke.mjs
   deploy:
     needs: validate
     runs-on: ubuntu-latest
@@ -37,3 +43,4 @@ jobs:
         run: |
           test -n "$DEPLOY_HOOK" || { echo 'Missing deploy hook'; exit 1; }
           curl --fail --silent --output /dev/null --request POST "$DEPLOY_HOOK"
+
