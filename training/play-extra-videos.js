@@ -9,7 +9,9 @@ export const extraPlayVideos = [
     "duration": "4 min de trabalho",
     "description": "Aula de abdômen identificada pelo canal como iniciante. Adapte a intensidade e as pausas.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "ExMTHTlx5Es",
@@ -20,7 +22,9 @@ export const extraPlayVideos = [
     "duration": "4 min",
     "description": "Referência sem impacto. Comece em intensidade confortável; não precisa fazer esforço máximo.",
     "explicitLevel": false,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "hensKjPyPiA",
@@ -31,7 +35,9 @@ export const extraPlayVideos = [
     "duration": "15 min",
     "description": "Aula para níveis iniciante ou intermediário; alterna exercícios e pausas.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "_LxnNTNNqSA",
@@ -42,7 +48,9 @@ export const extraPlayVideos = [
     "duration": "",
     "description": "Treino puxado baseado no formato Tabata, para quem já está habituado a intervalos intensos. Nível sugerido.",
     "explicitLevel": false,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "-hUdxh35rBY",
@@ -53,7 +61,9 @@ export const extraPlayVideos = [
     "duration": "25 min",
     "description": "Aula divulgada como avançada; revise os movimentos antes de usar.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "xT5fdihKCmY",
@@ -64,7 +74,9 @@ export const extraPlayVideos = [
     "duration": "",
     "description": "Aula de base de ciclismo indoor, sem presumir que seja HIIT. Faça sentada na bike ergométrica, em ritmo confortável.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "EWEHQN6IG3Y",
@@ -75,18 +87,23 @@ export const extraPlayVideos = [
     "duration": "",
     "description": "Intervalos na bicicleta indoor; ajuste a resistência e o ritmo. O canal indica adaptação a diferentes níveis.",
     "explicitLevel": false,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
-    "id": "V1SSieX6lPw",
+    "id": "MP-QmIOHHEE",
     "category": "HIIT na bike",
     "level": "Avançado",
-    "title": "HIIT de bicicleta · dois blocos",
-    "source": "WE FLOW · Fernanda Araujo",
-    "duration": "42 min",
-    "description": "Aula de HIIT avançado em dois blocos. Reserve para alunos condicionados e mantenha pedalada controlada.",
+    "title": "Bike avançada · progressivo e HIIT",
+    "source": "WE FLOW",
+    "duration": "",
+    "description": "Aula avançada de ciclismo indoor com progressivo e HIIT. Reserve para alunos condicionados e siga a orientação do treinador.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "title-found",
+    "metadataDate": "2026-12-29",
+    "publicTitle": "SPINNING AVANÇADO - PROGRESSIVO X HIIT"
   },
   {
     "id": "VY6DHDfpGAk",
@@ -97,7 +114,9 @@ export const extraPlayVideos = [
     "duration": "60 min",
     "description": "Sessão longa de ciclismo intervalado; nível avançado proposto pelo volume. Ajuste a resistência.",
     "explicitLevel": false,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "Zigv1eXdlp8",
@@ -108,7 +127,10 @@ export const extraPlayVideos = [
     "duration": "17 min de treino",
     "description": "Circuito inspirado no HYROX e apresentado para iniciantes; alternativa de aula em ambiente interno.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "title-found",
+    "metadataDate": "2026-12-29",
+    "publicTitle": "Treino HYROX para INICIANTES | 17 min para perder barriga - sem equipamentos"
   },
   {
     "id": "bcIgOy8ha3g",
@@ -119,7 +141,9 @@ export const extraPlayVideos = [
     "duration": "21 min",
     "description": "Aula de força e condicionamento em casa. Nível sugerido; não é simulação oficial de prova.",
     "explicitLevel": false,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "W6QRd-BUJR4",
@@ -130,7 +154,9 @@ export const extraPlayVideos = [
     "duration": "18 min",
     "description": "Circuito em casa sem equipamentos. Classificação sugerida, sem promessa de equivalência à prova.",
     "explicitLevel": false,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "HTLyfOIHP-E",
@@ -141,6 +167,8 @@ export const extraPlayVideos = [
     "duration": "6 min 45 s",
     "description": "Tutorial complementar com alternativas de movimentos e caminhada/corrida; não é uma aula completa. Mostra adaptações para iniciantes e avançados.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   }
 ];

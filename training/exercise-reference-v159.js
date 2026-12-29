@@ -1,5 +1,5 @@
 /* V160 — preserve exercise identities and protected coach uploads. */
-import {EXERCISE_VIDEO_CATALOG} from './exercise-video-catalog-v159.js?v=16000';
+import {EXERCISE_VIDEO_CATALOG} from './exercise-video-catalog-v159.js?v=17300';
 const normalized=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim().replace(/\s+/g,' ');
 const index=new Map(Object.entries(EXERCISE_VIDEO_CATALOG).map(([key,value])=>[normalized(key),value]));
 const validId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(id);
@@ -11,6 +11,7 @@ export function exerciseReference(exercise){
 }
 export function exerciseVideoSource(exercise){return hasOwnExerciseVideo(exercise)?'own':exerciseReference(exercise)?'reference':'none'}
 export const hasExerciseVideo=exercise=>exerciseVideoSource(exercise)!=='none';
+export const exerciseReviewKey=exercise=>hasOwnExerciseVideo(exercise)?'own:'+exercise.video_path:exerciseReference(exercise)?'reference:'+exerciseReference(exercise).id:null;
 export function exerciseSearchURL(exercise){
  const query=[exercise?.name,exercise?.equipment,'execução exercício português Brasil'].filter(Boolean).join(' ');
  return 'https://www.youtube.com/results?search_query='+encodeURIComponent(query);
@@ -80,7 +81,7 @@ export async function renderExerciseVideo({host,exercise,db,run,doc=document,api
   const token=generation;
   if(fromOwn){add('small','Vídeo do treinador indisponível. Mostrando uma referência do mesmo exercício.','gc160-video-status');addButton('Tentar vídeo do treinador novamente',own);}
   if(doc.defaultView?.navigator?.onLine===false){
-   add('small','Você está sem internet. Consulte a imagem de referência e as orientações do treinador.','gc160-video-status');const instructions=String(exercise.instructions||'').trim();if(instructions)add('p',instructions,'gc165-instructions');addButton('Tentar novamente',()=>external(item,isAlternative,fromOwn));return;
+   add('small','Você está sem internet. Consulte as orientações do treinador e a imagem, se estiver disponível.','gc160-video-status');const instructions=String(exercise.instructions||'').trim();if(instructions)add('p',instructions,'gc165-instructions');addButton('Tentar novamente',()=>external(item,isAlternative,fromOwn));return;
   }
   const frame=add('iframe',null,'gc159-youtube');frame.title='Demonstração: '+exercise.name;
   frame.src=exerciseEmbedURL(item,doc.defaultView?.location?.origin);frame.allow='accelerometer; autoplay; encrypted-media; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
@@ -91,11 +92,12 @@ export async function renderExerciseVideo({host,exercise,db,run,doc=document,api
   if(!isAlternative&&validId(item.alternative?.id))addButton('Ver outra demonstração',()=>external(item.alternative,true,fromOwn));
   addSearch();
   add('small','Siga a prescrição e as orientações do seu treinador.');
-  let retryAdded=false;function failure(){
+  addButton('Tentar carregar novamente',()=>external(item,isAlternative,fromOwn));
+  function failure(){
    if(!connected()||token!==generation)return;
    status.textContent='Este vídeo não pôde ser reproduzido aqui. Abra no YouTube ou escolha outra demonstração.';
    status.className='gc160-video-status gc160-video-error';
-   if(!allowSearch&&!isAlternative&&validId(item.alternative?.id)){external(item.alternative,true,fromOwn);return;}if(!retryAdded){retryAdded=true;addButton('Tentar carregar novamente',()=>external(item,isAlternative,fromOwn));}
+   if(!allowSearch&&!isAlternative&&validId(item.alternative?.id)){external(item.alternative,true,fromOwn);return;}
   }
   frame.addEventListener?.('error',failure,{once:true});
   Promise.resolve().then(()=>apiLoader(doc)).then(api=>{

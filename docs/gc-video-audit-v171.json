@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-29",
+  "method": "Public watch page and title/channel search; not audio or playback validation",
+  "entries": 181,
+  "primaryTitleFound": 82,
+  "primaryUnconfirmed": 99,
+  "replacements": [
+    {
+      "name": "Agachamento búlgaro com barra|Barra",
+      "previous": "IGf9fR4Y7Iw",
+      "current": "wENBoTTRDa8",
+      "channel": "Leandro Twin",
+      "publicTitle": "Agachamento búlgaro barra - execução exercício"
+    },
+    {
+      "name": "Cadeira extensora|Máquina",
+      "previous": "el3oHblB5DM",
+      "current": "MHuyh7LGNdY",
+      "channel": "Smart Fit",
+      "publicTitle": "Cadeira Extensora - Dicas Smart Fit"
+    },
+    {
+      "name": "Cadeira flexora|Máquina",
+      "previous": "Zss6E3VU6X0",
+      "current": "BvedRRkARzY",
+      "channel": "BlueFit",
+      "publicTitle": "Como Fazer Cadeira Flexora Corretamente | Leandro Twin"
+    },
+    {
+      "name": "Crucifixo inverso com halteres|Halteres",
+      "previous": "5HDkxzxe400",
+      "current": "SLQZOByDo04",
+      "channel": "Leandro Twin",
+      "publicTitle": "Crucifixo inverso halteres - execução exercício"
+    },
+    {
+      "name": "Crucifixo máquina|Máquina",
+      "previous": "FzCnfD0gOXo",
+      "current": "zEcIgGm7fxU",
+      "channel": "Pedro Rubini",
+      "publicTitle": "Como executar Crucifixo Máquina / Voador / Peck-Deck"
+    },
+    {
+      "name": "Desenvolvimento Smith|Smith",
+      "previous": "kjVYH4k5wDU",
+      "current": "mC9WPPVqgEM",
+      "channel": "Personal Trainer Fabio Lima",
+      "publicTitle": "DESENVOLVIMENTO FRONTAL NO SMITH | Fabio Lima."
+    },
+    {
+      "name": "Extensão de quadril na polia|Polia",
+      "previous": "JdHbXlggr6Q",
+      "current": "di-naWKmeIo",
+      "channel": "Fitness Magazine Brasil",
+      "publicTitle": "Extensão de quadril na polia"
+    },
+    {
+      "name": "Hip thrust|Barra",
+      "previous": "ptK0azwOXwM",
+      "current": "WA2Q1auA1zY",
+      "channel": "Nei Farinazo",
+      "publicTitle": "Nei Farinazo | Elevação Pélvica com Barra Livre (Hip Thrust)"
+    },
+    {
+      "name": "Leg press 45°|Máquina",
+      "previous": "nY8UsiAqwds",
+      "current": "NY5fw4Zaofg",
+      "channel": "Adrenalit",
+      "publicTitle": "LEG PRESS 45º (EXECUÇÃO CORRETA)"
+    },
+    {
+      "name": "Paralelas com foco tríceps|Peso corporal",
+      "previous": "_wUdg_4wCCk",
+      "current": "WDkgjWaPj5Y",
+      "channel": "Hipertrofia",
+      "publicTitle": "Como executar paralelas na barra para tríceps (dips)"
+    },
+    {
+      "name": "Peck deck|Máquina",
+      "previous": "FzCnfD0gOXo",
+      "current": "zEcIgGm7fxU",
+      "channel": "Pedro Rubini",
+      "publicTitle": "Como executar Crucifixo Máquina / Voador / Peck-Deck"
+    },
+    {
+      "name": "Pullover com halter|Halteres",
+      "previous": "-KaMXMMIVrU",
+      "current": "AaO_V7d-fWI",
+      "channel": "Gustavo Sá personal trainer",
+      "publicTitle": "Pullover com halter - explicando o exercício"
+    },
+    {
+      "name": "Remada baixa aberta|Polia",
+      "previous": "ZikmBCrzHag",
+      "current": "5Ox0JuhVZW4",
+      "channel": "Personal Reis",
+      "publicTitle": "Remada baixa aberta"
+    },
+    {
+      "name": "Shoulder press|Máquina",
+      "previous": "K--U1YsMHP8",
+      "current": "xxr4_cPZfF0",
+      "channel": "Nei Farinazo",
+      "publicTitle": "Desenvolvimento de ombro máquina"
+    },
+    {
+      "name": "Tríceps barra reta|Polia",
+      "previous": "dTqDKC0D6P4",
+      "current": "0YMP0o15oT0",
+      "channel": "BlueFit",
+      "publicTitle": "Como Fazer Tríceps na Polia com Barra Reta Corretamente | Leandro Twin Ensina"
+    }
+  ]
+}

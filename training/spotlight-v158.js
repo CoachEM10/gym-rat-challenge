@@ -177,7 +177,7 @@ export function openStudentTour({user,auth,main,nav,show=null,manual=false,repea
  function setBusy(value){
   busy=value;skip.disabled=value;back.disabled=value||index===0;next.disabled=value;demoButton.disabled=value;
   dots.forEach(b=>b.disabled=value);spotlight.disabled=value;
-  demoButton.textContent=value?'Abrindo…':demo?'Voltar ao guia':'Ver aba';
+  demoButton.textContent=value?'Abrindo…':demo?'Voltar ao guia':'Explorar aba';
  }
  async function navigate(route){
   // A guide preview changes only the screen, not records or navigation history.
@@ -219,9 +219,9 @@ export function openStudentTour({user,auth,main,nav,show=null,manual=false,repea
    try{await navigate('Central');demo=false}catch{status.textContent='Não foi possível voltar à Central.';return}finally{if(!finished)setBusy(false)}
    if(finished)return;
   }
-  index=i;const step=TOUR_STEPS[i];title.textContent=step.title;stepCount.textContent=(i+1)+' / '+STEP_COUNT;caption.textContent=step.short||step.text;
+  index=i;const step=TOUR_STEPS[i];title.textContent=step.title;stepCount.textContent='Etapa '+(i+1)+' de '+STEP_COUNT;caption.textContent=step.short||step.text;
   pathText.textContent=step.path||step.title;full.textContent=step.text;full.hidden=true;transcriptToggle.textContent='Ler texto completo';transcriptToggle.setAttribute('aria-expanded','false');
-  demoButton.hidden=!show||step.route==='Central'; demoButton.textContent='Ver aba';
+  demoButton.hidden=!show||step.route==='Central'; demoButton.textContent='Explorar aba';
   back.disabled=i===0;next.textContent=i===STEP_COUNT-1?'Começar':'Continuar';
   dots.forEach((b,j)=>{b.setAttribute('aria-current',i===j?'step':'false');b.classList.toggle('done',j<i)});
   showTarget(step);loadAudio();

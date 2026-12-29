@@ -1,5 +1,5 @@
-import {playVideos} from './play-references.js?v=16500';
-import {extraPlayVideos} from './play-extra-videos.js?v=16500';
+import {playVideos} from './play-references.js?v=17300';
+import {extraPlayVideos} from './play-extra-videos.js?v=17300';
 import {guidedModes,guidedLevels,createPlayTrainer} from './play-training.js?v=16500';
 export const referenceVideos=[...playVideos,...extraPlayVideos];
 export const referenceCategories=[...new Set(referenceVideos.map(v=>v.category))];
@@ -30,7 +30,7 @@ export function mountPlayExtras({root,user,coach}){
  const history=storage.get('play-guided-history',{});
  if(Object.keys(history).length)make('small',Object.values(history).filter(r=>r.complete).length+' configurações concluídas neste aparelho.',area,'gc165-local');
  make('h3','Aulas em vídeo',area,'gc165-video-heading');
- make('small',coach?'Referências provisórias para revisão técnica.':'Aulas complementares · referências provisórias. Siga as orientações do seu treinador.',area);
+ make('small',coach?referenceVideos.filter(v=>v.metadataStatus==='title-found').length+' de '+referenceVideos.length+' referências com título localizado. Áudio, reprodução e técnica ainda exigem conferência.':'Aulas complementares · referências provisórias. Siga as orientações do seu treinador.',area);
  const filter=make('div',null,area,'gc165-filters');
  function select(label,values){const lab=make('label',label,filter);const s=make('select',null,lab);values.forEach(v=>{const o=make('option',v,s);o.value=v});return s}
  const cat=select('Modalidade',['Todas',...referenceCategories]),lvl=select('Nível',['Todos',...guidedLevels]);
@@ -41,7 +41,7 @@ export function mountPlayExtras({root,user,coach}){
   modalContent.replaceChildren();
   const head=make('div',null,modalContent,'row between');make('h3',v.title,head);button(head,'Fechar',()=>modal.close());
   make('small',[v.level,v.duration,v.source].filter(Boolean).join(' · '),modalContent);
-  make('p',v.description,modalContent);
+  make('p',v.description,modalContent);if(coach)make('small',v.metadataStatus==='title-found'?'Título localizado: '+v.publicTitle:'Metadados públicos não confirmados.',modalContent);
   const playback=make('p',null,modalContent);playback.setAttribute('role','status');playback.textContent='Este vídeo externo precisa de internet. Se não abrir, use o link abaixo ou escolha um treino guiado.';let frame;function loadVideo(){if(doc.defaultView?.navigator?.onLine===false){playback.textContent='Você está sem internet. Volte aos treinos guiados ou tente novamente quando a conexão voltar.';return}frame?.remove();frame=make('iframe',null,modalContent,'gc165-player');frame.title=v.title;frame.src='https://www.youtube-nocookie.com/embed/'+v.id+'?rel=0&playsinline=1&hl=pt-BR&cc_lang_pref=pt';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.addEventListener('error',()=>{playback.textContent='O vídeo não abriu dentro do aplicativo. Tente novamente ou use o link do YouTube.'},{once:true});playback.after(frame)}loadVideo();button(modalContent,'Tentar carregar vídeo novamente',loadVideo);
   const link=make('a','Se não reproduzir, abrir no YouTube',modalContent,'play-secondary');link.href='https://www.youtube.com/watch?v='+v.id;link.target='_blank';link.rel='noopener noreferrer';
   make('small','Vídeo externo. O idioma da faixa de áudio e a execução ainda precisam de revisão completa pelo treinador.',modalContent);

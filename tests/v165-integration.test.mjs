@@ -5,7 +5,7 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const data=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
 const plans=data(read('training/play-training.js')),refs=data(read('training/play-references.js')),extra=data(read('training/play-extra-videos.js'));
 const {buildGuidedPlan,guidedLevels,guidedLocations}=await import(plans);
-const {referenceVideos,referenceCategories,filterReferences}=await import(data(read('training/play-extension-v165.js').replace('./play-training.js?v=16500',plans).replace('./play-references.js?v=16500',refs).replace('./play-extra-videos.js?v=16500',extra)));
+const {referenceVideos,referenceCategories,filterReferences}=await import(data(read('training/play-extension-v165.js').replace('./play-training.js?v=16500',plans).replace('./play-references.js?v=17300',refs).replace('./play-extra-videos.js?v=17300',extra)));
 test('34 unique attributed provisional videos, searchable by level and modality',()=>{
  assert.equal(referenceVideos.length,34);assert.equal(new Set(referenceVideos.map(v=>v.id)).size,34);
  assert.equal(referenceCategories.length,9);

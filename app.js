@@ -19,6 +19,8 @@ const section=t=>{let s=el('section');el('h2',t,s);return s};
 function gcAuthError(error){
  const msg=String(error?.message||'');
  if(/rate limit|too many|security purposes|seconds|over_email_send_rate_limit/i.test(msg))return 'Aguarde alguns minutos antes de solicitar outro e-mail.';
+ if(/invalid login credentials|invalid credentials|invalid_grant/i.test(msg))return 'E-mail ou senha incorretos. Confira os dados ou recupere sua senha.';
+ if(/email not confirmed|email_not_confirmed/i.test(msg))return 'Confirme seu e-mail pelo link de cadastro antes de entrar.';
  if(/same password|different from the old/i.test(msg))return 'Escolha uma senha diferente da anterior.';
  if(/weak password|password.*(least|characters)|password should/i.test(msg))return 'Escolha uma senha mais forte, com pelo menos 8 caracteres.';
  if(/expired|session missing|invalid.*token|otp_expired|refresh token|not authenticated/i.test(msg))return 'O link expirou ou a sessão não é válida. Solicite um novo e-mail.';
@@ -35,12 +37,12 @@ function gcAuthPanel(title){
 async function gcRequestRecovery(email=''){
  gcRecoveryMode=false;gcAuthCallbackError=false;gcRecoveryToken=null;gcRecoveryUser=null;gcClearAuthURL();
  const s=gcAuthPanel('Recuperar senha');el('p','Informe o e-mail cadastrado no Gym Club.',s);
- const input=field(s,'email','E-mail cadastrado');input.value=email;input.autocomplete='email';input.required=true;
+ const input=field(s,'email','E-mail cadastrado');input.setAttribute('aria-label','E-mail cadastrado');input.value=email;input.autocomplete='email';input.required=true;
  const status=el('p','',s);status.setAttribute('role','status');
  btn(s,'Enviar link de recuperação',async()=>{
   const address=input.value.trim();if(!address||!input.checkValidity()){status.textContent='Informe um e-mail válido.';return}
   const {error}=await db.auth.resetPasswordForEmail(address,{redirectTo:location.origin+'/'});
-  status.textContent=error?gcAuthError(error):'Se o e-mail estiver cadastrado, você receberá um link para criar sua nova senha. Verifique também a pasta Spam. Use apenas o link mais recente.';
+  status.textContent=error&&!/user not found|user_not_found|email not found/i.test(String(error.message||''))?gcAuthError(error):'Se o e-mail estiver cadastrado, você receberá um link para criar sua nova senha. Verifique também a pasta Spam. Use apenas o link mais recente.';
  });
  btn(s,'Voltar para entrar',async()=>{document.body.classList.remove('gym-recovery-mode');await start()});
 }
@@ -70,7 +72,7 @@ async function gcRecoveryScreen(){
  });
  btn(s,'Solicitar novo link',async()=>{const {error}=await db.auth.signOut({scope:'local'});if(error)throw Error('Não foi possível encerrar a sessão. Tente novamente.');await gcRequestRecovery(session.user.email||'')});
 }
-async function start(){delete root.dataset.gcReady;document.body.classList.remove('gym-recovery-mode');document.body.classList.remove('club-central-mode','club-challenge-mode');root.replaceChildren();profile=null;user=await readSessionUser(db.auth);if(!user){let s=section('Acesso individual'),e=field(s,'email','E-mail'),p=field(s,'password','Senha');e.autocomplete='username';p.autocomplete='current-password';e.required=p.required=true;const enter=btn(s,'Entrar',async()=>{if(!e.value.trim()||!p.value)throw Error('Informe o e-mail e a senha.');if(!e.checkValidity())throw Error('Informe um e-mail válido.');await run(db.auth.signInWithPassword({email:e.value.trim(),password:p.value}));await start()});for(const input of [e,p])input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&!enter.disabled){event.preventDefault();enter.click()}});btn(s,'Esqueci minha senha',()=>gcRequestRecovery(e.value.trim()));return}profile=await run(db.from('profiles').select('*').eq('id',user.id).maybeSingle());if(!profile){el('p','Aguardando cadastro pelo treinador.');btn(root,'Sair',async()=>{await db.auth.signOut();start()});return}await home()}
+async function start(){delete root.dataset.gcReady;document.body.classList.remove('gym-recovery-mode');document.body.classList.remove('club-central-mode','club-challenge-mode');root.replaceChildren();profile=null;user=await readSessionUser(db.auth);if(!user){let s=section('Acesso individual'),e=field(s,'email','E-mail'),p=field(s,'password','Senha');e.autocomplete='username';p.autocomplete='current-password';e.required=p.required=true;e.setAttribute('aria-label','E-mail');p.setAttribute('aria-label','Senha');const loginStatus=el('p','',s);loginStatus.className='gc173-login-status';loginStatus.setAttribute('role','status');const enter=btn(s,'Entrar',async()=>{loginStatus.textContent='';if(!e.value.trim()||!p.value){loginStatus.textContent='Informe o e-mail e a senha.';return}if(!e.checkValidity()){loginStatus.textContent='Informe um e-mail válido.';return}try{await run(db.auth.signInWithPassword({email:e.value.trim(),password:p.value}));await start()}catch(error){loginStatus.textContent=gcAuthError(error)}});for(const input of [e,p])input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&!enter.disabled){event.preventDefault();enter.click()}});btn(s,'Esqueci minha senha',()=>gcRequestRecovery(e.value.trim()));return}profile=await run(db.from('profiles').select('*').eq('id',user.id).maybeSingle());if(!profile){el('p','Aguardando cadastro pelo treinador.');btn(root,'Sair',async()=>{await db.auth.signOut();start()});return}await home()}
 let gymHomeLoading = false;
 
 async function home(){
@@ -5709,8 +5711,10 @@ premium = async function(season){
     }
 
     const email = field(form,'email','E-mail');
+    email.autocomplete='email';email.required=true;email.setAttribute('aria-label','E-mail');
     const password = field(form,'password','Criar senha');
     const confirm = field(form,'password','Confirmar senha');
+    for(const f of [password,confirm]){f.autocomplete='new-password';f.required=true;f.minLength=8;f.setAttribute('aria-label',f.placeholder)}
 
     btn(form,'Cadastrar-se',async()=>{
 
@@ -5718,8 +5722,8 @@ premium = async function(season){
         throw Error('Informe seu nome completo');
       }
 
-      if(!email.value.trim()){
-        throw Error('Informe seu e-mail');
+      if(!email.value.trim()||!email.checkValidity()){
+        throw Error('Informe um e-mail válido');
       }
 
       if(password.value.length < 8){
@@ -6530,7 +6534,7 @@ premium = async function(season){
    const removeReadyListener=new MutationObserver(()=>{if(!frame.isConnected){window.removeEventListener('message',onCentralReady);removeReadyListener.disconnect()}});
    removeReadyListener.observe(root,{childList:true});
    const toggle=active=>{document.body.classList.toggle('club-central-mode',active);document.body.classList.toggle('club-challenge-mode',!active);for(const child of root.children){if(child!==nav&&child!==frame){if(active){child.dataset.gr6Display=child.style.display;child.style.display='none'}else if('gr6Display' in child.dataset){child.style.display=child.dataset.gr6Display;delete child.dataset.gr6Display}}}frame.style.display=active?'block':'none';if(active)fitFrame()};
-   training.onclick=()=>{const cycleLink=new URLSearchParams(location.search).get('acompanhamento')==='1';history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=17000&desktop=14000&mode='+(profile.coach?'coach':'athlete')+(cycleLink?'&view=checkin':'');toggle(true)};
+   training.onclick=()=>{const cycleLink=new URLSearchParams(location.search).get('acompanhamento')==='1';history.replaceState(null,'','/');if(frame.style.display==='block')return;delete root.dataset.gcReady;frame.src='/training/?v=17300&desktop=14000&mode='+(profile.coach?'coach':'athlete')+(cycleLink?'&view=checkin':'');toggle(true)};
    challenge.onclick=async()=>{
      if(document.body.classList.contains('club-challenge-mode'))return;
      history.replaceState(null,'','/?module=challenge');

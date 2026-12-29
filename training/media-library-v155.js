@@ -2,7 +2,7 @@
 export const VIDEO_LIMIT=50*1024*1024;
 export const VIDEO_TYPES=['video/mp4','video/webm','video/quicktime'];
 export const normalizeMediaText=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
-import {hasExerciseVideo,hasOwnExerciseVideo,exerciseVideoSource,closeExerciseVideo} from './exercise-reference-v159.js?v=17000';
+import {hasExerciseVideo,hasOwnExerciseVideo,exerciseVideoSource,exerciseReference,exerciseReviewKey,closeExerciseVideo} from './exercise-reference-v159.js?v=17300';
 export {hasExerciseVideo};
 export function mediaCoverage(exercises,coverIds){
  const total=exercises.length,video=exercises.filter(hasExerciseVideo).length;
@@ -10,7 +10,8 @@ export function mediaCoverage(exercises,coverIds){
  const complete=cover!==null?exercises.filter(x=>coverIds.has(x.id)&&hasExerciseVideo(x)).length:null;
  return {total,video,cover,complete,pending:complete===null?null:total-complete};
 }
-export function filterMediaExercises(exercises,{query='',muscle='',equipment='',media='all',coverIds=null}={}){
+export function currentMediaReview(exercise,reviews){const row=reviews instanceof Map?reviews.get(exercise.id):null;return row?.source_key===exerciseReviewKey(exercise)&&['approved','issue'].includes(row.state)?row.state:'pending'}
+export function filterMediaExercises(exercises,{query='',muscle='',equipment='',media='all',coverIds=null,reviews=null}={}){
  const terms=normalizeMediaText(query).split(/\s+/).filter(Boolean);
  return exercises.filter(x=>{
   const hay=normalizeMediaText([x.name,x.muscle,x.equipment].join(' ')),video=hasExerciseVideo(x),cover=coverIds instanceof Set?coverIds.has(x.id):null;
@@ -23,6 +24,9 @@ export function filterMediaExercises(exercises,{query='',muscle='',equipment='',
   if(media==='no-cover')return cover===false;
   if(media==='complete')return video&&cover===true;
   if(media==='pending')return !video||cover===false;
+  if(media==='reviewed')return currentMediaReview(x,reviews)==='approved';
+  if(media==='review-issue')return currentMediaReview(x,reviews)==='issue';
+  if(media==='review-pending')return video&&currentMediaReview(x,reviews)==='pending';
   return true;
  }).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{sensitivity:'base'}));
 }
@@ -73,6 +77,11 @@ export async function renderMediaLibrary({root,db,run,el,btn,field,sel,ex,coach,
  for(const [key,label] of [['total','Exercícios'],['video','Com vídeo'],['own','Vídeos próprios'],['reference','Referências externas'],['cover','Com imagem offline'],['pending','Mídia pendente']]){
   const metric=create('div',null,metrics,'gc155-metric');metricNodes[key]=create('strong','—',metric);create('span',label,metric);
  }
+ const reviewPanel=coach?create('div',null,root,'gc173-media-review'):null;
+ let reviews=null,reviewFailed=false;
+ const reviewInfo=reviewPanel?create('p','Consultando revisão audiovisual…',reviewPanel):null;
+ if(reviewPanel){create('strong','Revisão de lançamento',reviewPanel);reviewInfo.setAttribute('role','status');}
+ function updateReviewInfo(){if(!reviewInfo)return;const refs=ex.filter(x=>exerciseVideoSource(x)==='reference');const confirmed=refs.filter(x=>exerciseReference(x)?.metadataStatus==='title-found').length;const reviewed=reviews instanceof Map?ex.filter(x=>currentMediaReview(x,reviews)==='approved').length:null;reviewInfo.textContent=confirmed+' de '+refs.length+' referências externas com título localizado publicamente. '+(reviewed===null?'Revisões do professor indisponíveis.':reviewed+' vídeos com reprodução, idioma e execução confirmados pelo professor.')+' Título localizado não garante que o vídeo abre nem que o áudio está em português.'}
  const filterBox=create('div',null,root,'gc155-filter-box');
  const searchBox=create('div',null,filterBox,'exercise-search');
  const magnifier=document.createElementNS('http://www.w3.org/2000/svg','svg');magnifier.setAttribute('viewBox','0 0 24 24');magnifier.setAttribute('aria-hidden','true');
@@ -82,7 +91,7 @@ export async function renderMediaLibrary({root,db,run,el,btn,field,sel,ex,coach,
  const filters=create('div',null,filterBox,'gc155-filters');
  const options=key=>[['','Todos'],...[...new Set(ex.map(x=>x[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(v=>[v,v])];
  function pick(label,opts){const p=create('div',null,filters);const n=sel(p,label,opts);n.setAttribute('aria-label',label);return n}
- const muscle=pick('Músculo',options('muscle')),equipment=pick('Equipamento',options('equipment')),media=pick('Mídia',[['all','Todas'],['video','Com vídeo'],['own','Vídeos próprios'],['reference','Referências externas'],['no-video','Sem vídeo'],['cover','Com imagem offline'],['no-cover','Sem imagem offline'],['complete','Vídeo e imagem'],['pending','Mídia pendente']]);
+ const muscle=pick('Músculo',options('muscle')),equipment=pick('Equipamento',options('equipment')),media=pick('Mídia',[['all','Todas'],['video','Com vídeo'],['own','Vídeos próprios'],['reference','Referências externas'],['no-video','Sem vídeo'],['cover','Com imagem offline'],['no-cover','Sem imagem offline'],['complete','Vídeo e imagem'],['pending','Mídia pendente'],...(coach?[['reviewed','Vídeos conferidos'],['review-issue','Vídeos para corrigir'],['review-pending','Aguardando revisão']]:[])]);
  const results=create('div',null,root,'gc155-results');
  const resultLabel=create('strong','',results);
  const status=create('small','Verificando imagens offline…',results);status.setAttribute('role','status');
@@ -90,7 +99,7 @@ export async function renderMediaLibrary({root,db,run,el,btn,field,sel,ex,coach,
  const more=action(root,'Carregar mais exercícios',()=>{limit+=24;draw()},'gc155-more');
  let covers=null,limit=24,coverError=false;
  function updateMetrics(){const m=mediaCoverage(ex,covers);for(const key of Object.keys(metricNodes))metricNodes[key].textContent=key==='own'?ex.filter(hasOwnExerciseVideo).length.toLocaleString('pt-BR'):key==='reference'?ex.filter(x=>exerciseVideoSource(x)==='reference').length.toLocaleString('pt-BR'):m[key]===null?'—':m[key].toLocaleString('pt-BR')}
- function mediaOptions(){for(const o of media.options)if(['cover','no-cover','complete','pending'].includes(o.value))o.disabled=covers===null;if(media.selectedOptions[0]?.disabled)media.value='all'}
+ function mediaOptions(){for(const o of media.options){if(['cover','no-cover','complete','pending'].includes(o.value))o.disabled=covers===null;if(['reviewed','review-issue','review-pending'].includes(o.value))o.disabled=reviews===null;}if(media.selectedOptions[0]?.disabled)media.value='all'}
  function refreshAfterChange(id,message){updateMetrics();draw();const target=[...list.querySelectorAll('details.gc155-exercise')].find(n=>n.dataset.exerciseId===String(id));if(target)target.open=true;if(message)status.textContent=message}
  function pill(parent,label,isReady){const n=create('span',label,parent,'gc155-pill');if(isReady)n.classList.add('gc155-ready');return n}
  function card(x){
@@ -102,6 +111,7 @@ export async function renderMediaLibrary({root,db,run,el,btn,field,sel,ex,coach,
   const source=exerciseVideoSource(x);
   const videoBadge=pill(badges,source==='own'?'Vídeo próprio':source==='reference'?'Vídeo de referência':'Sem vídeo',hasExerciseVideo(x));
   if(source==='reference')videoBadge.classList.add('gc159-reference-pill');
+  if(coach&&source!=='none'&&reviews instanceof Map){const checked=currentMediaReview(x,reviews);pill(badges,checked==='approved'?'Conferido':checked==='issue'?'Rever vídeo':'Revisão pendente',checked==='approved')}
   const imageBadge=pill(badges,covers===null?'Imagem não verificada':covers.has(x.id)?'Imagem offline':'Sem imagem',covers?.has(x.id));
   const body=create('div',null,a,'gc155-body'),preview=create('div',null,body,'gc155-preview');
   const instructions=create('p',x.instructions||'Sem instruções cadastradas.',body,'gc155-instructions');
@@ -116,6 +126,18 @@ export async function renderMediaLibrary({root,db,run,el,btn,field,sel,ex,coach,
   }
   let loaded=false;a.addEventListener('toggle',async()=>{if(a.open&&!loaded){loaded=true;preview.replaceChildren();create('small','Carregando imagem…',preview);const image=await loadCover(db,run,x.id);if(a.isConnected&&a.open){paint(image,!!image||(covers instanceof Set&&!covers.has(x.id)));if(!image&&(covers===null||covers.has(x.id)))loaded=false}else{loaded=false}}else if(!a.open){closeExerciseVideo(body)}});
   if(!coach)return;
+  if(source!=='none'){
+   const checkBox=create('div',null,body,'gc173-media-review');create('strong','Conferir vídeo principal',checkBox);
+   const ref=exerciseReference(x);
+   if(source==='reference'&&ref){create('small',ref.metadataStatus==='title-found'?'Título localizado em 29/12/2026: '+(ref.publicTitle||ref.title):'Metadados públicos não confirmados. Não significa que o vídeo foi removido.',checkBox,'gc173-meta-status')}
+   create('p','Assista ao vídeo principal antes de confirmar: ele precisa abrir, mostrar este exercício com o equipamento indicado e ter orientação em português (ou demonstração sem fala com instruções claras em português na ficha).',checkBox);
+   const checked=reviews instanceof Map?currentMediaReview(x,reviews):'unknown';create('small',checked==='approved'?'Conferido pelo professor':checked==='issue'?'Marcado para correção':checked==='unknown'?'Revisões indisponíveis':'Aguardando sua conferência',checkBox);
+   const controls=create('div',null,checkBox,'gc173-actions');
+   async function mark(state){if(!coach||!user?.id||!exerciseReviewKey(x))return;if(state==='approved'&&!confirm('Confirma que você assistiu ao vídeo principal, conferiu idioma/orientações e o movimento deste exercício?'))return;
+    const row={coach_id:user.id,exercise_id:x.id,source_key:exerciseReviewKey(x),state,checked_at:new Date().toISOString()};
+    await run(db.from('gc_launch_media_checks').upsert(row,{onConflict:'coach_id,exercise_id'}));if(!(reviews instanceof Map))reviews=new Map();reviews.set(x.id,row);updateReviewInfo();mediaOptions();refreshAfterChange(x.id,state==='approved'?'Revisão salva.':'Vídeo marcado para correção. O vínculo atual foi preservado.');}
+   action(controls,'Confirmar revisão',()=>mark('approved'));action(controls,'Marcar para correção',()=>mark('issue'));
+  }
   const edit=create('details',null,body,'gc155-edit');
   create('summary','Gerenciar mídia',edit);
   const videoBox=create('div',null,edit,'gc155-edit-part');
@@ -144,7 +166,7 @@ export async function renderMediaLibrary({root,db,run,el,btn,field,sel,ex,coach,
   if(!root.isConnected)return;
   for(const v of list.querySelectorAll('video'))v.pause();
   list.replaceChildren();
-  const matches=filterMediaExercises(ex,{query:search.value,muscle:muscle.value,equipment:equipment.value,media:media.value,coverIds:covers});
+  const matches=filterMediaExercises(ex,{query:search.value,muscle:muscle.value,equipment:equipment.value,media:media.value,coverIds:covers,reviews});
   resultLabel.textContent=matches.length+' exercício(s) · '+Math.min(limit,matches.length)+' exibidos';
   for(const x of matches.slice(0,limit))card(x);
   if(!matches.length)create('p','Nenhum exercício encontrado. Ajuste os filtros.',list,'gc155-empty');
@@ -160,5 +182,10 @@ export async function renderMediaLibrary({root,db,run,el,btn,field,sel,ex,coach,
   if(root.isConnected){retry.hidden=!coverError;mediaOptions();updateMetrics();draw()}
  }
  const retry=action(results,'Atualizar imagens',refreshCoverStatus);retry.hidden=true;
- updateMetrics();mediaOptions();draw();await refreshCoverStatus();
+ async function refreshReviews(){
+  if(!coach)return;try{const rows=await run(db.from('gc_launch_media_checks').select('exercise_id,source_key,state').eq('coach_id',user.id));if(!Array.isArray(rows))throw Error('Revisão indisponível');reviews=new Map(rows.map(x=>[x.exercise_id,x]));reviewFailed=false}catch{reviews=null;reviewFailed=true}
+  if(root.isConnected){updateReviewInfo();mediaOptions();draw();if(reviewRetry)reviewRetry.hidden=!reviewFailed}
+ }
+ const reviewRetry=reviewPanel?action(reviewPanel,'Atualizar revisão',refreshReviews):null;if(reviewRetry)reviewRetry.hidden=true;
+ updateMetrics();mediaOptions();draw();await Promise.all([refreshCoverStatus(),refreshReviews()]);
 }

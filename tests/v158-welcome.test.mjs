@@ -47,7 +47,7 @@ test('student welcome describes actual student features, not unassigned plans',(
 });
 test('integration keeps app entrance, has replay, photo and protected first access',()=>{
  const s=read('training/welcome-v158.js'),html=read('training/index.html'),css=read('training/welcome-v158.css'),root=read('index.html');
- assert.match(html,/spotlight-v158\.js\?v=16700/);assert.match(html,/welcome-v158\.css\?v=15800/);
+ assert.match(html,/spotlight-v158\.js\?v=17300/);assert.match(html,/welcome-v158\.css\?v=15800/);
  assert.match(html,/await show\(new URLSearchParams\(location.search\).*?;installStudentTour\(\{user,coach,auth:db.auth,menu,nav,main,show\}\)/);
  assert.match(s,/if\(!preview&&!user\?\.id\)return null/);assert.match(s,/Conhecer o Gym Club/);assert.match(s,/Pular apresentação/);
  assert.match(s,/if\(validWelcomeMedia\(media,WELCOME_STEPS\[role\]\)/);

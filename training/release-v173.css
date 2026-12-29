@@ -1,0 +1,40 @@
+/* Small, accessible release refinements; preserve the Gym Club theme. */
+#main .gc173-release{max-width:860px;margin-inline:auto}
+.gc173-release-intro,.gc173-release-panel,.gc173-media-review{padding:14px;border:1px solid var(--gc-border,#783f49);background:var(--gc-card,#101010);border-radius:12px;margin:10px 0;min-width:0}
+.gc173-release-intro>strong{font-size:18px}
+.gc173-release-panel h3{margin:4px 0 8px}
+.gc173-release-panel p,.gc173-media-review p{font-size:13px;line-height:1.5;margin:6px 0 10px}
+.gc173-release-panel :is(select,textarea){width:100%;max-width:100%;margin:6px 0 10px;min-height:44px}
+.gc173-release-panel textarea{font:inherit;line-height:1.45;resize:vertical}
+.gc173-release-panel summary{font-weight:750;cursor:pointer;min-height:36px;padding:4px 0}
+.gc173-release-panel progress{display:block;width:100%;height:9px;accent-color:#935565;margin:12px 0}
+.gc173-pilot-list{display:grid;gap:7px;margin:10px 0}
+.gc173-pilot-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px;border:1px solid var(--gc-border,#783f49);border-radius:8px;padding:9px;min-width:0}
+.gc173-pilot-row>div{flex:1;min-width:100px;overflow-wrap:anywhere}
+.gc173-pilot-row small{display:block;font-size:12px;margin-top:3px}
+.gc173-pilot-row button{width:auto!important;margin:0!important;padding:7px 10px!important;min-height:40px}
+.gc173-check{display:flex!important;align-items:center;gap:10px;font-size:13px;line-height:1.35;margin:10px 0}
+.gc173-check input[type=checkbox]{width:20px;height:20px;min-width:20px;margin:0;accent-color:#935565}
+.gc173-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.gc173-actions button{flex:1;min-width:145px}
+.gc173-primary{background:#783f49!important;color:#fff!important;border-color:#a16070!important}
+.gc173-release-panel button:disabled{opacity:.53;cursor:not-allowed}
+.gc173-tour-replay{font-size:12px!important;min-height:38px!important;padding:6px 10px!important;margin:0!important;align-self:center;white-space:nowrap}
+.gc173-media-review{display:grid;gap:6px;padding:10px}
+.gc173-media-review strong{font-size:13px}
+.gc173-media-review p{margin:0}
+.gc173-media-review .gc173-actions{margin:0}
+.gc173-media-review button{font-size:12px!important}
+.gc173-meta-status{font-size:12px;padding:4px 0}
+#main.gc173-route-enter>section,#main.gc173-route-enter>.gc-central-hero{animation:gc173-enter .18s cubic-bezier(.2,.65,.3,1) both}
+@keyframes gc173-enter{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:850px){
+ html[data-gc-role] #nav>button.more-toggle.gc173-current-more{background:#783f49!important;color:#fff!important;border-color:#a16070!important}
+ html[data-gc-role] #nav>button.more-toggle .gc173-more-label{display:block;overflow:hidden;text-overflow:ellipsis;width:100%;white-space:nowrap;font-size:10px;line-height:1.2}
+ html[data-gc-role] #nav>button:is(.active,[aria-current=page]){transition:background-color .16s ease,border-color .16s ease,color .16s ease;position:relative}
+ html[data-gc-role] #nav>button:is(.active,[aria-current=page])::before{content:'';position:absolute;top:2px;left:calc(50% - 10px);width:20px;height:2px;border-radius:2px;background:#f2d9b8}
+ .gc173-release-intro,.gc173-release-panel{padding:12px}
+ .gc173-pilot-row{gap:5px}
+ .gc173-media-review .gc173-actions{display:grid;grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){#main.gc173-route-enter>section,#main.gc173-route-enter>.gc-central-hero{animation:none!important}html[data-gc-role] #nav>button{transition:none!important}}

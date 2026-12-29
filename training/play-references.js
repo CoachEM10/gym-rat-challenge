@@ -10,7 +10,10 @@ export const playVideos = [
     "duration": "",
     "description": "Rotina de corpo inteiro voltada a quem está começando.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "title-found",
+    "metadataDate": "2026-12-29",
+    "publicTitle": "Treino INICIANTES para o CORPO TODO! - Carol Borba"
   },
   {
     "id": "ba1GGPvC6S8",
@@ -21,7 +24,9 @@ export const playVideos = [
     "duration": "22 min de treino",
     "description": "Vídeo escolhido por você: dois circuitos com pausa entre eles.",
     "explicitLevel": false,
-    "reference": true
+    "reference": true,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "h7nmWyQO89A",
@@ -32,7 +37,9 @@ export const playVideos = [
     "duration": "38 min",
     "description": "Sessão intervalada mais longa com halteres; ajuste a carga.",
     "explicitLevel": false,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "NXonOboOmBo",
@@ -43,7 +50,10 @@ export const playVideos = [
     "duration": "",
     "description": "Aula sem saltos para quem está começando.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "title-found",
+    "metadataDate": "2026-12-29",
+    "publicTitle": "Treino iniciantes em casa  - sem equipamentos zero impacto - Carol Borba"
   },
   {
     "id": "extd0QhyvkQ",
@@ -54,7 +64,9 @@ export const playVideos = [
     "duration": "",
     "description": "Sessão de funcional e HIIT explicitamente intermediária.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "REZZnantHN4",
@@ -65,7 +77,10 @@ export const playVideos = [
     "duration": "",
     "description": "A aula oferece versões iniciante e avançada; use a avançada apenas se adequada.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "title-found",
+    "metadataDate": "2026-12-29",
+    "publicTitle": "Treino FUNCIONAL em CASA sem EQUIPAMENTO! Iniciante e Avançado QUEIMAR GORDURA - Laice Rodrigues"
   },
   {
     "id": "rIJYNzTyEl8",
@@ -76,7 +91,10 @@ export const playVideos = [
     "duration": "",
     "description": "Treino leve para aprender a rotina de inferiores.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "title-found",
+    "metadataDate": "2026-12-29",
+    "publicTitle": "Pernas e glúteos para iniciantes - em casa- treino leve para quem está começando -Carol Borba"
   },
   {
     "id": "cdgDWGOwo9g",
@@ -87,7 +105,9 @@ export const playVideos = [
     "duration": "30 min",
     "description": "Sessão com pesos e intervalos; escolha a carga adequada.",
     "explicitLevel": false,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "GdDssKGYv94",
@@ -98,7 +118,9 @@ export const playVideos = [
     "duration": "",
     "description": "Treino de inferiores indicado pelo canal como avançado.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "wYUHrvWLy7U",
@@ -109,7 +131,10 @@ export const playVideos = [
     "duration": "",
     "description": "Introdução ao treino de abdômen.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "title-found",
+    "metadataDate": "2026-12-29",
+    "publicTitle": "Como começar a fazer Abdominais - Treino para Iniciantes - Carol Borba"
   },
   {
     "id": "S6Lkbu4X3hM",
@@ -120,7 +145,9 @@ export const playVideos = [
     "duration": "15 min",
     "description": "Aula para acompanhar em casa, sem equipamento.",
     "explicitLevel": false,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "F8N2nsaIOxc",
@@ -131,7 +158,9 @@ export const playVideos = [
     "duration": "",
     "description": "Treino de abdômen identificado pelo canal como avançado.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "BW3WQQguYkc",
@@ -142,7 +171,10 @@ export const playVideos = [
     "duration": "16 min",
     "description": "Aula sem equipamentos e sem impacto.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "title-found",
+    "metadataDate": "2026-12-29",
+    "publicTitle": "Cardio HIIT - INICIANTES SEM IMPACTO - TREINO EM CASA, TUDO EM PÉ, SEM EQUIPAMENTOS, 16 minutos"
   },
   {
     "id": "x6tyJQFBxFw",
@@ -153,7 +185,9 @@ export const playVideos = [
     "duration": "30 min",
     "description": "Sessão intervalada de condicionamento, sem equipamento.",
     "explicitLevel": false,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "nI97la6TgbU",
@@ -164,7 +198,9 @@ export const playVideos = [
     "duration": "40 min",
     "description": "Sessão longa de HIIT; adapte o ritmo e as pausas.",
     "explicitLevel": false,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "dU1WQ8DMYAU",
@@ -175,7 +211,10 @@ export const playVideos = [
     "duration": "",
     "description": "Aula de quadril para iniciantes.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "title-found",
+    "metadataDate": "2026-12-29",
+    "publicTitle": "Aula de Alongamento e Mobilidade de Quadril  para iniciantes!"
   },
   {
     "id": "wOZ2JwkaX8A",
@@ -186,7 +225,9 @@ export const playVideos = [
     "duration": "15 min",
     "description": "Movimentos integrados de mobilidade e controle corporal.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "gNFXAcQK9LI",
@@ -197,7 +238,10 @@ export const playVideos = [
     "duration": "",
     "description": "Sequência indicada pelo canal para intermediários e avançados.",
     "explicitLevel": true,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "title-found",
+    "metadataDate": "2026-12-29",
+    "publicTitle": "MOBILIDADE DE QUADRIL PRÉ-TREINO - Intermediário/ avançado"
   },
   {
     "id": "E6q3dYsHUno",
@@ -208,7 +252,10 @@ export const playVideos = [
     "duration": "",
     "description": "Referência complementar para duas articulações; nível sugerido.",
     "explicitLevel": false,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "title-found",
+    "metadataDate": "2026-12-29",
+    "publicTitle": "Mobilidade de quadril e tornozelo - Como Fazer!"
   },
   {
     "id": "Uv-t8qa8ujI",
@@ -219,7 +266,9 @@ export const playVideos = [
     "duration": "12 min",
     "description": "Aula guiada complementar para mobilidade e controle de coluna e quadril.",
     "explicitLevel": false,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   },
   {
     "id": "Na_a2gS-vGc",
@@ -230,6 +279,8 @@ export const playVideos = [
     "duration": "",
     "description": "Referência complementar de rotação torácica e quadril.",
     "explicitLevel": false,
-    "reference": false
+    "reference": false,
+    "metadataStatus": "unconfirmed",
+    "metadataDate": "2026-12-29"
   }
 ];
