@@ -23,3 +23,9 @@ Esta entrega é uma candidata para beta, não um anúncio de estreia comercial.
 
 ## V174 — critério de aprovação
 Sete dias completos de uso por cinco alunos reais com registro, feedback revisado, validação dos vídeos usados, teste real de acesso/e-mail e decisão do treinador sobre avisos de segurança. Não liberar uma campanha comercial automática apenas por passar testes sintéticos.
+
+## Verificação após publicação
+
+- V173 pública confirmada (meta 17300 e app.js?v=club-17300). CI: 284/284 testes, navegação professor/aluno, tutorial, menu ativo, Play, desafio, formulário de recuperação sintético, piloto e revisão em 393 e 1440 px, PNG Stories e ficha cardio offline.
+- A inspeção do armazenamento encontrou 0 objetos no bucket gr6-exercise-videos e um vínculo órfão em Abdução de quadril na polia. O vínculo foi arquivado em gc_private.gc_release_video_recovery, com RLS e sem acessos anon/authenticated, e somente o apontamento inexistente foi removido da ficha. A referência externa exata já estava disponível; 181/181 exercícios continuam com instruções e referência no catálogo. Não houve exclusão de arquivo nem alteração de ficha de aluno. 0 imagens offline cadastradas.
+- Nenhum piloto ou revisão humana gravados. A versão de produção está tecnicamente disponível; V174 permanece condicionada a uso humano real e conferência final.
