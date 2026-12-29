@@ -4,6 +4,7 @@ on:
     branches: [v6-training]
     paths:
       - 'training/**'
+      - 'tests/**'
       - 'index.html'
       - 'app.js'
       - 'manifest.json'
