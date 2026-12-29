@@ -1,0 +1,13 @@
+.gc168-intake,.gc168-renewal,.gc168-presets{margin:12px 0;padding:12px;border-radius:14px}
+.gc168-intake{border:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.gc168-intake>button{width:100%;margin:4px 0}
+.gc168-intake [role=status] p{font-size:.9rem;overflow-wrap:anywhere}
+.gc168-cardio-guide{display:grid;gap:8px;margin:10px 0}
+.gc168-cardio-guide>div{border-left:2px solid #ad6975;padding:4px 10px}
+.gc168-cardio-guide p{font-size:.9rem;line-height:1.45;margin:4px 0}
+.gc168-volume{display:grid;gap:8px}
+.gc168-volume>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(75px,110px);align-items:center;gap:4px 12px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent)}
+.gc168-volume strong,.gc168-volume small{grid-column:1}
+.gc168-volume label{grid-column:2;grid-row:1;font-size:.7rem}
+.gc168-volume select{grid-column:2;grid-row:2;margin:0;width:100%}
+@media(max-width:600px){.gc168-intake,.gc168-renewal,.gc168-presets{padding:9px}.gc168-volume>div{grid-template-columns:minmax(0,1fr) 95px}}

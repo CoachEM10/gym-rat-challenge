@@ -1,7 +1,7 @@
 import {auditDraft} from './roadmap-v24.js?v=2400';
 /* EM Squad Coach Engine V17.1 — deterministic, no external AI or automatic publishing. */
 import {sessionProgram,exerciseBank,matchExercise,instantiate} from './programs-v16.js?v=5200';
-import {estimateSeconds,analyzePlan} from './prescription-analysis-v17.js?v=2400';
+import {estimateSeconds,analyzePlan} from './prescription-analysis-v17.js?v=16800';
 import {seriesPlan} from './series-v12.js?v=1200';
 import {renderPreviewEditor} from './em-preview-editor-v53.js?v=5300';
 import {renderMethodSettings,adjustMethod} from './em-method-v60.js?v=6001';
@@ -83,9 +83,9 @@ export function resolveProgram(program,catalog,bindings,excluded=[]){
  for(const d of durations){const ids=result.items.filter(x=>x.day===d.day).map(x=>x.exercise_id);if(new Set(ids).size!==ids.length)issues.push('Treino '+d.day+': exercícios duplicados; confirme equivalências distintas.')}
  return {...result,durations,issues};
 }
-export function renderCoachEngine(parent,{el,btn,sel,field,catalog,onLoad,hasAthlete,userId}){
+export function renderCoachEngine(parent,{el,btn,sel,field,catalog,onLoad,hasAthlete,userId,loadAnam,openAnam,onManual}){
  const panel=el('details',null,parent);panel.className='gc14-fold gc51-engine';panel.open=hasAthlete();el('summary','Montar treino inteligente',panel);
- el('small','Hipertrofia para adultos · 3 passos · rascunho gratuito, sem IA externa.',panel);
+ el('small','Hipertrofia para adultos · sugestão automática com revisão do professor.',panel);
  el('h3','1. Escolha o perfil do treino',panel);
  const controls=el('div',null,panel);controls.className='gc51-controls';
  const focus=el('details',null,controls);focus.className='gc52-priorities';const focusTitle=el('summary','Prioridade: Geral',focus);const focusChecks=new Map();for(const [id,name] of focusOptions){const l=el('label',null,focus),c=el('input',null,l);c.type='checkbox';c.style.width='auto';c.checked=id==='general';l.append(' '+name);focusChecks.set(id,c);c.onchange=()=>{if(c.checked){if(id==='general'){for(const [k,v] of focusChecks)if(k!=='general')v.checked=false;}else focusChecks.get('general').checked=false;}if(![...focusChecks.values()].some(v=>v.checked))focusChecks.get('general').checked=true;syncFocus();clear()}}const selectedFocus=()=>[...focusChecks].filter(([,v])=>v.checked).map(([id])=>id);function syncFocus(){focusTitle.textContent='Prioridade: '+selectedFocus().map(id=>focusOptions.find(x=>x[0]===id)[1]).join(', ')}const level=sel(controls,'Nível',[['1','Iniciante'],['2','Intermediário'],['3','Avançado']]),frequency=sel(controls,'Dias por semana',[2,3,4,5,6].map(n=>[String(n),String(n)+' dias'])),time=field(controls,'Minutos por treino','number','60');
@@ -96,6 +96,23 @@ export function renderCoachEngine(parent,{el,btn,sel,field,catalog,onLoad,hasAth
  frequency.onchange=()=>{checks.forEach((c,i)=>c.checked=weekdaysDefault[+frequency.value]?.includes(i)||false);syncWeek();clear()};checks.forEach(c=>c.onchange=()=>{frequency.value=String(checks.filter(x=>x.checked).length);syncWeek();clear()});
  if(userId){try{const key='gc.em33.draft:'+userId,p=JSON.parse(sessionStorage.getItem(key)||'null');if(hasAthlete())sessionStorage.removeItem(key);if(p&&Number.isFinite(p.at)&&Date.now()-p.at>=0&&Date.now()-p.at<300000&&focusOptions.some(x=>x[0]===p.focus)&&[1,2,3].includes(p.level)&&[2,3,4,5,6].includes(p.frequency)&&Number.isInteger(p.minutes)&&p.minutes>=20&&p.minutes<=120){for(const [id,c] of focusChecks)c.checked=id===p.focus;syncFocus();level.value=String(p.level);frequency.value=String(p.frequency);time.value=String(p.minutes);checks.forEach((c,i)=>c.checked=weekdaysDefault[p.frequency].includes(i));panel.open=true}}catch{}}
  syncWeek();
+ if(loadAnam){
+  const intake=el('div',null,panel);intake.className='gc168-intake';panel.insertBefore(intake,panel.querySelector('h3'));
+  const info=el('div',null,intake);info.setAttribute('role','status');
+  btn(intake,'Utilizar dados da anamnese',async()=>{if(!hasAthlete())throw Error('Selecione o aluno acima.');const row=await loadAnam();if(!intake.isConnected)return;info.replaceChildren();if(!row){el('p','Nenhuma anamnese registrada. Preencha ou revise manualmente.',info);return}const a=row.answers||{},tr=a.Treino||{},personal=a['Dados pessoais']||{},health=a['Saúde']||{},imported=[];
+    const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const byDay=['segunda','terca','quarta','quinta','sexta','sabado','domingo'];const availability=norm(tr['Dias disponíveis']);const ds=byDay.flatMap((x,i)=>new RegExp('\\b'+x+'\\b').test(availability)?[i]:[]);
+    const freq=Number(tr['Dias de musculação por semana (0 a 7)']);const n=ds.length>=2&&ds.length<=6?ds.length:freq>=2&&freq<=6?freq:null;
+    if(n){frequency.value=String(n);checks.forEach((c,i)=>c.checked=(ds.length===n?ds:weekdaysDefault[n]).includes(i));syncWeek();imported.push(n+' dias/semana')}
+    const raw=String(tr['Duração disponível por sessão']||'');const m=raw.match(/^(\d{1,3})\s*(?:min(?:utos?)?)?$/i);if(m&&+m[1]>=15&&+m[1]<=120){time.value=m[1];imported.push(m[1]+' min/sessão')}
+    const exp=norm(tr['Experiência com musculação']);if(/^(iniciante|nunca treinei|intermediario|avancado)$/.test(exp)){level.value=/iniciante|nunca/.test(exp)?'1':exp==='intermediario'?'2':'3';imported.push('nível informado')}
+    confirmed.checked=false;clear();el('strong','Anamnese de '+new Date(row.created_at).toLocaleDateString('pt-BR'),info);el('p',imported.length?'Preenchido: '+imported.join(' · '):'Sem dados estruturados suficientes para preencher automaticamente.',info);
+    for(const [k,v] of [['Objetivo',personal['Objetivo principal']],['Experiência',tr['Experiência com musculação']],['Disponibilidade',tr['Dias disponíveis']],['Duração informada',tr['Duração disponível por sessão']],['Equipamentos',tr['Equipamentos disponíveis']],['Recuperação',tr['Intensidade percebida e recuperação']],['Limitações',tr['Histórico de lesões e limitações']],['Desconforto',tr['Exercícios que causam desconforto']],['Restrições de saúde',health['Restrições médicas e orientações profissionais']],['Sintomas relatados',health['Dor no peito, desmaios ou falta de ar incomum']]])if(v)el('p',k+': '+String(v),info);
+    el('small','Confirme o nível, a disponibilidade, as limitações e a adequação da hipertrofia ao objetivo. Dados ausentes não são inferidos.',info);
+  });
+  if(openAnam)btn(intake,'Abrir anamnese do aluno',openAnam);
+  if(onManual)btn(intake,'Prescrição individual / manual',onManual);
+ }
  const readMethod=renderMethodSettings(settings,{el,btn,sel,userId,onChange:()=>clear()});const equipment=el('details',null,settings);el('summary','Excluir exercícios indisponíveis',equipment);const search=field(equipment,'Buscar exercício ou equipamento','search'),choices=el('div',null,equipment);let exclusions=[];
  equipment.addEventListener('toggle',()=>{if(!equipment.open||exclusions.length)return;exclusions=catalog.map(x=>{const l=el('label',null,choices),c=el('input',null,l);c.type='checkbox';c.style.width='auto';l.append(' '+x.name+(x.equipment?' · '+x.equipment:''));c.onchange=clear;return {id:x.id,c,label:l,text:(x.name+' '+(x.equipment||'')).toLowerCase()}})});
  search.oninput=()=>{for(const x of exclusions)x.label.hidden=!x.text.includes(search.value.toLowerCase())};
@@ -124,3 +141,4 @@ export function renderCoachEngine(parent,{el,btn,sel,field,catalog,onLoad,hasAth
  refresh();area.scrollIntoView({block:'nearest'});
  });panel.insertBefore(generate,area);return panel
 }
+
