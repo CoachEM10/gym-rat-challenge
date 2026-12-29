@@ -4,12 +4,12 @@ import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const html=read('training/index.html'),app=read('app.js'),root=read('index.html'),css=read('training/mobile-v166.css');
 test('V166 root and embedded training build are cache-busted together',()=>{
- assert.match(root,/name="gc-shell-version" content="16600"/);
- assert.match(root,/app\.js\?v=club-16600/);
- assert.match(app,/frame.src='\/training\/\?v=16600&desktop=14000&mode='/);
- assert.match(html,/name="gc-media-version" content="16600"/);
+ assert.match(root,/name="gc-shell-version" content="16700"/);
+ assert.match(root,/app\.js\?v=club-16700/);
+ assert.match(app,/frame.src='\/training\/\?v=16700&desktop=14000&mode='/);
+ assert.match(html,/name="gc-media-version" content="16700"/);
  assert.match(html,/mobile-v166\.css\?v=16600/);
- assert.match(html,/Gym Club V166 · Premium/);
+ assert.match(html,/Gym Club V167 · Premium/);
 });
 test('mobile shortcuts use the real routes, retain desktop navigation and keep Play and challenge',()=>{
  const start=html.indexOf('function mobileShortcut('),end=html.indexOf('\nif(coach){for(const [key,label]',start);

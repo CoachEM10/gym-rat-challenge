@@ -63,7 +63,7 @@ const accessText=x=>x==='play'?'Play Premium':'Incluído na conta';
 const lessonLabel=l=>l.video_kind==='none'?'Treino guiado':l.video_kind==='exercise'?'Treino + demonstração':'Videoaula';
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
 
-export async function playPage({db,run,el,btn,sec,user,coach,initialExercise=null,mountExtras=null}){
+export async function playPage({db,run,el,btn,sec,user,coach,initialExercise=null,mountExtras=null,skipIntro=false}){
  const root=sec('');root.id='gc-play';root.replaceChildren();
  let tab='catalog',category='Tudo',level='Todos',query='',model=null,cleanup=()=>{},railCleanups=[],extraCleanup=()=>{};
  let soundOn=playSoundEnabled(soundStorage(),user.id),voice=null,voiceObserver=null,voiceDeadline=null;
@@ -112,6 +112,7 @@ export async function playPage({db,run,el,btn,sec,user,coach,initialExercise=nul
   syncSound();syncReplay(false);
  }
  function intro(){
+  if(skipIntro)return Promise.resolve();
   if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
   return new Promise(resolve=>{
    const splash=box(root,'play-intro');splash.setAttribute('role','region');splash.setAttribute('aria-label','Abertura Gym Club Play');
