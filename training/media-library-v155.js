@@ -2,7 +2,7 @@
 export const VIDEO_LIMIT=50*1024*1024;
 export const VIDEO_TYPES=['video/mp4','video/webm','video/quicktime'];
 export const normalizeMediaText=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
-import {hasExerciseVideo,hasOwnExerciseVideo,exerciseVideoSource,closeExerciseVideo} from './exercise-reference-v159.js?v=16000';
+import {hasExerciseVideo,hasOwnExerciseVideo,exerciseVideoSource,closeExerciseVideo} from './exercise-reference-v159.js?v=17000';
 export {hasExerciseVideo};
 export function mediaCoverage(exercises,coverIds){
  const total=exercises.length,video=exercises.filter(hasExerciseVideo).length;

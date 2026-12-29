@@ -7,7 +7,7 @@ const catalogURL=data(read('training/exercise-video-catalog-v159.js'));
 const {EXERCISE_VIDEO_CATALOG:catalog}=await import(catalogURL);
 const refURL=data(read('training/exercise-reference-v159.js').replace('./exercise-video-catalog-v159.js?v=16000',catalogURL));
 const {exerciseReference,exerciseVideoSource,hasExerciseVideo,hasOwnExerciseVideo,renderExerciseVideo,closeExerciseVideo}=await import(refURL);
-const {filterMediaExercises}=await import(data(read('training/media-library-v155.js').replace('./exercise-reference-v159.js?v=16000',refURL)));
+const {filterMediaExercises}=await import(data(read('training/media-library-v155.js').replace('./exercise-reference-v159.js?v=17000',refURL)));
 test('all 181 references are specific public video IDs with attribution and equipment',()=>{
  assert.equal(Object.keys(catalog).length,181);
  for(const [key,value] of Object.entries(catalog)){

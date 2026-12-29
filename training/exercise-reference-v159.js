@@ -80,7 +80,7 @@ export async function renderExerciseVideo({host,exercise,db,run,doc=document,api
   const token=generation;
   if(fromOwn){add('small','Vídeo do treinador indisponível. Mostrando uma referência do mesmo exercício.','gc160-video-status');addButton('Tentar vídeo do treinador novamente',own);}
   if(doc.defaultView?.navigator?.onLine===false){
-   add('small','Você está sem internet. Consulte a imagem de referência e as orientações do treinador.','gc160-video-status');addButton('Tentar novamente',()=>external(item,isAlternative,fromOwn));return;
+   add('small','Você está sem internet. Consulte a imagem de referência e as orientações do treinador.','gc160-video-status');const instructions=String(exercise.instructions||'').trim();if(instructions)add('p',instructions,'gc165-instructions');addButton('Tentar novamente',()=>external(item,isAlternative,fromOwn));return;
   }
   const frame=add('iframe',null,'gc159-youtube');frame.title='Demonstração: '+exercise.name;
   frame.src=exerciseEmbedURL(item,doc.defaultView?.location?.origin);frame.allow='accelerometer; autoplay; encrypted-media; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
@@ -91,11 +91,11 @@ export async function renderExerciseVideo({host,exercise,db,run,doc=document,api
   if(!isAlternative&&validId(item.alternative?.id))addButton('Ver outra demonstração',()=>external(item.alternative,true,fromOwn));
   addSearch();
   add('small','Siga a prescrição e as orientações do seu treinador.');
-  function failure(){
+  let retryAdded=false;function failure(){
    if(!connected()||token!==generation)return;
    status.textContent='Este vídeo não pôde ser reproduzido aqui. Abra no YouTube ou escolha outra demonstração.';
    status.className='gc160-video-status gc160-video-error';
-   if(!allowSearch&&!isAlternative&&validId(item.alternative?.id)){external(item.alternative,true,fromOwn);return;}
+   if(!allowSearch&&!isAlternative&&validId(item.alternative?.id)){external(item.alternative,true,fromOwn);return;}if(!retryAdded){retryAdded=true;addButton('Tentar carregar novamente',()=>external(item,isAlternative,fromOwn));}
   }
   frame.addEventListener?.('error',failure,{once:true});
   Promise.resolve().then(()=>apiLoader(doc)).then(api=>{

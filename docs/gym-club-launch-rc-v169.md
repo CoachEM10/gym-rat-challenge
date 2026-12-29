@@ -23,3 +23,10 @@
 - A versão anterior é a V168. Preservar o commit anterior ao release e os pacotes offline criptografados; não limpar localStorage de fichas pendentes. Se regressão de interface, reverter apenas o commit de código do release e deixar a restrição temporal corrigida, salvo evidência de problema nessa regra. 
 - Para revisar a alteração de banco: nome da migração gc_v169_validate_session_recording_date_for_offline_sync; ALTER POLICY existente, nenhuma tabela ou dado de usuário alterados.
 - Se uma publicação falhar, a automação não deve acionar Cloudflare antes dos testes passarem.
+
+## V170 — estabilização da candidata
+
+- Aluno: status de registros aguardando sincronização, recuperação manual da fila, sem exposição de dados de outra conta; instruções do exercício permanecem disponíveis se o vídeo externo falhar.
+- Play: estado de recuperação do vídeo, tentativa manual e acesso à fonte. Referências seguem provisórias; não há confirmação de áudio/exibição de todos os vídeos.
+- Testes unitários: 279, sem falhas. A publicação depende também das verificações de navegação no celular e desktop e da ficha cardio offline.
+- A liberação técnica não substitui o piloto de sete dias com alunos reais, a conferência audiovisual e os testes de acesso autenticado real.

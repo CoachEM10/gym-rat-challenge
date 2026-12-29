@@ -33,7 +33,7 @@ const server=createServer(async(req,res)=>{try{let p=new URL(req.url,'http://loc
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
 let browser;
 try{
- browser=await chromium.launch({headless:true});
+ browser=await chromium.launch({headless:true,...(process.env.GC_CHROMIUM_PATH?{executablePath:process.env.GC_CHROMIUM_PATH}:{})});
  for(const viewport of [{width:393,height:852},{width:1440,height:900}]){
   for(const role of ['coach','student']){
    const page=await browser.newPage({viewport,serviceWorkers:'block'}),errors=[],dialogs=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',async d=>{dialogs.push(d.message());await d.accept()});
@@ -48,6 +48,9 @@ try{
     assert.deepEqual(await page.evaluate(()=>window.launchWrites),[]);
    }else{
     await page.getByText('Minha semana',{exact:true}).waitFor();assert.equal(await page.locator('.gc169-days>div').count(),7);
+    await page.locator('[data-tour-target="Play"]').click();await page.locator('#gc-play').waitFor();const intro=page.getByRole('button',{name:'Pular abertura',exact:true});if(await intro.isVisible())await intro.click();
+    await page.getByText('Treinos guiados',{exact:true}).waitFor();await page.locator('.gc165-lesson').first().click();const dialog=page.locator('.gc165-dialog');await dialog.waitFor({state:'visible'});assert.match(await dialog.getByRole('link',{name:'Se não reproduzir, abrir no YouTube'}).getAttribute('href'),/^https:\/\/www\.youtube\.com\/watch\?v=/);await dialog.getByRole('button',{name:'Tentar carregar vídeo novamente',exact:true}).waitFor();await dialog.getByRole('button',{name:'Fechar',exact:true}).click();
+    await page.locator('#nav button[data-tab="Central"]').click();await page.locator('[data-tour-target="Desafio"]').click();await page.getByRole('heading',{name:'Gym Rat Challenge',exact:true}).waitFor();await page.getByRole('button',{name:'Abrir desafio',exact:true}).waitFor();await page.locator('#nav button[data-tab="Central"]').click();await page.getByText('Minha semana',{exact:true}).waitFor();console.log('PASS Play and challenge links '+viewport.width+'px');
     await page.getByRole('button',{name:'Abrir minha ficha',exact:true}).click();await page.getByRole('heading',{name:'Ficha sintética',exact:true}).waitFor();assert.equal(await page.locator('.gc168-presets').count(),0);assert.equal(await page.locator('.gc168-renewal').count(),0);assert.deepEqual(await page.evaluate(()=>window.launchWrites),[]);
    }
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow '+role+' '+viewport.width);assert.deepEqual(errors,[]);assert.deepEqual(dialogs,[]);console.log('PASS authenticated synthetic '+role+' '+viewport.width+'px');await page.close();

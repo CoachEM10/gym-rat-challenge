@@ -12,3 +12,5 @@
 #main :is(button,input,select,textarea,summary):focus-visible{outline:2px solid #b57784!important;outline-offset:2px}
 @media(max-width:850px){#main .gc168-intake>button,#main .gc168-presets button,#main .gc168-renewal button{min-height:44px}#main .gc169-days>div{min-height:56px}.gc169-weekly-heading small{font-size:12px}.gc169-weekly>button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.gc169-weekly,.gc169-weekly *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.gc170-outbox{margin:10px 0;padding:10px 12px;border:1px solid #af7882;background:color-mix(in srgb,#783f49 12%,transparent);border-radius:10px}.gc170-outbox[hidden]{display:none!important}.gc170-outbox p{margin:0;font-size:.9rem;line-height:1.4}.gc170-outbox button{width:100%;margin-top:7px;min-height:44px}.gc170-outbox button[hidden]{display:none!important}
