@@ -84,7 +84,7 @@ try{
     await card.getByText('Séries válidas: 4 de 4',{exact:true}).waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'prescription cards overflow '+viewport.width);
     assert.equal(await page.getByText('Renovar ficha anterior',{exact:true}).isVisible(),false);
-    await page.locator('[data-tour-target="Treino"],#nav button[data-tab="Treino"]').first().click();await page.locator('.gc-coach-hub').getByRole('button',{name:'Remontagem de treino',exact:true}).click();await page.getByRole('button',{name:'Aluna sintética',exact:true}).click();
+    await page.locator('#nav button[data-tab="Central"]').click();await page.locator('[data-tour-target="Treino"]').click();await page.locator('.gc-coach-hub').getByRole('button',{name:'Remontagem de treino',exact:true}).click();await page.getByRole('button',{name:'Aluna sintética',exact:true}).click();
     await page.getByText('Renovar ficha anterior',{exact:true}).click();const renew=page.locator('.gc168-renewal');await renew.locator('summary').first().click();await renew.getByText(/Treino anterior: 6 séries válidas/).waitFor();await renew.getByLabel('Alteração semanal').selectOption('1');await renew.getByText(/6 → 6 séries\/semana/).waitFor(); // repeated three days: +1 cannot fit; the actual weekly result is not invented
     assert.deepEqual(await page.evaluate(()=>window.launchWrites),[]);
    }else{
