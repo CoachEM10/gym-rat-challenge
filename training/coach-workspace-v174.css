@@ -1,0 +1,75 @@
+/* Coach workspace — presentation only; theme and existing data flows preserved. */
+html[data-gc-theme][data-gc-role=coach] #main .gc174-dashboard {
+  width:100%;max-width:none;margin:0 0 18px;padding:0!important;border:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+html[data-gc-role=coach] #main .gc174-dashboard .gc-hero-header {
+  padding:18px 20px;border:1px solid var(--gc-border);border-radius:16px;background:var(--gc-card);gap:12px;
+}
+html[data-gc-role=coach] #main .gc174-dashboard .gc-hero-intro h2 {
+  font-size:clamp(22px,3vw,30px)!important;font-weight:750;line-height:1.2;
+}
+html[data-gc-role=coach] #main .gc174-overview {
+  display:grid;gap:10px;margin:16px 0 0;min-width:0;
+}
+html[data-gc-role=coach] #main .gc174-overview h3,
+html[data-gc-role=coach] #main .gc174-area-heading {font-size:16px!important;margin:0!important;font-weight:700;color:var(--gc-text)!important}
+html[data-gc-role=coach] #main .gc174-metrics {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;
+}
+html[data-gc-theme][data-gc-role=coach] #main .gc174-metrics button {
+  display:grid;gap:5px;text-align:left;align-content:start;min-width:0;min-height:98px;width:100%;
+  padding:14px!important;margin:0!important;border:1px solid var(--gc-border)!important;
+  border-radius:12px!important;background:var(--gc-card)!important;color:var(--gc-text)!important;
+  box-shadow:none!important;white-space:normal;
+}
+html[data-gc-role=coach] #main .gc174-metrics button strong {font-size:28px;line-height:1.15;color:var(--gc-text)!important;font-variant-numeric:tabular-nums}
+html[data-gc-role=coach] #main .gc174-metrics button small {font-size:12px;line-height:1.35;color:var(--gc-muted,var(--gc-text))!important}
+html[data-gc-theme][data-gc-role=coach] #main .gc174-metrics button:hover {border-color:#935565!important}
+html[data-gc-theme][data-gc-role=coach] #main .gc174-metrics button[data-gc-attention] {border-color:#935565!important}
+html[data-gc-role=coach] #main .gc174-primary-actions {display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+html[data-gc-theme][data-gc-role=coach] #main .gc174-primary-actions button {
+  flex:1;min-width:140px;min-height:44px;margin:0!important;width:auto!important;text-align:center;
+  background:var(--gc-card)!important;color:var(--gc-text)!important;border:1px solid var(--gc-border)!important
+}
+html[data-gc-theme][data-gc-role=coach] #main .gc174-primary-actions button:first-child {
+  background:#783f49!important;color:#fff!important;border-color:#935565!important
+}
+html[data-gc-role=coach] #main .gc174-dashboard .gc-access-grid {max-width:none!important;margin-top:9px!important}
+html[data-gc-role=coach] #main .gc174-dashboard :is(button,.gc-access-card):focus-visible,
+html[data-gc-role=coach] #main .gc174-builder :is(button,input,select,summary):focus-visible {outline:2px solid #b47a88!important;outline-offset:3px}
+html[data-gc-role=coach] #main .gc174-builder {max-width:none!important}
+html[data-gc-role=coach] #main .gc174-builder h2 {margin-bottom:12px!important}
+html[data-gc-role=coach] #main .gc174-step {
+  margin:12px 0;padding:14px;min-width:0;border:1px solid var(--gc-border);border-radius:12px;background:var(--gc-card);
+}
+html[data-gc-role=coach] #main .gc174-step h3 {margin:0 0 10px!important;font-size:15px!important;color:var(--gc-text)!important}
+html[data-gc-role=coach] #main .gc174-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;min-width:0}
+html[data-gc-role=coach] #main .gc174-fields .gc174-field {min-width:0;display:grid;align-content:start;gap:3px}
+html[data-gc-role=coach] #main .gc174-fields .gc174-field.gc174-wide {grid-column:1/-1}
+html[data-gc-role=coach] #main .gc174-fields label {margin:0!important;font-size:12px!important;font-weight:650;line-height:1.4}
+html[data-gc-role=coach] #main .gc174-fields :is(input,select) {width:100%!important;min-width:0!important;min-height:42px!important;margin:0!important}
+html[data-gc-role=coach] #main .gc174-manual-fields {grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-gc-role=coach] #main .gc174-builder .gc174-jumps {display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+html[data-gc-theme][data-gc-role=coach] #main .gc174-jumps button {
+  flex:1;min-height:40px;margin:0!important;background:transparent!important;color:var(--gc-text)!important;border:1px solid var(--gc-border)!important
+}
+html[data-gc-role=coach] #main .gc174-builder .gc174-plan-heading {margin:18px 0 8px!important;font-size:16px!important;color:var(--gc-text)!important}
+html[data-gc-role=coach] #main .gc174-builder .gc174-publish {
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--gc-border);
+  padding:12px 0 0;margin-top:16px;background:var(--gc-card);
+}
+html[data-gc-role=coach] #main .gc174-publish small {flex:1 1 100%;margin:0}
+html[data-gc-theme][data-gc-role=coach] #main .gc174-publish button {flex:1;margin:0!important;min-height:44px;width:auto!important}
+html[data-gc-theme][data-gc-role=coach] #main .gc174-publish button:first-of-type {background:transparent!important;color:var(--gc-text)!important;border:1px solid var(--gc-border)!important}
+html[data-gc-theme][data-gc-role=coach] #main .gc174-publish button:last-of-type {background:#783f49!important;color:#fff!important;border-color:#935565!important}
+@media(max-width:850px) {
+  html[data-gc-role=coach] #main .gc174-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-gc-role=coach] #main .gc174-dashboard .gc-hero-header {padding:12px}
+  html[data-gc-role=coach] #main .gc174-primary-actions button {min-width:0;flex-basis:calc(50% - 8px)}
+  html[data-gc-role=coach] #main .gc174-builder .gc174-step {padding:10px}
+}
+@media(max-width:380px) {
+  html[data-gc-role=coach] #main .gc174-manual-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-gc-role=coach] #main .gc174-primary-actions button {flex-basis:100%}
+}

@@ -40,6 +40,14 @@ try{
    await page.route('**/*',async route=>{const u=route.request().url();if(u.startsWith('https://esm.sh/@supabase/supabase-js@2'))return route.fulfill({contentType:'text/javascript',body:mock});if(u.startsWith(origin+'/'))return route.continue();return route.abort()});
    await page.goto(origin+'/training/?role='+role);await page.waitForFunction(()=>document.documentElement.dataset.gcCentralReady==='true');assert.equal(await page.locator('html').getAttribute('data-gc-role'),role);
    if(role==='coach'){
+    const overview=page.locator('.gc174-overview');
+    await overview.getByRole('button',{name:'Alunos cadastrados: 1',exact:true}).waitFor();
+    await overview.getByRole('button',{name:'Com ficha ativa: 1',exact:true}).click();
+    await page.getByRole('heading',{name:'Meus alunos',exact:true}).waitFor();
+    await page.getByRole('button',{name:'Abrir perfil de Aluna sintética',exact:true}).waitFor();
+    assert.deepEqual(await page.evaluate(()=>window.launchWrites),[]);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'directory overflow '+viewport.width);
+    await page.locator('#nav button[data-tab="Central"]').click();
     await page.locator('[data-tour-target="Gestão"]').click();await page.getByRole('button',{name:'Preparação de lançamento',exact:true}).click();
     await page.getByRole('heading',{name:'Selecionar cinco alunos',exact:true}).waitFor();await page.getByText(/0\/5 selecionados · 1 com ficha vigente/).waitFor();assert.ok(await page.getByRole('button',{name:'Iniciar piloto de 7 dias',exact:true}).isDisabled());
     await page.getByRole('button',{name:'Sugerir alunos com ficha vigente',exact:true}).click();await page.getByText(/1\/5 selecionados/).waitFor();
@@ -49,6 +57,12 @@ try{
     await page.locator('#nav button[data-tab="Central"]').click();await page.locator('[data-tour-target="Treino"]').waitFor();console.log('PASS private pilot, media review and kit '+viewport.width+'px');
     await page.locator('[data-tour-target="Treino"]').click();await page.locator('.gc-coach-hub').getByRole('button',{name:'Montar treino',exact:true}).click();
     const select=page.getByLabel('Aluno',{exact:true}).first();await select.selectOption('test-student');await page.waitForFunction(()=>{const el=[...document.querySelectorAll('#main label')].find(l=>l.textContent==='Aluno');return el?.control?.disabled&&el.control.value==='test-student'});await page.locator('.gc51-engine').waitFor();
+    await page.locator('.gc174-builder .gc174-step').getByLabel('Programa',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'Ir para exercícios',exact:true}).click();
+    assert.equal(await page.getByLabel('Buscar exercício por nome ou músculo',{exact:true}).evaluate(e=>e===document.activeElement),true);
+    assert.ok(await page.locator('.gc51-manual').evaluate(e=>e.open));
+    await page.getByRole('button',{name:'Revisar ficha',exact:true}).click();
+    await page.locator('.gc174-publish').getByRole('button',{name:'Publicar programa',exact:true}).waitFor({state:'attached'});
     const intake=page.getByRole('button',{name:'Utilizar dados da anamnese',exact:true});await intake.waitFor({state:'visible'});await intake.click();await page.getByText(/Preenchido: 3 dias\/semana · 45 min\/sessão/).waitFor();await page.getByRole('button',{name:'Prescrição individual / manual',exact:true}).click();assert.ok(await page.locator('.gc51-manual').evaluate(e=>e.open));
     const panel=page.locator('.gc168-presets').first();await panel.locator('summary').first().click();await panel.getByLabel('Protocolo pronto').selectOption('tabata-marcha');await panel.getByText('Aquecimento · 5 min',{exact:true}).waitFor();await panel.getByRole('button',{name:'Adicionar à ficha',exact:true}).click();await page.getByText(/8 intervalos · 20 s \/ 10 s/).first().waitFor();
     const renew=page.locator('.gc168-renewal');await renew.locator('summary').first().click();await renew.getByText(/Treino anterior: 6 séries válidas/).waitFor();await renew.getByLabel('Alteração semanal').selectOption('1');await renew.getByText(/6 → 6 séries\/semana/).waitFor(); // repeated three days: +1 cannot fit; the actual weekly result is not invented
