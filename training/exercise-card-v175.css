@@ -1,0 +1,113 @@
+/* Scoped to coach prescription cards; preserves the existing light/dark theme. */
+html[data-gc-theme][data-gc-role=coach] #main .plan-list .gc175-workout-group{
+  display:grid;gap:12px;min-width:0;padding:14px!important;margin:14px 0!important;border-radius:14px!important;
+}
+html[data-gc-theme][data-gc-role=coach] #main .plan-list .gc175-group-header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0!important;border:0!important;min-width:0
+}
+#main .gc175-group-header h3{margin:0!important;font-size:18px!important;line-height:1.3}
+#main .gc175-group-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+html[data-gc-theme][data-gc-role=coach] #main .gc175-group-tools button{margin:0!important;min-height:38px!important;font-size:12px!important;width:auto!important}
+html[data-gc-theme][data-gc-role=coach] #main .gc175-group-tools button:last-child{background:#783f49!important;color:#fff!important;border-color:#935565!important}
+html[data-gc-theme][data-gc-role=coach] #main .plan-list .gc175-exercise-card{
+  display:grid;gap:12px;min-width:0;margin:0!important;padding:15px!important;
+  border:1px solid var(--gc-border)!important;border-radius:12px!important;
+  background:var(--gc-card,#101010)!important;box-shadow:none!important;
+}
+html[data-gc-theme][data-gc-role=coach] #main .gc175-exercise-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0
+}
+#main .gc175-identity{display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1}
+#main .gc175-position{
+  display:grid;place-items:center;flex:0 0 34px;height:34px;border:1px solid #93556575;
+  border-radius:9px;font-size:12px;font-weight:750;background:#783f4915;color:var(--gc-text)!important;
+  font-variant-numeric:tabular-nums
+}
+#main .gc175-exercise-title{min-width:0;align-self:center}
+#main .gc175-exercise-title h4{font-size:17px!important;line-height:1.35!important;font-weight:750!important;color:var(--gc-text)!important;margin:0 0 4px!important;overflow-wrap:anywhere}
+#main .gc175-exercise-title small{display:block;font-size:12px!important;line-height:1.4;overflow-wrap:anywhere}
+#main .gc175-combination{margin-top:4px}
+#main .gc175-order-actions{display:flex;align-items:center;gap:5px;flex:none}
+html[data-gc-theme][data-gc-role=coach] #main .gc175-order-actions button{
+  display:grid;place-items:center;min-width:34px!important;width:34px!important;min-height:36px!important;height:36px!important;
+  padding:0!important;margin:0!important;background:transparent!important;color:var(--gc-text)!important;border:1px solid var(--gc-border)!important;font-size:17px!important
+}
+#main .gc175-order-actions button:disabled{opacity:.35!important}
+#main .gc175-order-actions input.gc175-select{width:18px!important;height:18px!important;min-width:18px!important;margin:0 3px 0 0!important;accent-color:#783f49}
+#main .gc175-exercise-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;min-width:0;border:1px solid var(--gc-border);border-radius:9px;overflow:hidden}
+#main .gc175-exercise-metric{display:grid;gap:4px;padding:10px 12px;min-width:0;background:#783f4908;text-align:left}
+#main .gc175-exercise-metric+.gc175-exercise-metric{border-left:1px solid var(--gc-border)}
+#main .gc175-exercise-metric small{display:block;font-size:11px!important;line-height:1.3;margin:0!important}
+#main .gc175-exercise-metric strong{display:block;color:var(--gc-text)!important;font-size:18px!important;font-weight:700;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#main .gc175-exercise-quick{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#main .gc175-volume{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:nowrap!important}
+#main .gc175-volume .gc175-volume-label{flex:0 1 auto!important;font-size:12px!important;white-space:nowrap}
+html[data-gc-theme][data-gc-role=coach] #main .gc175-volume button{
+  width:36px!important;min-width:36px!important;min-height:38px!important;margin:0!important;padding:0!important;
+  font-size:21px!important;line-height:1!important;background:transparent!important;color:var(--gc-text)!important;border:1px solid var(--gc-border)!important
+}
+#main .gc175-primary{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+html[data-gc-theme][data-gc-role=coach] #main .gc175-primary button{
+  margin:0!important;min-height:40px!important;width:auto!important;padding:8px 14px!important;font-size:13px!important;
+  border:1px solid var(--gc-border)!important;background:transparent!important;color:var(--gc-text)!important
+}
+html[data-gc-theme][data-gc-role=coach] #main .gc175-primary button:last-child{
+  background:#783f49!important;color:#fff!important;border-color:#935565!important
+}
+html[data-gc-theme][data-gc-role=coach] #main .gc175-exercise-card details.gc175-series,
+html[data-gc-theme][data-gc-role=coach] #main .gc175-exercise-card details.gc175-options{
+  margin:0!important;padding:0 10px!important;border:1px solid var(--gc-border)!important;border-radius:8px!important;background:transparent!important;
+}
+#main .gc175-exercise-card details>summary{font-size:13px!important;font-weight:650!important;line-height:1.4;min-height:40px!important;padding:10px 0!important;cursor:pointer}
+#main .gc175-series-list{display:grid;gap:0;padding:0 0 7px}
+#main .gc175-series-entry{display:grid;grid-template-columns:minmax(110px,1fr) minmax(0,3fr);align-items:center;gap:8px 14px;padding:10px 0;border-top:1px solid var(--gc-border);min-width:0}
+#main .gc175-series-type{display:grid;gap:3px;min-width:0}
+#main .gc175-series-type strong{font-size:13px!important;color:var(--gc-text)!important}
+#main .gc175-series-type small{font-size:11px!important}
+#main .gc175-series-type small[data-series-type=valid]{color:var(--gc-text)!important;font-weight:650}
+#main .gc175-series-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-width:0}
+#main .gc175-series-values>div{display:grid;gap:3px;min-width:0}
+#main .gc175-series-values small{font-size:11px!important}
+#main .gc175-series-values b{font-size:14px!important;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#main .gc175-series-note{grid-column:1/-1;font-size:12px!important;line-height:1.5!important;overflow-wrap:anywhere;margin:0!important;padding:0!important}
+#main .gc175-secondary{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px}
+html[data-gc-theme][data-gc-role=coach] #main .gc175-secondary button{
+  flex:1 1 auto;min-height:40px!important;max-width:100%;width:auto!important;margin:0!important;padding:8px 12px!important;
+  background:transparent!important;color:var(--gc-text)!important;border:1px solid var(--gc-border)!important;font-size:12px!important
+}
+html[data-gc-theme][data-gc-role=coach] #main .gc175-secondary button.gc175-remove{
+  border-color:#935565!important;color:var(--gc-text)!important;background:#783f4915!important
+}
+#main .gc175-exercise-card :is(button,input,summary):focus-visible{outline:2px solid #b47a88!important;outline-offset:2px}
+#main .gc175-exercise-card .gc159-video{grid-column:1/-1;min-width:0;max-width:100%}
+html[data-gc-theme][data-gc-role=coach] #main .gc175-cardio{display:grid;gap:8px}
+#main .gc175-cardio h4{margin:0!important;font-size:15px!important;color:var(--gc-text)!important}
+#main .gc175-cardio p{margin:0!important;line-height:1.5}
+#main .gc175-cardio-actions{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:850px){
+  html[data-gc-theme][data-gc-role=coach] #main .plan-list .gc175-workout-group{padding:9px!important;gap:9px}
+  html[data-gc-theme][data-gc-role=coach] #main .plan-list .gc175-exercise-card{padding:11px!important;gap:10px}
+  #main .gc175-group-tools{width:100%}
+  html[data-gc-theme][data-gc-role=coach] #main .gc175-group-tools button{flex:1 1 125px}
+  #main .gc175-exercise-title h4{font-size:15px!important}
+  #main .gc175-exercise-metric{padding:8px}
+  #main .gc175-exercise-metric strong{font-size:16px!important}
+  #main .gc175-exercise-quick>*{flex:1 1 100%;width:100%}
+  #main .gc175-volume .gc175-volume-label{flex:1 1 auto!important}
+  #main .gc175-primary button{flex:1 1 110px;min-height:44px!important}
+  #main .gc175-series-entry{grid-template-columns:1fr}
+  #main .gc175-series-type{display:flex;align-items:center;justify-content:space-between;gap:8px}
+}
+@media(max-width:440px){
+  #main .gc175-position{flex:0 0 27px;height:29px;border-radius:6px}
+  #main .gc175-order-actions{gap:3px}
+  html[data-gc-theme][data-gc-role=coach] #main .gc175-order-actions button{min-width:32px!important;width:32px!important;min-height:38px!important}
+  #main .gc175-exercise-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #main .gc175-exercise-metric:nth-child(3){border-left:0}
+  #main .gc175-exercise-metric:nth-child(n+3){border-top:1px solid var(--gc-border)}
+}
+
+#main .gc175-workout-group,#main .gc175-exercise-card{scroll-margin-top:76px}
+#main .gc175-expand-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+#main .gc175-expand-grid:has(details[open]){grid-template-columns:1fr}
+@media(max-width:650px){#main .gc175-expand-grid{grid-template-columns:1fr}#main .gc175-workout-group,#main .gc175-exercise-card{scroll-margin-top:58px}}

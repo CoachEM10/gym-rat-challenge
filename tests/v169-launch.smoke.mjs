@@ -65,6 +65,23 @@ try{
     await page.locator('.gc174-publish').getByRole('button',{name:'Publicar programa',exact:true}).waitFor({state:'attached'});
     const intake=page.getByRole('button',{name:'Utilizar dados da anamnese',exact:true});await intake.waitFor({state:'visible'});await intake.click();await page.getByText(/Preenchido: 3 dias\/semana · 45 min\/sessão/).waitFor();await page.getByRole('button',{name:'Prescrição individual / manual',exact:true}).click();assert.ok(await page.locator('.gc51-manual').evaluate(e=>e.open));
     const panel=page.locator('.gc168-presets').first();await panel.locator('summary').first().click();await panel.getByLabel('Protocolo pronto').selectOption('tabata-marcha');await panel.getByText('Aquecimento · 5 min',{exact:true}).waitFor();await panel.getByRole('button',{name:'Adicionar à ficha',exact:true}).click();await page.getByText(/8 intervalos · 20 s \/ 10 s/).first().waitFor();
+    const manual=page.locator('.gc51-manual');
+    await manual.getByLabel('Exercício',{exact:true}).selectOption('ex-test');
+    await manual.getByRole('button',{name:'Adicionar exercício',exact:true}).click();
+    const card=page.locator('.gc175-exercise-card:not(.gc175-cardio)').first();
+    await card.getByRole('heading',{name:'Agachamento controlado',exact:true}).waitFor();
+    await card.getByRole('button',{name:'Editar exercício',exact:true}).waitFor();
+    await card.getByRole('button',{name:'Editar séries',exact:true}).waitFor();
+    assert.equal(await card.locator('.gc175-exercise-metric').count(),4);
+    assert.equal(await card.locator('.gc175-series').evaluate(e=>e.open),false);
+    assert.equal(await card.locator('.gc175-options').evaluate(e=>e.open),false);
+    await card.locator('.gc175-series>summary').click();
+    assert.equal(await card.locator('.gc175-series-entry').count(),3);
+    await card.locator('.gc175-options>summary').click();
+    await card.getByRole('button',{name:'Substituir Agachamento controlado',exact:true}).waitFor();
+    await card.getByRole('button',{name:'+ série válida',exact:true}).click();
+    await card.getByText('Séries válidas: 4 de 4',{exact:true}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'prescription cards overflow '+viewport.width);
     const renew=page.locator('.gc168-renewal');await renew.locator('summary').first().click();await renew.getByText(/Treino anterior: 6 séries válidas/).waitFor();await renew.getByLabel('Alteração semanal').selectOption('1');await renew.getByText(/6 → 6 séries\/semana/).waitFor(); // repeated three days: +1 cannot fit; the actual weekly result is not invented
     assert.deepEqual(await page.evaluate(()=>window.launchWrites),[]);
    }else{
