@@ -1,4 +1,5 @@
 /* Gym Club V135 — individual workspace and recurring appointments */
+import {studentCycle,renderCycle,profileTabs,dateLabel} from "./student-directory-v181.js?v=18100";
 export const localDay=(d=new Date())=>d.toLocaleDateString('sv-SE');
 const dateTime=(v)=>new Date(v).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const hour=v=>new Date(v).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -86,7 +87,7 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
  }
  async function student(id){
   const p=people.find(x=>x.id===id);if(!coach||!p)throw Error('Aluno não encontrado.');
-  const section=sec('Central do aluno');section.className='gc10-student gc1417-profile';
+  const section=sec('Central do aluno');section.className='gc10-student gc1417-profile gc181-profile';
   // The student's name is the only large heading; no duplicate page title.
   section.firstElementChild?.remove();
   const top=el('div',null,section);top.className='gc1417-profile-top';
@@ -105,7 +106,9 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
   star.className='gc1417-favorite';star.setAttribute('aria-label','Favoritar aluno');star.title='Favoritar aluno';star.setAttribute('aria-pressed','false');star.disabled=true;
   getFavorites().then(rows=>{if(!section.isConnected)return;favorite=rows.some(x=>x.athlete===id);favoritesReady=true;star.textContent=favorite?'★':'☆';star.setAttribute('aria-pressed',String(favorite));star.disabled=false}).catch(()=>{star.title='Favoritos indisponíveis. Reabra o perfil para tentar novamente.'});
 
-  const hero=el('article',null,section);hero.className='gc1417-today';
+  const panes=profileTabs(section,el,btn,[['summary','Visão geral'],['training','Treinos'],['anam','Anamnese'],['evolution','Evolução'],['feedback','Check-ins'],['nutrition','Nutrição'],['plan','Plano']]);
+  const cycle=studentCycle(active,today);const overview=el('div',null,panes.summary);overview.className='gc181-overview';const current=el('article',null,overview);el('h3','Ciclo atual',current);renderCycle(current,cycle,el);const attendance=el('article',null,overview);el('h3','Frequência semanal',attendance);const attendanceValue=el('strong','Consultando…',attendance);attendanceValue.setAttribute('role','status');
+  const hero=el('article',null,panes.summary);hero.className='gc1417-today';
   const heroText=el('div',null,hero);heroText.className='gc1417-today-text';
   el('small','Treino de hoje',heroText);
   el('h3',plan&&letter?'Treino '+letter:'Sem treino previsto',heroText);
@@ -113,7 +116,7 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
   const todayAction=plan&&p.modality?btn(hero,'Abrir treino',()=>perf(id,plan,letter,p.modality)):btn(hero,p.modality?(p.modality==='personal'?'Abrir Personal':'Abrir Consultoria'):'Definir modalidade',()=>openWorkout(p));
   todayAction.className='gc1417-today-action';
 
-  const actions=el('div',null,section);actions.className='gc1417-actions';actions.setAttribute('role','group');actions.setAttribute('aria-label','Acessos rápidos do aluno');
+  const actions=el('div',null,panes.summary);actions.className='gc1417-actions';actions.setAttribute('role','group');actions.setAttribute('aria-label','Acessos rápidos do aluno');
   const quick=[
    ['Montar treino','Prescrição','Todos','Treino'],
    ['Montar dieta','Nutrição','diet:planner','Nutrição'],
@@ -132,13 +135,16 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
   }
   quick.forEach((item,i)=>{const b=action(actions,item,true);if(i<2)b.classList.add('gc1417-action-main')});
 
-  const more=el('details',null,section);more.className='gc1417-fold';el('summary','Mais opções',more);
+  const group=(parent,title,items)=>{const block=el('article',null,parent);el('h3',title,block);const grid=el('div',null,block);grid.className='gc1417-actions';items.forEach(item=>action(grid,item,true));return block};
+  const training=group(panes.training,'Prescrição e histórico',[quick[0],['Remontagem de treino','Prescrição','Remontagem'],['Histórico de cargas','Histórico'],['Periodização','Periodização']]);el('p',cycle?cycle.plan.title+' · Até '+dateLabel(cycle.plan.ends):'Sem ficha vigente',training);
+  group(panes.anam,'Anamnese e relatório',[quick[2]]);group(panes.evolution,'Avaliação e evolução',[quick[3],quick[4],['Análise de evolução','Inteligência']]);group(panes.feedback,'Acompanhamento e comunicação',[quick[4],quick[5]]);group(panes.nutrition,'Nutrição',[quick[1],['Plano alimentar e anamnese','Nutrição']]);group(panes.plan,'Plano e mensalidades',[['Mensalidades','Financeiro']]);
+  const more=el('details',null,panes.summary);more.className='gc1417-fold';el('summary','Mais opções',more);
   const secondary=el('div',null,more);secondary.className='gc1417-secondary';
   for(const item of [
    ['Histórico de cargas','Histórico'],['Periodização','Periodização'],['Plano alimentar e anamnese','Nutrição'],['Análise de evolução','Inteligência'],['Mensalidades','Financeiro']
   ])action(secondary,item);
 
-  const frequency=el('details',null,section);frequency.className='gc1417-fold';const freqTitle=el('summary','Frequência semanal',frequency);
+  const frequency=el('details',null,panes.summary);frequency.className='gc1417-fold';const freqTitle=el('summary','Frequência semanal',frequency);
   const freqStatus=el('p','Consultando frequência…',frequency);freqStatus.setAttribute('role','status');
   const challenge=el('details',null,more);challenge.className='gc1417-challenge';el('summary','Participação no desafio',challenge);
   const access=el('p','Verificando participação…',challenge);access.setAttribute('role','status');
@@ -148,10 +154,10 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
   // Load independent sections in parallel; navigation remains usable immediately.
   await Promise.all([
    (async()=>{try{const sessions=await run(db.from('gr6_sessions').select('performed_at').eq('athlete',id).gte('performed_at',monday.toISOString()).lt('performed_at',end.toISOString()));if(!section.isConnected)return;
-    const days=new Set(sessions.map(r=>localDay(new Date(r.performed_at))));freqTitle.textContent='Frequência semanal · '+days.size+'/7 dias';freqStatus.remove();
+    const days=new Set(sessions.map(r=>localDay(new Date(r.performed_at))));freqTitle.textContent='Frequência semanal · '+days.size+'/7 dias';attendanceValue.textContent=days.size+' de 7 dias';freqStatus.remove();
     const week=el('div',null,frequency);week.className='gc10-week gc1417-week';
     for(let i=0;i<7;i++){const d=new Date(monday);d.setDate(d.getDate()+i);const cell=el('div',null,week);el('small',['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'][i],cell);const mark=el('span',days.has(localDay(d))?'✓':'–',cell);mark.className=days.has(localDay(d))?'gc10-week-done':'gc10-week-empty';mark.setAttribute('aria-label',d.toLocaleDateString('pt-BR')+(days.has(localDay(d))?' treino registrado':' sem registro'))}
-   }catch(e){if(section.isConnected)freqStatus.textContent='Não foi possível consultar a frequência.'}})(),
+   }catch(e){if(section.isConnected){freqStatus.textContent='Não foi possível consultar a frequência.';attendanceValue.textContent='Indisponível';}}})(),
    (async()=>{try{const member=await run(db.from('gc_challenge_members').select('active').eq('athlete',id).maybeSingle());if(!section.isConnected)return;let active=member?.active===true;
     const change=btn(challenge,'',async()=>{const next=!active;if(!confirm(next?'Liberar participação no desafio para este aluno?':'Desativar a participação? O histórico será preservado.'))return;await run(db.rpc('gc_set_challenge',{p_athlete:id,p_active:next}));active=next;render()});
     function render(){access.textContent=active?'Participação ativa':'Não participa do desafio';change.textContent=active?'Desativar desafio':'Liberar desafio'}render();

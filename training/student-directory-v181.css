@@ -1,0 +1,63 @@
+/* Compact directory, independent of the rest of the app; both native themes. */
+html[data-gc-theme] #main .gc-directory.gc181-directory{max-width:1300px}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc-dir-title small{letter-spacing:0!important;text-transform:none!important;color:var(--secondary)!important;font-size:13px!important;font-weight:500!important;margin-top:4px}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc-dir-title{margin:10px 0 20px!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc-dir-actions-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc-add{background:#783f49!important;color:#fff!important;border-color:#783f49!important;border-radius:9px!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc133-student-metrics{display:flex!important;gap:7px!important;flex-wrap:wrap!important;margin:8px 0!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc133-student-metrics>button{display:flex!important;align-items:center!important;gap:7px!important;flex-direction:row-reverse!important;justify-content:flex-end!important;min-height:42px!important;padding:8px 11px!important;min-width:0!important;border-radius:8px!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc133-student-metrics>button strong{font-size:12px!important;letter-spacing:0!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc133-student-metrics>button small{font-size:12px!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc166-directory-toolbar{margin:10px 0 9px!important;grid-template-columns:minmax(0,2.5fr) minmax(120px,1fr)!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc-dir-tabs{margin:5px 0!important;padding:0!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc-dir-tabs button{min-height:38px!important;font-size:12px!important;border-radius:7px!important;padding:6px 10px!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc166-student-list{border-radius:10px!important;overflow:hidden}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc181-columns,
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc166-student-list .student-card{display:grid!important;grid-template-columns:minmax(120px,1.5fr) minmax(90px,1fr) minmax(85px,.9fr) minmax(100px,1fr) minmax(92px,auto)!important;align-items:center!important;gap:10px!important;padding:12px 14px!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc181-columns{background:var(--wash);border-bottom:1px solid var(--edge);font-size:11px;font-weight:650;color:var(--secondary)}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc166-student-list .assign-label{grid-column:1/-1!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc166-student-list .student-card:last-child{border-bottom:0!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .student-card .student-avatar{width:38px!important;height:38px!important;flex-basis:38px!important;font-size:12px!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .student-head{gap:9px!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .student-head .gc135-student-name{font-size:14px!important;line-height:1.3!important;overflow-wrap:anywhere}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc181-ficha,
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc181-cycle{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere;font-size:12px}
+html[data-gc-theme] #main .gc-directory.gc181-directory :is(.gc181-ficha,.gc181-cycle) small{font-size:11px!important;line-height:1.35;color:var(--secondary)!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc166-student-progress{display:grid!important;grid-template-columns:1fr!important;gap:4px!important;min-width:0}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc166-student-status{font-size:11px!important;padding:3px 6px!important;line-height:1.3!important;white-space:normal}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc166-student-status:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc166-student-status[data-status=active]{background:#e3f0e6!important;color:#246241!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc166-student-status:is([data-status=attention],[data-status=expiring]){background:#f5e8d3!important;color:#81521b!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc166-student-frequency{font-size:11px!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc-dir-actions{gap:0!important;flex-wrap:nowrap!important;justify-content:flex-end!important}
+html[data-gc-theme] #main .gc-directory.gc181-directory .gc-dir-actions button{width:32px!important;min-width:32px!important;font-size:19px!important}
+.gc181-cycle progress{display:block;width:100%;height:6px;accent-color:#783f49;border:0;border-radius:5px;overflow:hidden;background:#783f4925}
+.gc181-cycle progress::-webkit-progress-bar{background:#783f4925;border-radius:5px}
+.gc181-cycle progress::-webkit-progress-value{background:#a36275;border-radius:5px}
+.gc181-cycle progress::-moz-progress-bar{background:#a36275;border-radius:5px}
+.gc181-profile .gc181-profile-tabs{display:flex;flex-wrap:wrap;gap:5px;border-bottom:1px solid var(--gc-border,#783f49);margin:0}
+html[data-gc-theme] #main .gc181-profile .gc181-profile-tabs button{width:auto!important;min-width:0!important;padding:9px 11px!important;margin:0!important;background:transparent!important;color:var(--gc-text)!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;font-size:13px!important;min-height:44px}
+html[data-gc-theme] #main .gc181-profile .gc181-profile-tabs button[aria-selected=true]{border-bottom-color:#a75e70!important;color:var(--gc-text)!important;font-weight:750;background:var(--gc-selected)!important}
+.gc181-profile-panel[hidden]{display:none!important}
+.gc181-profile-panel:not([hidden]){display:grid;gap:12px;min-width:0}
+.gc181-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gc181-overview article,.gc181-profile-panel>article{margin:0!important;min-width:0;padding:14px!important}
+.gc181-overview h3,.gc181-profile-panel>article h3{font-size:14px!important;margin:0 0 9px!important}
+.gc181-overview .gc181-cycle{display:grid;gap:6px}
+.gc181-overview strong{font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+@container (max-width: 750px){
+ html[data-gc-theme] #main .gc-directory.gc181-directory .gc181-columns{display:none!important}
+ html[data-gc-theme] #main .gc-directory.gc181-directory .gc166-student-list .student-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;gap:8px!important;padding:12px!important}
+ html[data-gc-theme] #main .gc-directory.gc181-directory .student-head{grid-column:1/3!important;grid-row:auto!important}
+ html[data-gc-theme] #main .gc-directory.gc181-directory .gc181-ficha{grid-column:1;grid-row:auto}
+ html[data-gc-theme] #main .gc-directory.gc181-directory .gc181-cycle{grid-column:2;grid-row:auto}
+ html[data-gc-theme] #main .gc-directory.gc181-directory .gc166-student-progress{grid-column:1/3!important;grid-row:auto!important}
+ html[data-gc-theme] #main .gc-directory.gc181-directory .gc-dir-actions{grid-column:3!important;grid-row:1/4!important;flex-direction:column}
+ html[data-gc-theme] #main .gc-directory.gc181-directory .gc-dir-actions button{min-height:44px!important;width:44px!important}
+ html[data-gc-theme] #main .gc-directory.gc181-directory .gc166-student-list.assigning .gc-dir-actions{grid-row:2/5!important}
+}
+@media(max-width:600px){
+ html[data-gc-theme] #main .gc-directory.gc181-directory .gc166-directory-toolbar{grid-template-columns:1fr!important;gap:6px!important}
+ .gc181-profile .gc181-profile-tabs{gap:0}
+ .gc181-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

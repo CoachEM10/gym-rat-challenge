@@ -16,7 +16,7 @@ test('nine narrated chapters reference the actual student Central and navigation
   if(s.target.kind==='card')assert.ok(html.includes("'"+s.target.name+"'"));if(s.target.kind==='menu'||s.target.kind==='nav')assert.ok(html.includes("'"+s.target.name+"'"));
  }
  assert.match(html,/b\.dataset\.tourTarget=target/);assert.match(html,/installStudentTour\(\{user,coach,auth:db.auth,menu,nav,main,show\}\)/);
- assert.match(html,/spotlight-v158\.css\?v=16700/);assert.match(html,/Gym Club V180 · Premium/);
+ assert.match(html,/spotlight-v158\.css\?v=16700/);assert.match(html,/Gym Club V181 · Premium/);
 });
 test('normal athlete sees initial guide once while the chosen test account repeats',async()=>{
  const u={id:'synthetic'};
