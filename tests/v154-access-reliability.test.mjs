@@ -58,7 +58,7 @@ test('root and training page share guarded session lookup, retry controls and on
  assert.match(training,/const replayWorkouts=singleFlight/);
  assert.equal((training.match(/flushWorkouts\(db,/g)||[]).length,1);
  assert.match(training,/btn\(retryPanel,'Tentar novamente',\(\)=>location\.reload\(\)\)/);
- assert.match(root,/app\.js\?v=club-18100/);
+ assert.match(root,/app\.js\?v=club-18200/);
  for(const [file,source] of [['app.js',app],['stability-v154.js',read('stability-v154.js')],['training/index.html',training.match(/<script type="module">([\s\S]*?)<\/script>/)[1]]]){
   const result=spawnSync(process.execPath,['--input-type=module','--check'],{input:source,encoding:'utf8'});assert.equal(result.status,0,file+' '+result.stderr);
  }

@@ -14,26 +14,29 @@ const typeLabel={valid:'Válida',warmup:'Aquecimento',prep:'Preparatória'};
 export function exerciseCard(row,{el,item,check,exercise,position}){
  row.classList.add('gc175-exercise-card');
  const summary=summarizeExercise(item);
- const head=el('div',null,row);head.className='gc175-exercise-head';
+ const fold=el('details',null,row);fold.className='gc182-exercise-fold';
+ const head=el('summary',null,fold);head.className='gc175-exercise-head gc182-exercise-summary';
  const identity=el('div',null,head);identity.className='gc175-identity';
  const order=el('span',String(position).padStart(2,'0'),identity);order.className='gc175-position';order.setAttribute('aria-label','Exercício '+position+' na ordem do treino');
  const text=el('div',null,identity);text.className='gc175-exercise-title';
  el('h4',item.name||exercise?.name||'Exercício',text);
+ const chevron=el('span','⌄',head);chevron.className='gc182-chevron';chevron.setAttribute('aria-hidden','true');
+ const body=el('div',null,fold);body.className='gc182-exercise-body';
  const info=[item.primaryMuscle||exercise?.muscle,item.technique||'Tradicional'].filter(Boolean).join(' · ');
- if(info)el('small',info,text);
- if(item.combinationId){const combination=el('small','Combinação · '+item.combinationOrder+'/'+item.combinationSize,text);combination.className='gc175-combination'}
- const move=el('div',null,head);move.className='gc175-order-actions';
+ if(info)el('small',info,body);
+ if(item.combinationId){const combination=el('small','Combinação · '+item.combinationOrder+'/'+item.combinationSize,body);combination.className='gc175-combination'}
+ const move=el('div',null,body);move.className='gc175-order-actions';
  check.classList.add('gc175-select');check.title='Selecionar para edição em massa';move.append(check);
- const metrics=el('div',null,row);metrics.className='gc175-exercise-metrics';
+ const metrics=el('div',null,body);metrics.className='gc175-exercise-metrics';
  for(const [label,value] of [['Séries',summary.count],['Repetições',summary.reps],['Descanso',summary.rest],['RIR',summary.rir]]){
   const metric=el('div',null,metrics);metric.className='gc175-exercise-metric';
   el('small',label,metric);el('strong',String(value),metric);
  }
- const quick=el('div',null,row);quick.className='gc175-exercise-quick';
+ const quick=el('div',null,body);quick.className='gc175-exercise-quick';
  const volume=el('div',null,quick);volume.className='gc16-volume-control gc175-volume';
  const volumeLabel=el('small','Séries válidas: '+summary.valid+' de '+summary.count,volume);volumeLabel.className='gc175-volume-label';
  const primary=el('div',null,quick);primary.className='gc175-primary';
- const expandGrid=el('div',null,row);expandGrid.className='gc175-expand-grid';
+ const expandGrid=el('div',null,body);expandGrid.className='gc175-expand-grid';
  const detailed=el('details',null,expandGrid);detailed.className='gc175-series';
  el('summary','Detalhes das séries ('+summary.count+')',detailed);
  const seriesList=el('div',null,detailed);seriesList.className='gc175-series-list';
@@ -52,5 +55,5 @@ export function exerciseCard(row,{el,item,check,exercise,position}){
  const options=el('details',null,expandGrid);options.className='gc175-options';
  el('summary','Mais ações',options);
  const actions=el('div',null,options);actions.className='gc175-secondary';
- return {move,volume,primary,actions,options,detailed};
+ return {move,volume,primary,actions,options,detailed,fold,body};
 }

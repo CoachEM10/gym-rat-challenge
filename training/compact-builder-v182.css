@@ -1,0 +1,46 @@
+/* V182: a compact editor, never expanded by default. */
+#main .gc182-builder .gc176-section{margin:9px 0;padding:12px!important}
+#main .gc182-builder .gc176-section>summary,#main .gc182-tools>summary{font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}
+#main .gc182-builder .gc176-section>summary:after,#main .gc182-tools>summary:after,#main .gc182-day-options>summary:after{content:'⌄';font-size:19px;color:#a75e70}
+#main .gc182-builder .gc176-section[open]>summary:after,#main .gc182-tools[open]>summary:after,#main .gc182-day-options[open]>summary:after{transform:rotate(180deg)}
+#main .gc182-builder .gc178-mode .gc176-modes button{min-height:46px;font-size:13px!important;padding:9px!important}
+#main .gc182-builder .gc178-mode h3{display:none}
+#main .gc182-builder .gc182-split-bar{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:0 0 8px}
+#main .gc182-builder .gc182-split-bar label{margin:0!important;font-size:13px;font-weight:650}
+#main .gc182-builder .gc182-split-bar select{width:auto!important;min-width:110px;max-width:60%;margin:0!important;min-height:44px}
+#main .gc182-builder .gc179-workout-tabs{display:grid;grid-auto-flow:column;grid-template-columns:repeat(var(--gc182-tabs,4),minmax(0,1fr));grid-auto-columns:minmax(0,1fr);gap:5px;overflow:visible;padding:4px 0 8px}
+#main .gc182-builder .gc179-workout-tabs button{min-height:44px!important;border-radius:8px!important;padding:5px 3px!important;gap:1px;font-size:16px!important}
+#main .gc182-builder .gc179-workout-tabs button small{font-size:10px!important;line-height:1.2}
+#main .gc182-builder .gc179-tab-host{top:0;z-index:3}
+html[data-gc-theme][data-gc-role=coach] #main .gc182-builder .plan-list .gc175-workout-group{gap:6px;padding:8px!important;margin:4px 0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+#main .gc182-builder .plan-list .gc175-group-header{margin:2px 0!important;gap:7px}
+#main .gc182-builder .gc175-group-header h3{font-size:15px!important;overflow-wrap:anywhere}
+#main .gc182-builder .gc175-group-tools{width:auto!important;max-width:100%;gap:6px}
+#main .gc182-day-options{border:0!important;margin:0!important;padding:0!important;min-width:0}
+#main .gc182-day-options>summary{font-size:12px;display:flex;align-items:center;gap:5px;min-height:44px;cursor:pointer}
+#main .gc182-day-options button{display:block;margin:3px 0!important}
+html[data-gc-theme][data-gc-role=coach] #main .gc182-builder .plan-list .gc175-exercise-card{display:block!important;padding:0!important;gap:0;min-width:0;border-radius:8px!important}
+#main .gc182-exercise-fold,#main .gc182-preview-row{margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;min-width:0}
+html[data-gc-theme][data-gc-role=coach] #main .gc182-builder .gc182-exercise-summary,#main .gc182-builder .gc182-exercise-fold>summary{display:flex!important;align-items:center!important;justify-content:space-between;gap:10px;min-height:48px!important;list-style:none;padding:8px 12px!important;cursor:pointer}
+#main .gc182-exercise-fold>summary::-webkit-details-marker,#main .gc182-preview-row>summary::-webkit-details-marker{display:none}
+#main .gc182-exercise-summary .gc175-position{border:none;background:transparent;flex:0 0 24px;height:26px;font-size:11px}
+#main .gc182-exercise-summary .gc175-exercise-title h4{font-size:14px!important;margin:0!important;font-weight:650!important}
+#main .gc182-chevron{font-size:23px;line-height:1;color:#a75e70;flex:none}
+#main .gc182-exercise-fold[open]>summary .gc182-chevron{transform:rotate(180deg)}
+#main .gc182-exercise-body{border-top:1px solid var(--gc-border);padding:10px 12px;display:grid;gap:10px;min-width:0}
+#main .gc182-exercise-fold:not([open])>.gc182-exercise-body{display:none!important}
+#main .gc182-exercise-body .gc175-order-actions{justify-content:flex-end}
+#main .gc182-exercise-body .gc175-order-actions button{min-height:44px!important}
+#main .gc182-cardio .gc175-cardio{padding:0!important}
+#main .gc182-cardio .gc182-exercise-fold>summary{flex-wrap:wrap}
+#main .gc182-tools{margin:8px 0!important;padding:8px 10px!important;border-radius:8px!important}
+#main .gc182-builder .gc53-day.gc182-preview-panel{padding:8px;display:grid;gap:6px}
+#main .gc182-builder .gc182-preview-panel[hidden]{display:none!important}
+#main .gc182-builder .gc182-preview-row{display:block;border:1px solid var(--gc-border)!important;border-radius:8px;padding:0 10px!important}
+#main .gc182-builder .gc182-preview-row>summary{min-height:44px;padding:10px 0;font-size:14px;cursor:pointer}
+#main .gc182-builder .gc182-preview-row:not([open])>:not(summary){display:none!important}
+#main .gc182-builder .gc182-preview-row[open] .gc53-icons{padding:8px 0}
+#main .gc182-builder .gc51-engine>summary{min-height:44px;display:flex;align-items:center}
+#main .gc182-builder .gc51-manual{margin:8px 0!important}
+#main .gc182-builder .gc182-exercise-body .gc51-manual{border:1px solid var(--gc-border);padding:10px!important;border-radius:8px}
+@media(max-width:600px){#main .gc182-builder .gc175-group-tools{width:100%!important;justify-content:space-between}#main .gc182-builder .gc175-group-tools>button{flex:0 1 auto!important}}

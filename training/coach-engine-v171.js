@@ -4,7 +4,7 @@ import {auditDraft} from './roadmap-v24.js?v=2400';
 import {sessionProgram,exerciseBank,matchExercise,instantiate} from './programs-v16.js?v=17900';
 import {estimateSeconds,analyzePlan} from './prescription-analysis-v17.js?v=16800';
 import {seriesPlan} from './series-v12.js?v=1200';
-import {renderPreviewEditor} from './em-preview-editor-v53.js?v=5300';
+import {renderPreviewEditor} from './em-preview-editor-v53.js?v=18200';
 import {renderMethodSettings,adjustMethod} from './em-method-v60.js?v=6001';
 const plans={
  glute:{2:['fullGlute','fullGlute'],3:['glute','upperA','post'],4:['glute','upperA','quad','upperB'],5:['glute','upperA','quad','upperB','post'],6:['quad','upperA','post','quad','upperA','post']},
@@ -111,7 +111,6 @@ export function resolveProgram(program,catalog,bindings,excluded=[]){
 }
 export function renderCoachEngine(parent,{el,btn,sel,field,catalog,onLoad,hasAthlete,userId,loadAnam,openAnam,onManual}){
  const panel=el('details',null,parent);panel.className='gc14-fold gc51-engine';panel.open=hasAthlete();el('summary','Preferências do treino',panel);
- el('small','Hipertrofia para adultos · sugestão automática com revisão do professor.',panel);
  el('h3','Perfil do treino',panel);
  const controls=el('div',null,panel);controls.className='gc51-controls';
  const focus=el('details',null,controls);focus.className='gc52-priorities';const focusTitle=el('summary','Prioridade: Geral',focus);const focusChecks=new Map();for(const [id,name] of focusOptions){const l=el('label',null,focus),c=el('input',null,l);c.type='checkbox';c.style.width='auto';c.checked=id==='general';l.append(' '+name);focusChecks.set(id,c);c.onchange=()=>{if(c.checked){if(id==='general'){for(const [k,v] of focusChecks)if(k!=='general')v.checked=false;}else focusChecks.get('general').checked=false;}if(![...focusChecks.values()].some(v=>v.checked))focusChecks.get('general').checked=true;syncFocus();clear()}}const selectedFocus=()=>[...focusChecks].filter(([,v])=>v.checked).map(([id])=>id);function syncFocus(){focusTitle.textContent='Prioridade: '+selectedFocus().map(id=>focusOptions.find(x=>x[0]===id)[1]).join(', ')}const level=sel(controls,'Nível',[['1','Iniciante'],['2','Intermediário'],['3','Avançado']]),frequency=sel(controls,'Dias por semana',[2,3,4,5,6].map(n=>[String(n),String(n)+' dias'])),time=field(controls,'Minutos por treino','number','60');
