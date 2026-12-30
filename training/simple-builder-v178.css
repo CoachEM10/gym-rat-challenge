@@ -1,0 +1,33 @@
+#main .gc178-builder [hidden],#main section[hidden]{display:none!important}
+#main .gc178-profile-section{padding:14px}
+#main .gc178-profile{margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+#main .gc178-profile h4{margin:0 0 10px!important;font-size:16px}
+#main .gc178-profile-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+#main .gc178-profile-summary>div{display:grid;align-content:start;gap:4px;padding:12px;border:1px solid var(--gc-border);border-radius:10px;min-width:0}
+#main .gc178-profile-summary strong{font-size:14px;overflow-wrap:anywhere}
+#main .gc178-profile-summary small{font-size:12px;color:var(--gc-muted,var(--gc-text))}
+#main .gc178-caution{border-left:3px solid #9d6170;padding:8px 12px;margin:10px 0}
+#main .gc178-caution p{margin:5px 0!important}
+#main .gc178-smart .gc51-engine{border:0!important;margin:0!important;padding:0!important;background:transparent!important}
+#main .gc178-mode .gc176-modes button{min-height:64px;font-size:15px!important}
+#main .gc178-review-warning{margin:8px 0;color:var(--gc-text);border-left:3px solid #9d6170;padding:7px 10px}
+@media(max-width:650px){#main .gc178-profile-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#main .gc179-tab-host{position:sticky;top:0;z-index:4;background:var(--gc-card)}
+#main .gc179-division-options{margin:12px 0;max-width:100%}
+#main .gc179-division-options select{width:100%}
+#main .gc179-workout-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(94px,1fr);gap:8px;overflow-x:auto;padding:6px 0 10px;background:var(--gc-card)}
+#main .gc179-workout-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:65px;padding:10px 6px!important;margin:0!important;border:1px solid var(--gc-border)!important;background:transparent!important;color:var(--gc-text)!important;border-radius:10px;white-space:normal;min-width:0}
+#main .gc179-workout-tabs button[aria-selected=true]{background:#783f49!important;border-color:#9d6170!important;color:white!important}
+#main .gc179-workout-tabs button small{font-size:12px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:inherit}
+#main .gc179-workout-tabs button:focus-visible{outline:2px solid #b37d8c;outline-offset:-2px}
+#main .gc175-workout-group[hidden]{display:none!important}
+
+#main .gc180-student label{font-size:16px!important;font-weight:700}
+#main .gc180-student-list{display:grid;gap:4px;max-height:280px;overflow:auto;border:1px solid var(--gc-border);border-radius:10px;padding:5px;scrollbar-width:thin}
+#main .gc180-student-option{min-height:44px;width:100%;display:block;text-align:left;margin:0!important;padding:10px 12px!important;background:transparent!important;color:var(--gc-text)!important;border:0!important;border-radius:6px!important;font-size:15px!important;white-space:normal}
+#main .gc180-student-option:hover,#main .gc180-student-option:focus-visible{background:#783f49!important;color:#fff!important;outline:none}
+#main .gc180-selected{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#main .gc180-selected>strong{font-size:18px;overflow-wrap:anywhere}
+#main .gc180-selected>div{display:flex;gap:6px;flex-wrap:wrap}
+#main .gc180-selected button{margin:0!important}

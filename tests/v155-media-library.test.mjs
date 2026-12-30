@@ -81,7 +81,7 @@ test('concurrent pointer change cleans only the unlinked new upload; ambiguous n
 });
 test('catalog is integrated without new database schema, authenticated video or cover policies, or automatic Play publication',()=>{
  const html=read('training/index.html'),play=read('training/play-v151.js'),source=read('training/media-library-v155.js'),css=read('training/media-library-v155.css');
- assert.match(html,/Gym Club V173 · Premium/);
+ assert.match(html,/Gym Club V180 · Premium/);
  assert.match(html,/renderMediaLibrary\(\{root:b/);
  assert.match(html,/openPlayExercise:coach\?exercise=>show\('Play'/);
  assert.match(play,/if\(coach&&initialExercise\?\.video_path&&initialExercise\?\.name\)/);

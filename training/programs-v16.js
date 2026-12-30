@@ -75,7 +75,10 @@ export function swapDays(items,a,b,letters){if(a===b||!letters.includes(a)||!let
 const shoulderFirst=lifts('Superiores — prioridade deltoide anterior',[['shoulder',2,'8–12'],['frontRaise',2,'12–15'],['unilateralLateral',2,'12–15'],['wideRow',2,'8–12'],['closePull',2,'8–12'],['triceps',2,'10–15'],['abs',2,'12–20']]);
 export const sessionTypes=[
  ['glute',glute],['quad',quad],['post',post],['lower',lower],
- ['upperA',upperA],['upperB',upperB],['shoulderFirst',shoulderFirst],['full',full]
+ ['upperA',upperA],['upperB',upperB],['shoulderFirst',shoulderFirst],['full',full],
+ ['upperBalanced',lifts('Superiores · empurrar e puxar',[['press',2,'8–12'],['row',2,'8–12'],['pulldown',2,'8–12'],['lateral',2,'12–15'],['biceps',2,'10–15'],['triceps',2,'10–15']])],
+ ['upperAlt',lifts('Superiores · costas, peitoral e ombros',[['wideRow',2,'8–12'],['press',2,'8–12'],['closePull',2,'8–12'],['shoulder',2,'8–12'],['rearDelt',2,'12–15'],['overheadTri',2,'10–15']])],
+ ['fullBalanced',lifts('Corpo inteiro',[['leg',2,'10–12'],['rdl',2,'8–12'],['press',2,'8–12'],['row',2,'8–12'],['lateral',2,'12–15'],['calf',2,'12–20']])]
 ].map(([id,d])=>({id,label:d.focus,definition:d}));
 const prioritySessionTypes=[
  ['chestPriority',lifts('Peitoral — prioridade',[['press',3,'8–12']])],['bicepsPriority',lifts('Bíceps — prioridade',[['biceps',2,'10–15']])],['tricepsPriority',lifts('Tríceps — prioridade',[['triceps',2,'10–15'],['overheadTri',2,'10–15']])],['calfPriority',lifts('Panturrilhas — prioridade',[['calf',2,'12–20']])]

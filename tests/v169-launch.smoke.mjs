@@ -5,6 +5,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,sep} from 'node:path';
 import {chromium} from 'playwright';
+import {exerciseBank} from '../training/programs-v16.js';
 import {presetCardio} from '../training/cardio-protocols-v168.js';
 import {clubDate,shiftClubDate} from '../training/launch-v169.js';
 const base=process.cwd(),today=clubDate(),dayIndex=(new Date(today+'T12:00:00Z').getUTCDay()+6)%7;
@@ -12,7 +13,7 @@ const exercise={id:'ex-test',name:'Agachamento controlado',equipment:'Peso corpo
 const week=Array(7).fill('Descanso');for(const i of [dayIndex,(dayIndex+2)%7,(dayIndex+4)%7])week[i]='A';
 const strength={day:'A',exercise_id:exercise.id,name:exercise.name,sets:3,reps:'10',rest:60,rir:2,seriesPlan:[{seriesType:'warmup',reps:'15',rest:45,rir:4},{seriesType:'valid',reps:'10',rest:60,rir:2},{seriesType:'valid',reps:'10',rest:60,rir:2}],primaryMuscle:'Quadríceps',technique:'Tradicional',week,split:'A'};
 const plan={id:'plan-test',athlete:'test-student',title:'Ficha sintética',starts:shiftClubDate(today,-10),ends:shiftClubDate(today,30),days:[strength,presetCardio('tabata-marcha',{day:'A'})]};
-const fixture={profiles:[{id:'test-student',name:'Aluna sintética',coach:false},{id:'test-coach',name:'Treinador sintético',coach:true}],gr6_exercises:[exercise],gr6_plans:[plan],gr6_sessions:[],gc_attendance:[{athlete:'test-student',modality:'consultoria'}],gr6_anamneses:[{id:'test-anam',athlete:'test-student',created_at:new Date().toISOString(),answers:{'Dados pessoais':{'Objetivo principal':'Hipertrofia'},Treino:{'Dias disponíveis':'segunda, quarta e sexta','Duração disponível por sessão':'45 min','Experiência com musculação':'Intermediário'}}}]};
+const fixture={profiles:[{id:'test-student',name:'Aluna sintética',coach:false},{id:'test-coach',name:'Treinador sintético',coach:true}],gr6_exercises:[exercise,...Object.entries(exerciseBank).map(([key,names])=>({id:'synthetic-'+key,name:names[0],equipment:'Equipamento sintético',muscle:'Quadríceps'}))],gr6_plans:[plan],gr6_sessions:[],gc_attendance:[{athlete:'test-student',modality:'consultoria'}],gr6_anamneses:[{id:'test-anam',athlete:'test-student',created_at:new Date().toISOString(),answers:{'Dados pessoais':{'Objetivo principal':'Hipertrofia'},Treino:{'Dias disponíveis':'segunda, quarta e sexta','Duração disponível por sessão':'45 min','Experiência com musculação':'Intermediário'}}}]};
 const mock=`
 export function createClient(){
  const fixture=${JSON.stringify(fixture)},params=new URLSearchParams(location.search),coach=params.get('role')==='coach',guest=params.get('role')==='guest',id=coach?'test-coach':'test-student';
@@ -56,19 +57,19 @@ try{
     await page.getByRole('button',{name:'Abrir biblioteca de exercícios',exact:true}).click();await page.getByRole('heading',{name:'Biblioteca de exercícios',exact:true}).waitFor();await page.getByText('Revisão de lançamento',{exact:true}).waitFor();await page.getByText(/referências externas com título localizado publicamente/).waitFor();
     await page.locator('#nav button[data-tab="Central"]').click();await page.locator('[data-tour-target="Treino"]').waitFor();console.log('PASS private pilot, media review and kit '+viewport.width+'px');
     await page.locator('[data-tour-target="Treino"]').click();await page.locator('.gc-coach-hub').getByRole('button',{name:'Montar treino',exact:true}).click();
-    await page.getByLabel('Pesquisar aluna',{exact:true}).fill('teste');const select=page.getByLabel('Aluno',{exact:true}).first();await page.getByLabel('Pesquisar aluna',{exact:true}).fill('');await select.selectOption('test-student');await page.waitForFunction(()=>{const el=[...document.querySelectorAll('#main label')].find(l=>l.textContent==='Aluno');return el?.control?.disabled&&el.control.value==='test-student'});await page.getByRole('button',{name:'Montagem inteligente',exact:true}).click();await page.locator('.gc51-engine').waitFor();
-    await page.locator('.gc174-builder .gc174-step').getByLabel('Programa',{exact:true}).waitFor();
-    await page.getByLabel('Orientações para toda a ficha').fill('Observação de teste');
-    await page.getByRole('button',{name:'Montagem individual',exact:true}).click();
-    assert.equal(await page.getByLabel('Orientações para toda a ficha').inputValue(),'Observação de teste');
-    assert.ok(await page.locator('.gc51-manual').evaluate(e=>e.open));
-    await page.getByRole('button',{name:'Montagem inteligente',exact:true}).click();
-    const intake=page.getByRole('button',{name:'Utilizar dados da anamnese',exact:true});await intake.waitFor({state:'visible'});await intake.click();await page.getByText(/Preenchido: 3 dias\/semana · 45 min\/sessão/).waitFor();await page.getByRole('button',{name:'Adicionar exercícios manualmente',exact:true}).click();assert.ok(await page.locator('.gc51-manual').evaluate(e=>e.open));
+    await page.getByLabel('Pesquisar aluna',{exact:true}).fill('sintética');assert.equal(await page.getByRole('combobox',{name:'Aluno',exact:true}).count(),0);
+    await page.getByRole('button',{name:'Aluna sintética',exact:true}).click();await page.getByRole('button',{name:'Montagem inteligente',exact:true}).click();
+    await page.getByText(/Anamnese carregada/).waitFor();await page.getByRole('combobox',{name:'Divisão para 3 dias'}).selectOption('lower');
+    await page.getByRole('checkbox',{name:/Revisei avaliação/}).check();await page.getByRole('button',{name:'Gerar treino',exact:true}).click();
+    const tabs=page.getByRole('tablist',{name:'Treinos da ficha'});await tabs.getByRole('tab',{name:/Treino A/}).waitFor();assert.equal(await tabs.getByRole('tab').count(),3);
+    await tabs.getByRole('tab',{name:/Treino B/}).click();const bPanel=page.getByRole('tabpanel',{name:/Treino B/});await bPanel.waitFor();await bPanel.getByRole('button',{name:'+ série válida',exact:true}).first().click();const after=await bPanel.locator('.gc175-exercise-card').first().innerText();
+    await tabs.getByRole('tab',{name:/Treino C/}).click();await page.getByRole('tabpanel',{name:/Treino C/}).waitFor();await tabs.getByRole('tab',{name:/Treino B/}).click();assert.equal(await bPanel.locator('.gc175-exercise-card').first().innerText(),after);
+    await tabs.getByRole('tab',{name:/Treino A/}).click();await page.getByRole('button',{name:'Prescrição individual',exact:true}).click();await page.getByLabel('Orientações para toda a ficha').fill('Observação de teste');assert.equal(await page.getByLabel('Orientações para toda a ficha').inputValue(),'Observação de teste');assert.ok(await page.locator('.gc51-manual').evaluate(e=>e.open));
     const panel=page.locator('.gc176-section .gc168-presets').last();await panel.getByLabel('Protocolo pronto').selectOption('tabata-marcha');await panel.getByText('Aquecimento · 5 min',{exact:true}).waitFor();await panel.getByRole('button',{name:'Adicionar à ficha',exact:true}).click();await page.getByRole('heading',{name:/Prescrição de cárdio ·/}).first().waitFor();
     const manual=page.locator('.gc51-manual');
     await manual.getByLabel('Exercício',{exact:true}).selectOption('ex-test');
     await manual.getByRole('button',{name:'Adicionar exercício',exact:true}).click();
-    const card=page.locator('.gc175-exercise-card:not(.gc175-cardio)').first();
+    const card=page.locator('.gc175-exercise-card:not(.gc175-cardio)').filter({has:page.getByRole('heading',{name:'Agachamento controlado',exact:true})}).first();
     await card.getByRole('heading',{name:'Agachamento controlado',exact:true}).waitFor();
     await card.getByRole('button',{name:'Editar exercício',exact:true}).waitFor();
     await card.getByRole('button',{name:'Editar séries',exact:true}).waitFor();
@@ -82,6 +83,8 @@ try{
     await card.getByRole('button',{name:'+ série válida',exact:true}).click();
     await card.getByText('Séries válidas: 4 de 4',{exact:true}).waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'prescription cards overflow '+viewport.width);
+    assert.equal(await page.getByText('Renovar ficha anterior',{exact:true}).isVisible(),false);
+    await page.locator('[data-tour-target="Treino"],#nav button[data-tab="Treino"]').first().click();await page.locator('.gc-coach-hub').getByRole('button',{name:'Remontagem de treino',exact:true}).click();await page.getByRole('button',{name:'Aluna sintética',exact:true}).click();
     await page.getByText('Renovar ficha anterior',{exact:true}).click();const renew=page.locator('.gc168-renewal');await renew.locator('summary').first().click();await renew.getByText(/Treino anterior: 6 séries válidas/).waitFor();await renew.getByLabel('Alteração semanal').selectOption('1');await renew.getByText(/6 → 6 séries\/semana/).waitFor(); // repeated three days: +1 cannot fit; the actual weekly result is not invented
     assert.deepEqual(await page.evaluate(()=>window.launchWrites),[]);
    }else{
@@ -94,7 +97,7 @@ try{
     await page.locator('#nav button[data-tab="Central"]').click();await page.locator('[data-tour-target="Desafio"]').click();await page.getByRole('heading',{name:'Gym Rat Challenge',exact:true}).waitFor();await page.getByRole('button',{name:'Abrir desafio',exact:true}).waitFor();await page.locator('#nav button[data-tab="Central"]').click();await page.getByText('Minha semana',{exact:true}).waitFor();console.log('PASS Play and challenge links '+viewport.width+'px');
     await page.getByRole('button',{name:'Abrir minha ficha',exact:true}).click();await page.getByRole('heading',{name:'Ficha sintética',exact:true}).waitFor();assert.equal(await page.locator('.gc168-presets').count(),0);assert.equal(await page.locator('.gc168-renewal').count(),0);assert.deepEqual(await page.evaluate(()=>window.launchWrites),[]);
    }
-   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow '+role+' '+viewport.width);assert.deepEqual(errors,[]);assert.deepEqual(dialogs,[]);console.log('PASS authenticated synthetic '+role+' '+viewport.width+'px');await page.close();
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow '+role+' '+viewport.width);assert.deepEqual(errors,[]);assert.ok(dialogs.every(x=>/rascunho|alterações|sair|descartar/i.test(x)),dialogs.join(' | '));console.log('PASS authenticated synthetic '+role+' '+viewport.width+'px');await page.close();
   }
  }
  // Root sign-in and recovery: synthetic endpoint, no email sent.

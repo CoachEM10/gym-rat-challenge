@@ -30,7 +30,6 @@ export function renderCoachOverview(hero,access,{el,btn,read,open,show}){
   }
   const status=el('small','Consultando fichas…',root);status.setAttribute('role','status');
   const quick=el('div',null,root);quick.className='gc174-primary-actions';
-  btn(quick,'Montar treino',()=>show('Prescrição'));
   btn(quick,'Central de atendimentos',()=>show('Prioridades'));
   btn(quick,'Biblioteca de exercícios',()=>show('Exercícios'));
   const heading=el('h3','Áreas de trabalho',hero);heading.className='gc174-area-heading';hero.insertBefore(heading,access);

@@ -27,7 +27,7 @@ export function executionReview(sessions){
  }return {planned,performed,compared,missing,extras,unknown};
 }
 export function renderVolumeReview(parent,{el,analysis}){
- const v=volumeReview(analysis),box=el('details',null,parent);el('summary','EM Science · qualidade da distribuição muscular',box);
+ const v=volumeReview(analysis),box=el('details',null,parent);el('summary','Distribuição muscular',box);
  for(const r of v.rows)el('p',r.name+' · '+fmt(r.direct)+' diretas / '+fmt(r.secondary)+' indiretas ponderadas · '+r.frequency+' dias'+(r.indirectOnly?' · sem série direta mapeada':''),box);
  el('p',v.unmapped.length+' classificações ausentes · '+v.unscheduled.length+' itens sem dia na semana · '+v.overlaps+' sobreposições entre dias.',box);
  el('small','Schoenfeld et al. (IUSCA 2021): interprete volume, frequência, recuperação e prioridade em conjunto. Contagem ponderada não mede ativação, nem impõe meta universal.',box);
