@@ -63,7 +63,7 @@ try{
     assert.equal(await page.getByLabel('Orientações para toda a ficha').inputValue(),'Observação de teste');
     assert.ok(await page.locator('.gc51-manual').evaluate(e=>e.open));
     await page.getByRole('button',{name:'Montagem inteligente',exact:true}).click();
-    const intake=page.getByRole('button',{name:'Utilizar dados da anamnese',exact:true});await intake.waitFor({state:'visible'});await intake.click();await page.getByText(/Preenchido: 3 dias\/semana · 45 min\/sessão/).waitFor();await page.getByRole('button',{name:'Prescrição individual / manual',exact:true}).click();assert.ok(await page.locator('.gc51-manual').evaluate(e=>e.open));
+    const intake=page.getByRole('button',{name:'Utilizar dados da anamnese',exact:true});await intake.waitFor({state:'visible'});await intake.click();await page.getByText(/Preenchido: 3 dias\/semana · 45 min\/sessão/).waitFor();await page.getByRole('button',{name:'Adicionar exercícios manualmente',exact:true}).click();assert.ok(await page.locator('.gc51-manual').evaluate(e=>e.open));
     const panel=page.locator('.gc176-section .gc168-presets').last();await panel.getByLabel('Protocolo pronto').selectOption('tabata-marcha');await panel.getByText('Aquecimento · 5 min',{exact:true}).waitFor();await panel.getByRole('button',{name:'Adicionar à ficha',exact:true}).click();await page.getByRole('heading',{name:/Prescrição de cárdio ·/}).first().waitFor();
     const manual=page.locator('.gc51-manual');
     await manual.getByLabel('Exercício',{exact:true}).selectOption('ex-test');
@@ -82,7 +82,7 @@ try{
     await card.getByRole('button',{name:'+ série válida',exact:true}).click();
     await card.getByText('Séries válidas: 4 de 4',{exact:true}).waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'prescription cards overflow '+viewport.width);
-    await page.getByText('Modelos, renovação e ferramentas de treino',{exact:true}).click();const renew=page.locator('.gc168-renewal');await renew.locator('summary').first().click();await renew.getByText(/Treino anterior: 6 séries válidas/).waitFor();await renew.getByLabel('Alteração semanal').selectOption('1');await renew.getByText(/6 → 6 séries\/semana/).waitFor(); // repeated three days: +1 cannot fit; the actual weekly result is not invented
+    await page.getByText('Renovar ficha anterior',{exact:true}).click();const renew=page.locator('.gc168-renewal');await renew.locator('summary').first().click();await renew.getByText(/Treino anterior: 6 séries válidas/).waitFor();await renew.getByLabel('Alteração semanal').selectOption('1');await renew.getByText(/6 → 6 séries\/semana/).waitFor(); // repeated three days: +1 cannot fit; the actual weekly result is not invented
     assert.deepEqual(await page.evaluate(()=>window.launchWrites),[]);
    }else{
     await page.getByText('Minha semana',{exact:true}).waitFor();assert.equal(await page.locator('.gc169-days>div').count(),7);

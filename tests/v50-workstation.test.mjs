@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {spawnSync} from 'node:child_process';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const {normalizeSearch,searchExercises,draftSummary,renewalDraft,applyBatch,createUndo}=await import('data:text/javascript;base64,'+Buffer.from(read('training/em-workstation-v50.js')).toString('base64'));
+const {normalizeSearch,searchExercises,draftSummary,renewalDraft,applyBatch,createUndo}=await import('../training/em-workstation-v50.js');
 const items=[{day:'A',sets:3,reps:'8–12',rest:60,rir:2,load:40,phaseStart:'2026-01-01',phaseEnd:'2026-02-01',seriesPlan:[{seriesType:'warmup',rest:30,rir:4,load:20},{seriesType:'valid',rest:60,rir:2}]},{day:'B',kind:'cardio'},{day:'C',sets:2}];
 test('accent insensitive search covers equipment and muscle',()=>{assert.equal(normalizeSearch(' Glúteos '),'gluteos');assert.equal(searchExercises([{name:'Agachamento',muscle:'Glúteos',equipment:'Barra'}],'gluteos').length,1)});
 test('weekly summary counts repeated days and skips cardio and unscheduled items',()=>{const r=draftSummary(items,['A','B','Descanso','A','Descanso','Descanso','D'],x=>x.sets-1);assert.equal(r.sessions,4);assert.equal(r.sets,4);assert.equal(r.unscheduled,1);assert.deepEqual(r.empty,['D'])});

@@ -84,7 +84,7 @@ export function resolveProgram(program,catalog,bindings,excluded=[]){
  return {...result,durations,issues};
 }
 export function renderCoachEngine(parent,{el,btn,sel,field,catalog,onLoad,hasAthlete,userId,loadAnam,openAnam,onManual}){
- const panel=el('details',null,parent);panel.className='gc14-fold gc51-engine';panel.open=hasAthlete();el('summary','Montar treino inteligente',panel);
+ const panel=el('details',null,parent);panel.className='gc14-fold gc51-engine';panel.open=hasAthlete();el('summary','Gerar treino pelo perfil da aluna',panel);
  el('small','Hipertrofia para adultos · sugestão automática com revisão do professor.',panel);
  el('h3','1. Escolha o perfil do treino',panel);
  const controls=el('div',null,panel);controls.className='gc51-controls';
@@ -111,7 +111,7 @@ export function renderCoachEngine(parent,{el,btn,sel,field,catalog,onLoad,hasAth
     el('small','Confirme o nível, a disponibilidade, as limitações e a adequação da hipertrofia ao objetivo. Dados ausentes não são inferidos.',info);
   });
   if(openAnam)btn(intake,'Abrir anamnese do aluno',openAnam);
-  if(onManual)btn(intake,'Prescrição individual / manual',onManual);
+  if(onManual)btn(intake,'Adicionar exercícios manualmente',onManual);
  }
  const readMethod=renderMethodSettings(settings,{el,btn,sel,userId,onChange:()=>clear()});const equipment=el('details',null,settings);el('summary','Excluir exercícios indisponíveis',equipment);const search=field(equipment,'Buscar exercício ou equipamento','search'),choices=el('div',null,equipment);let exclusions=[];
  equipment.addEventListener('toggle',()=>{if(!equipment.open||exclusions.length)return;exclusions=catalog.map(x=>{const l=el('label',null,choices),c=el('input',null,l);c.type='checkbox';c.style.width='auto';l.append(' '+x.name+(x.equipment?' · '+x.equipment:''));c.onchange=clear;return {id:x.id,c,label:l,text:(x.name+' '+(x.equipment||'')).toLowerCase()}})});
@@ -128,7 +128,7 @@ export function renderCoachEngine(parent,{el,btn,sel,field,catalog,onLoad,hasAth
  let built=false;function buildMapping(){if(built)return;built=true;for(const key of keys){const c=sel(mapped,exerciseBank[key][0],[['','Selecione equivalente'],...pool.map(x=>[x.id,x.name+(x.equipment?' · '+x.equipment:'')])]);c.value=bindings[key];c.onchange=()=>{bindings[key]=c.value;refresh()}}}
  mapping.addEventListener('toggle',()=>{if(mapping.open&&!editedItems)buildMapping()});
  let editedItems=null;const opened=new Set(['A']);const notes=el('details',null,area);el('summary','Critérios científicos e observações',notes);for(const n of program.notes)el('p',n,notes);
- const load=btn(area,'Carregar rascunho editável',()=>{if(!confirmed.checked||!hasAthlete())throw Error('Revise a avaliação e o aluno.');const result=currentResult();if(result.missing.length||result.issues.length)throw Error([...result.issues,...result.missing.map(k=>exerciseBank[k][0])].join(' · '));if(!confirm('Confirma a adequação dos exercícios e equipamentos? Será apenas um rascunho.'))return;return onLoad(program,result.items)});
+ const load=btn(area,'Usar sugestão e revisar ficha',()=>{if(!confirmed.checked||!hasAthlete())throw Error('Revise a avaliação e o aluno.');const result=currentResult();if(result.missing.length||result.issues.length)throw Error([...result.issues,...result.missing.map(k=>exerciseBank[k][0])].join(' · '));if(!confirm('Confirma a adequação dos exercícios e equipamentos? Será apenas um rascunho.'))return;return onLoad(program,result.items)});
  function currentResult(){if(!editedItems){const r=resolveProgram(program,catalog,bindings,excluded);if(prefs.maxExercises!=='auto'&&!r.missing.length&&[...new Set(r.items.map(x=>x.day))].some(d=>r.items.filter(x=>x.day===d).length>+prefs.maxExercises))r.issues.push('Limite de exercícios excedido; ajuste na prévia.');return r;}const issues=auditDraft(editedItems,program.week,catalog);const durations=[...new Set(editedItems.map(x=>x.day))].map(day=>({day,seconds:sessionReserve+editedItems.filter(x=>x.day===day).reduce((n,x)=>n+estimateSeconds(x),0)}));if(durations.some(x=>x.seconds>program.minutes*60))issues.push('Tempo estimado excedido: reduza séries/exercícios ou revise a duração.');if(prefs.maxExercises!=='auto'&&durations.some(d=>editedItems.filter(x=>x.day===d.day).length>+prefs.maxExercises))issues.push('Limite de exercícios excedido; ajuste na prévia.');return {items:editedItems,missing:[],issues,durations};}
  function refresh(){status.replaceChildren();const result=currentResult();title.textContent=result.missing.length?'Resolver '+result.missing.length+' exercícios não encontrados':'Conferir ou trocar exercícios';load.disabled=!!(result.missing.length||result.issues.length);
  if(result.missing.length){el('p','Selecione equivalentes para: '+result.missing.map(k=>exerciseBank[k][0]).join(', '),status);mapping.open=true;buildMapping();return}

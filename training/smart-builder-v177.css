@@ -1,0 +1,13 @@
+#main .gc177-workout h4.gc174-plan-heading{margin:18px 0 10px!important;font-size:17px!important}
+#main .gc177-review{border:1px solid var(--gc-border);border-radius:12px;background:var(--gc-card);padding:14px;margin:8px 0 16px;scroll-margin-top:60px;min-width:0}
+#main .gc177-review h4{font-size:16px!important;margin:0 0 12px!important}
+#main .gc177-review .gc50-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#main .gc177-review .gc50-metrics>div{border:1px solid var(--gc-border);border-radius:10px;padding:10px;display:grid;gap:5px;min-width:0}
+#main .gc177-review .gc50-metrics strong{font-size:22px;line-height:1.2}
+#main .gc177-review .gc50-metrics small{font-size:12px;overflow-wrap:anywhere}
+#main .gc177-review .gc50-metrics>small{grid-column:1/-1}
+#main .gc177-review .gc50-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+#main .gc177-review .gc50-actions label,#main .gc177-review .gc50-actions select{grid-column:1/-1}
+#main .gc177-review .gc50-actions button{min-width:0;margin:0!important;white-space:normal}
+#main .gc177-review .gc177-analysis{min-width:0}
+@media(max-width:650px){#main .gc177-review{padding:10px}#main .gc177-review .gc50-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#main .gc177-review .gc50-actions{grid-template-columns:1fr}}
