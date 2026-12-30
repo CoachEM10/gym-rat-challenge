@@ -25,7 +25,7 @@ test('dashboard uses a complete scoped read and leaves student central unchanged
 test('existing prescription publication action is kept with draft status',()=>{
  const html=readFileSync(new URL('../training/index.html',import.meta.url),'utf8');
  assert.match(html,/groupCoachFields\(manual,\[\[search,true\],\[e,true\]/);
- assert.match(html,/groupCoachFields\(settings,\[\[a,true\],\[t,true\]/);
+ assert.match(html,/groupCoachFields\(settings,\[\[t,true\]/);
  assert.match(html,/publishArea\.append\(draftStatus\)/);
  assert.match(html,/btn\(publishArea,'Publicar programa',async\(\)=>/);
  assert.match(html,/await run\(db\.from\('gr6_plans'\)\.insert/);

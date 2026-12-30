@@ -56,15 +56,15 @@ try{
     await page.getByRole('button',{name:'Abrir biblioteca de exercícios',exact:true}).click();await page.getByRole('heading',{name:'Biblioteca de exercícios',exact:true}).waitFor();await page.getByText('Revisão de lançamento',{exact:true}).waitFor();await page.getByText(/referências externas com título localizado publicamente/).waitFor();
     await page.locator('#nav button[data-tab="Central"]').click();await page.locator('[data-tour-target="Treino"]').waitFor();console.log('PASS private pilot, media review and kit '+viewport.width+'px');
     await page.locator('[data-tour-target="Treino"]').click();await page.locator('.gc-coach-hub').getByRole('button',{name:'Montar treino',exact:true}).click();
-    const select=page.getByLabel('Aluno',{exact:true}).first();await select.selectOption('test-student');await page.waitForFunction(()=>{const el=[...document.querySelectorAll('#main label')].find(l=>l.textContent==='Aluno');return el?.control?.disabled&&el.control.value==='test-student'});await page.locator('.gc51-engine').waitFor();
+    await page.getByLabel('Pesquisar aluna',{exact:true}).fill('teste');const select=page.getByLabel('Aluno',{exact:true}).first();await page.getByLabel('Pesquisar aluna',{exact:true}).fill('');await select.selectOption('test-student');await page.waitForFunction(()=>{const el=[...document.querySelectorAll('#main label')].find(l=>l.textContent==='Aluno');return el?.control?.disabled&&el.control.value==='test-student'});await page.getByRole('button',{name:'Montagem inteligente',exact:true}).click();await page.locator('.gc51-engine').waitFor();
     await page.locator('.gc174-builder .gc174-step').getByLabel('Programa',{exact:true}).waitFor();
-    await page.getByRole('button',{name:'Ir para exercícios',exact:true}).click();
-    assert.equal(await page.getByLabel('Buscar exercício por nome ou músculo',{exact:true}).evaluate(e=>e===document.activeElement),true);
+    await page.getByLabel('Orientações para toda a ficha').fill('Observação de teste');
+    await page.getByRole('button',{name:'Montagem individual',exact:true}).click();
+    assert.equal(await page.getByLabel('Orientações para toda a ficha').inputValue(),'Observação de teste');
     assert.ok(await page.locator('.gc51-manual').evaluate(e=>e.open));
-    await page.getByRole('button',{name:'Revisar ficha',exact:true}).click();
-    await page.locator('.gc174-publish').getByRole('button',{name:'Publicar programa',exact:true}).waitFor({state:'attached'});
+    await page.getByRole('button',{name:'Montagem inteligente',exact:true}).click();
     const intake=page.getByRole('button',{name:'Utilizar dados da anamnese',exact:true});await intake.waitFor({state:'visible'});await intake.click();await page.getByText(/Preenchido: 3 dias\/semana · 45 min\/sessão/).waitFor();await page.getByRole('button',{name:'Prescrição individual / manual',exact:true}).click();assert.ok(await page.locator('.gc51-manual').evaluate(e=>e.open));
-    const panel=page.locator('.gc168-presets').first();await panel.locator('summary').first().click();await panel.getByLabel('Protocolo pronto').selectOption('tabata-marcha');await panel.getByText('Aquecimento · 5 min',{exact:true}).waitFor();await panel.getByRole('button',{name:'Adicionar à ficha',exact:true}).click();await page.getByText(/8 intervalos · 20 s \/ 10 s/).first().waitFor();
+    const panel=page.locator('.gc176-section .gc168-presets').last();await panel.getByLabel('Protocolo pronto').selectOption('tabata-marcha');await panel.getByText('Aquecimento · 5 min',{exact:true}).waitFor();await panel.getByRole('button',{name:'Adicionar à ficha',exact:true}).click();await page.getByRole('heading',{name:/Prescrição de cárdio ·/}).first().waitFor();
     const manual=page.locator('.gc51-manual');
     await manual.getByLabel('Exercício',{exact:true}).selectOption('ex-test');
     await manual.getByRole('button',{name:'Adicionar exercício',exact:true}).click();
@@ -82,7 +82,7 @@ try{
     await card.getByRole('button',{name:'+ série válida',exact:true}).click();
     await card.getByText('Séries válidas: 4 de 4',{exact:true}).waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'prescription cards overflow '+viewport.width);
-    const renew=page.locator('.gc168-renewal');await renew.locator('summary').first().click();await renew.getByText(/Treino anterior: 6 séries válidas/).waitFor();await renew.getByLabel('Alteração semanal').selectOption('1');await renew.getByText(/6 → 6 séries\/semana/).waitFor(); // repeated three days: +1 cannot fit; the actual weekly result is not invented
+    await page.getByText('Modelos, renovação e ferramentas de treino',{exact:true}).click();const renew=page.locator('.gc168-renewal');await renew.locator('summary').first().click();await renew.getByText(/Treino anterior: 6 séries válidas/).waitFor();await renew.getByLabel('Alteração semanal').selectOption('1');await renew.getByText(/6 → 6 séries\/semana/).waitFor(); // repeated three days: +1 cannot fit; the actual weekly result is not invented
     assert.deepEqual(await page.evaluate(()=>window.launchWrites),[]);
    }else{
     await page.getByText('Minha semana',{exact:true}).waitFor();assert.equal(await page.locator('.gc169-days>div').count(),7);

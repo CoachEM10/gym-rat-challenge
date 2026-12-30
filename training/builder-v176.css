@@ -1,0 +1,16 @@
+#main .gc176-section{margin:14px 0;padding:16px;border:1px solid var(--gc-border);border-radius:14px;background:var(--gc-card);min-width:0;scroll-margin-top:64px}
+#main .gc176-section[hidden],#main .gc176-section [hidden],#main .gc174-publish[hidden]{display:none!important}
+#main .gc176-section h3{font-size:17px!important;margin:0 0 12px!important;color:var(--gc-text)!important}
+#main .gc176-section>p{margin:6px 0 12px;color:var(--gc-muted,var(--gc-text))}
+#main .gc176-student-results{font-size:13px;margin:5px 0 10px;color:var(--gc-muted,var(--gc-text))}
+#main .gc176-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#main .gc176-modes button{padding:14px 9px!important;margin:0!important;min-height:52px;background:transparent!important;color:var(--gc-text)!important;border:1px solid var(--gc-border)!important;white-space:normal}
+#main .gc176-modes button[aria-pressed=true]{background:#783f49!important;color:white!important;border-color:#9d6170!important}
+#main .gc176-section textarea{width:100%;min-height:110px;resize:vertical;padding:12px;border:1px solid var(--gc-border);border-radius:10px;background:var(--gc-card);color:var(--gc-text);font:inherit}
+#main .gc176-cardio-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--gc-border);border:1px solid var(--gc-border);border-radius:10px;overflow:hidden;margin:10px 0}
+#main .gc176-cardio-metrics>div{display:grid;gap:5px;padding:10px;background:var(--gc-card);min-width:0}
+#main .gc176-cardio-metrics strong{overflow-wrap:anywhere;font-size:14px}
+#main .gc176-notes-text{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){#main .gc176-section{padding:12px}#main .gc176-cardio-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#main .gc176-cardio-list{display:grid;gap:10px;margin-top:12px}
+#main .gc176-cardio-list .gc175-cardio{margin:0}
