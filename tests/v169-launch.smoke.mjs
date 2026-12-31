@@ -17,7 +17,7 @@ const fixture={profiles:[{id:'test-student',name:'Aluna sintética',coach:false}
 const mock=`
 export function createClient(){
  const fixture=${JSON.stringify(fixture)},params=new URLSearchParams(location.search),coach=params.get('role')==='coach',guest=params.get('role')==='guest',id=coach?'test-coach':'test-student';
- if(params.get('modality')==='personal')fixture.gc_attendance[0].modality='personal';if(!coach&&!guest&&params.get('studentPreview')==='1'){const p=fixture.gr6_plans[0];p.days.push({...p.days[0],day:'B',tempo:'3-0-1-0',seriesPlan:undefined,sets:4});p.days[0].generalNotes='Orientação geral sintética';}
+ if(params.get('coachRest')==='1'){fixture.gc_attendance=[];fixture.gr6_plans[0].days[0].week=Array(7).fill('Descanso');}if(params.get('modality')==='personal')fixture.gc_attendance[0].modality='personal';if(!coach&&!guest&&params.get('studentPreview')==='1'){const p=fixture.gr6_plans[0];p.days.push({...p.days[0],day:'B',tempo:'3-0-1-0',seriesPlan:undefined,sets:4});p.days[0].generalNotes='Orientação geral sintética';}
  const current={id,user_metadata:{gc_welcome_v158_seen:{student:true,coach:true}}};
  window.launchWrites=[];window.launchReads=[];window.launchAuthRequests=[];
  class Q{
@@ -56,12 +56,12 @@ try{
     await directory.getByRole('searchbox',{name:'Buscar aluno'}).fill('Não existe');
     await directory.getByText('Nenhum aluno encontrado',{exact:true}).waitFor();
     await directory.getByRole('button',{name:'Limpar filtros',exact:true}).click();
-    await directory.getByRole('button',{name:'Abrir perfil de Aluna sintética',exact:true}).click();
+    await directory.getByRole('button',{name:'Treino atual de Aluna sintética',exact:true}).click();await page.locator('.gc181-profile .gc187-workout').waitFor();await page.getByRole('button',{name:'Voltar para alunos'}).click();await directory.getByRole('button',{name:'Abrir perfil de Aluna sintética',exact:true}).click();
     const profile=page.locator('.gc181-profile');
     await profile.getByRole('heading',{name:'Aluna sintética',exact:true}).waitFor();
     const profileTabs=profile.getByRole('tablist',{name:'Ficha do aluno'});
     await profileTabs.getByRole('tab',{name:'Treinos',exact:true}).click();
-    await profile.getByRole('button',{name:'Remontagem de treino',exact:true}).waitFor();
+    await profile.locator('.gc187-workout').waitFor();assert.equal(await profile.locator('.gc187-workout .gc187-start').count(),0);await profile.getByText('Outras opções de treino',{exact:true}).click();await profile.getByRole('button',{name:'Remontagem de treino',exact:true}).waitFor();
     await profileTabs.getByRole('tab',{name:'Anamnese',exact:true}).click();
     await profile.getByRole('button',{name:'Anamnese e relatório',exact:true}).waitFor();
     await profileTabs.getByRole('tab',{name:'Plano',exact:true}).click();
@@ -122,7 +122,7 @@ try{
     await page.getByText('Treinos guiados',{exact:true}).waitFor();await page.locator('.gc165-lesson').first().click();const dialog=page.locator('.gc165-dialog');await dialog.waitFor({state:'visible'});assert.match(await dialog.getByRole('link',{name:'Se não reproduzir, abrir no YouTube'}).getAttribute('href'),/^https:\/\/www\.youtube\.com\/watch\?v=/);await dialog.getByRole('button',{name:'Tentar carregar vídeo novamente',exact:true}).waitFor();await dialog.getByRole('button',{name:'Fechar',exact:true}).click();
     await page.locator('#nav button[data-tab="Central"]').click();await page.locator('[data-tour-target="Desafio"]').click();await page.getByRole('heading',{name:'Gym Rat Challenge',exact:true}).waitFor();await page.getByRole('button',{name:'Abrir desafio',exact:true}).waitFor();await page.locator('#nav button[data-tab="Central"]').click();await page.getByText('Minha semana',{exact:true}).waitFor();console.log('PASS Play and challenge links '+viewport.width+'px');
     await page.getByRole('button',{name:'Abrir minha ficha',exact:true}).click();await page.getByRole('heading',{name:'Ficha sintética',exact:true}).waitFor();assert.equal(await page.locator('.gc168-presets').count(),0);assert.equal(await page.locator('.gc168-renewal').count(),0);assert.deepEqual(await page.evaluate(()=>window.launchWrites),[]);
-    await page.getByRole('button',{name:'Treino A',exact:true}).click();const preview=page.locator('.gc187-workout');await preview.waitFor();
+    const preview=page.locator('.gc187-workout');await preview.waitFor();
     assert.equal(await preview.getByRole('tab').count(),2);await preview.getByRole('tab',{name:'Treino A',exact:true}).click();
     assert.equal(await preview.locator('.gc187-preview-card').count(),2);assert.ok(await preview.getByText(/2 séries de trabalho × 10 reps/).isVisible());
     assert.equal(await preview.locator('.gc241-tempo').count(),0);assert.equal(await preview.getByText(/Ainda não há séries de trabalho registradas/).isVisible(),false);
@@ -140,6 +140,12 @@ try{
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow '+role+' '+viewport.width);assert.deepEqual(errors,[]);assert.ok(dialogs.every(x=>/rascunho|alterações|sair|descartar|iniciar sem registrar/i.test(x)),dialogs.join(' | '));console.log('PASS authenticated synthetic '+role+' '+viewport.width+'px');await page.close();
   }
  }
+ // The current prescription remains readable on a rest day without an assigned modality.
+ const restPage=await browser.newPage({viewport:{width:393,height:852},serviceWorkers:'block'}),restErrors=[];restPage.on('pageerror',e=>restErrors.push(e.message));
+ await restPage.route('**/*',async route=>{const u=route.request().url();if(u.startsWith('https://esm.sh/@supabase/supabase-js@2'))return route.fulfill({contentType:'text/javascript',body:mock});if(u.startsWith(origin+'/'))return route.continue();return route.abort()});
+ await restPage.goto(origin+'/training/?role=coach&coachRest=1');await restPage.waitForFunction(()=>document.documentElement.dataset.gcCentralReady==='true');
+ await restPage.getByRole('button',{name:'Com ficha ativa: 1',exact:true}).click();await restPage.getByRole('button',{name:'Treino atual de Aluna sintética',exact:true}).click();
+ await restPage.locator('.gc187-workout').getByText('Agachamento controlado',{exact:true}).waitFor();assert.deepEqual(await restPage.evaluate(()=>window.launchWrites),[]);assert.deepEqual(restErrors,[]);await restPage.close();
  // Root sign-in and recovery: synthetic endpoint, no email sent.
  const guestPage=await browser.newPage({viewport:{width:393,height:852},serviceWorkers:'block'}),guestErrors=[];guestPage.on('pageerror',e=>guestErrors.push(e.message));
  await guestPage.route('**/*',async route=>{const u=route.request().url();if(u.startsWith('https://esm.sh/@supabase/supabase-js@2'))return route.fulfill({contentType:'text/javascript',body:mock});if(u.startsWith(origin+'/'))return route.continue();return route.abort()});

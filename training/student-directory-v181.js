@@ -27,7 +27,7 @@ export function renderCycle(parent,cycle,el){
  const bar=el('progress',null,parent);bar.max=100;bar.value=cycle.percent;bar.setAttribute('aria-label','Tempo do ciclo decorrido');bar.title='Tempo decorrido da ficha, não percentual de exercícios concluídos';
  el('small',(cycle.multiple?'Ficha mais recente · ':'')+'Até '+dateLabel(cycle.plan.ends),parent);
 }
-export function profileTabs(section,el,btn,entries){
+export function profileTabs(section,el,btn,entries,{initial=entries[0][0],onSelect=()=>{}}={}){
  const nav=el('div',null,section);nav.className='gc181-profile-tabs';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Ficha do aluno');
  const panels=el('div',null,section);panels.className='gc181-profile-panels';
  const list=entries.map(([key,label])=>{
@@ -36,7 +36,7 @@ export function profileTabs(section,el,btn,entries){
   b.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const i=list.findIndex(x=>x.key===key),index=e.key==='Home'?0:e.key==='End'?list.length-1:(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length;select(list[index].key);list[index].b.focus()});
   return {key,b,p};
  });
- function select(key){for(const x of list){const on=x.key===key;x.b.setAttribute('aria-selected',String(on));x.b.tabIndex=on?0:-1;x.p.hidden=!on}}
- select(entries[0][0]);
- return Object.fromEntries(list.map(x=>[x.key,x.p]));
+ function select(key){for(const x of list){const on=x.key===key;x.b.setAttribute('aria-selected',String(on));x.b.tabIndex=on?0:-1;x.p.hidden=!on}onSelect(key)}
+ select(entries.some(([key])=>key===initial)?initial:entries[0][0]);
+ return {...Object.fromEntries(list.map(x=>[x.key,x.p])),select};
 }

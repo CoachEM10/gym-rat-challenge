@@ -1,5 +1,7 @@
 /* Gym Club V135 — individual workspace and recurring appointments */
-import {studentCycle,renderCycle,profileTabs,dateLabel} from "./student-directory-v181.js?v=18100";
+import {studentCycle,renderCycle,profileTabs,dateLabel} from "./student-directory-v181.js?v=18800";
+import {currentPlans,renderCurrentWorkout,scheduledLetter} from './current-workout-v188.js?v=18800';
+import {clubToday} from './periodization-v110.js?v=15700';
 export const localDay=(d=new Date())=>d.toLocaleDateString('sv-SE');
 const dateTime=(v)=>new Date(v).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const hour=v=>new Date(v).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -15,11 +17,10 @@ export function recurringDays(first,last,weekdays){
  const days=[];for(const d=new Date(begin);d<=end;d.setDate(d.getDate()+1))if(weekdays.includes(d.getDay()))days.push(localDay(d));
  if(!days.length)throw Error('Não há datas que correspondam aos dias selecionados.');return days;
 }
-export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModality,people,plans,show,perf,plannedWorkout,coachStats}){
+export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModality,people,plans,ex=[],show,perf,plannedWorkout,coachStats,hasVideo,showVideo,onProfileTab=()=>{}}){
  const detail=(parent,title)=>{const d=el('details',null,parent);el('summary',title,d);return d};
  const mode=p=>p.modality==='consultoria'?'Consultoria':'Personal';
  const openPerson=p=>show('Aluno','Todos',p.id);
- const openWorkout=p=>p.modality?show(p.modality==='consultoria'?'Consultoria':'Performance','Todos',p.id):show('Alunos','Todos',p.id);
  const findPlan=(id,date)=>plans.find(p=>p.athlete===id&&plannedWorkout(p,date));
  const getFavorites=()=>run(db.from('gc_favorites').select('athlete').eq('coach_id',user.id));
  async function appointments(parent,chosen=null){
@@ -85,7 +86,7 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
   }
   date.onchange=draw;await draw();return panel;
  }
- async function student(id){
+ async function student(id,initialTab='summary'){
   const p=people.find(x=>x.id===id);if(!coach||!p)throw Error('Aluno não encontrado.');
   const section=sec('Central do aluno');section.className='gc10-student gc1417-profile gc181-profile';
   // The student's name is the only large heading; no duplicate page title.
@@ -97,8 +98,8 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
   const copy=el('div',null,header);copy.className='gc1417-identity-copy';el('h2',p.name,copy);
   const info=el('div',null,copy);info.className='gc1417-meta';
   const modality=el('span',p.modality?mode(p):'Sem modalidade',info);modality.className='gc1417-modality';
-  const today=localDay(),active=plans.filter(x=>x.athlete===id&&x.starts<=today&&x.ends>=today);
-  const plan=findPlan(id,new Date()),letter=plan&&plannedWorkout(plan,new Date());
+  const today=clubToday(),active=currentPlans(plans,id,today);
+  const plan=active[0],letter=plan&&scheduledLetter(plan,today);
   el('small',active.length?'Ficha até '+new Date(active[0].ends+'T12:00:00').toLocaleDateString('pt-BR'):'Sem ficha ativa',info);
   if(p.avatar_url)run(db.storage.from('avatars').createSignedUrl(p.avatar_url,600)).then(({signedUrl})=>{if(avatar.isConnected&&signedUrl){avatar.replaceChildren();let img=el('img',null,avatar);img.src=signedUrl;img.alt='Foto de perfil'}}).catch(()=>{});
   let favorite=false,favoritesReady=false;
@@ -106,14 +107,13 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
   star.className='gc1417-favorite';star.setAttribute('aria-label','Favoritar aluno');star.title='Favoritar aluno';star.setAttribute('aria-pressed','false');star.disabled=true;
   getFavorites().then(rows=>{if(!section.isConnected)return;favorite=rows.some(x=>x.athlete===id);favoritesReady=true;star.textContent=favorite?'★':'☆';star.setAttribute('aria-pressed',String(favorite));star.disabled=false}).catch(()=>{star.title='Favoritos indisponíveis. Reabra o perfil para tentar novamente.'});
 
-  const panes=profileTabs(section,el,btn,[['summary','Visão geral'],['training','Treinos'],['anam','Anamnese'],['evolution','Evolução'],['feedback','Check-ins'],['nutrition','Nutrição'],['plan','Plano']]);
+  const panes=profileTabs(section,el,btn,[['summary','Visão geral'],['training','Treinos'],['anam','Anamnese'],['evolution','Evolução'],['feedback','Check-ins'],['nutrition','Nutrição'],['plan','Plano']],{initial:initialTab,onSelect:key=>onProfileTab(id,key)});
   const cycle=studentCycle(active,today);const overview=el('div',null,panes.summary);overview.className='gc181-overview';const current=el('article',null,overview);el('h3','Ciclo atual',current);renderCycle(current,cycle,el);const attendance=el('article',null,overview);el('h3','Frequência semanal',attendance);const attendanceValue=el('strong','Consultando…',attendance);attendanceValue.setAttribute('role','status');
   const hero=el('article',null,panes.summary);hero.className='gc1417-today';
   const heroText=el('div',null,hero);heroText.className='gc1417-today-text';
-  el('small','Treino de hoje',heroText);
-  el('h3',plan&&letter?'Treino '+letter:'Sem treino previsto',heroText);
-  if(plan?.title)el('p',plan.title,heroText);
-  const todayAction=plan&&p.modality?btn(hero,'Abrir treino',()=>perf(id,plan,letter,p.modality)):btn(hero,p.modality?(p.modality==='personal'?'Abrir Personal':'Abrir Consultoria'):'Definir modalidade',()=>openWorkout(p));
+  el('small','Ficha de treino',heroText);
+  el('h3',plan?(letter?'Treino '+letter:'Ficha vigente'):'Sem ficha vigente',heroText);
+  const todayAction=btn(hero,'Treino atual',()=>panes.select('training'));
   todayAction.className='gc1417-today-action';
 
   const actions=el('div',null,panes.summary);actions.className='gc1417-actions';actions.setAttribute('role','group');actions.setAttribute('aria-label','Acessos rápidos do aluno');
@@ -136,7 +136,12 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
   quick.forEach((item,i)=>{const b=action(actions,item,true);if(i<2)b.classList.add('gc1417-action-main')});
 
   const group=(parent,title,items)=>{const block=el('article',null,parent);el('h3',title,block);const grid=el('div',null,block);grid.className='gc1417-actions';items.forEach(item=>action(grid,item,true));return block};
-  const training=group(panes.training,'Prescrição e histórico',[quick[0],['Remontagem de treino','Prescrição','Remontagem'],['Histórico de cargas','Histórico'],['Periodização','Periodização']]);el('p',cycle?cycle.plan.title+' · Até '+dateLabel(cycle.plan.ends):'Sem ficha vigente',training);
+  const currentTraining=el('div',null,panes.training);currentTraining.className='gc188-profile-training';
+  renderCurrentWorkout(currentTraining,{el,btn,sel,plans,athlete:id,today,catalog:ex,coach:true,hasVideo,showVideo});
+  if(!plan)btn(currentTraining,'Montar treino',()=>show('Prescrição','Todos',id));
+  const trainingTools=detail(panes.training,'Outras opções de treino');
+  group(trainingTools,'Prescrição e histórico',[quick[0],['Remontagem de treino','Prescrição','Remontagem'],['Histórico de cargas','Histórico'],['Periodização','Periodização']]);
+  if(p.modality)btn(trainingTools,p.modality==='personal'?'Registrar atendimento presencial':'Acompanhamento de consultoria',()=>show(p.modality==='personal'?'Performance':'Consultoria','Todos',id));
   group(panes.anam,'Anamnese e relatório',[quick[2]]);group(panes.evolution,'Avaliação e evolução',[quick[3],quick[4],['Análise de evolução','Inteligência']]);group(panes.feedback,'Acompanhamento e comunicação',[quick[4],quick[5]]);group(panes.nutrition,'Nutrição',[quick[1],['Plano alimentar e anamnese','Nutrição']]);group(panes.plan,'Plano e mensalidades',[['Mensalidades','Financeiro']]);
   const more=el('details',null,panes.summary);more.className='gc1417-fold';el('summary','Mais opções',more);
   const secondary=el('div',null,more);secondary.className='gc1417-secondary';

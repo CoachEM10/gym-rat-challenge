@@ -1,6 +1,8 @@
+import {currentPlans,currentItems} from './current-workout-v188.js?v=18800';
+import {clubToday} from './periodization-v110.js?v=15700';
 import {sequencePreference,nextSequence} from './gc-upgrades-v150.js?v=15000';
 import {renderExerciseTrend,renderTempoGuide,parseTempo} from './personal-tempo-v241.js?v=18700';
-import {renderStudentWorkout} from './student-workout-v187.js?v=18700';
+import {renderStudentWorkout} from './student-workout-v187.js?v=18800';
 import {watchDrafts,readLocal,draftKey} from './session-drafts.js?v=15000';
 import {seriesPlan} from './series-v12.js?v=1200';
 const day=t=>new Date(t).toLocaleDateString('sv-SE'), now=()=>day(Date.now())
@@ -31,7 +33,8 @@ function angle([a,b,c]){
  const u=Math.atan2(a.y-b.y,a.x-b.x),v=Math.atan2(c.y-b.y,c.x-b.x)
  return Math.round(Math.acos(Math.cos(u-v))*180/Math.PI)
 }
-export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach,user,plans,people,ex,execute,show,showVideo,hasVideo,onRoute=()=>{}}){
+export function performanceClub({modality,startImmediately=false,el,btn,field,sel,sec,run,db,main,coach,user,plans,people,ex,execute,show,showVideo,hasVideo,onRoute=()=>{}}){
+ let startPending=startImmediately&&!coach;
  const bucket=db.storage.from('gc-private')
  const box=(p,c,t='',tag='div')=>{let n=el(tag,t,p);n.className=c;return n}
  const group=(p,t)=>{let n=el('details',null,p);el('summary',t,n);return n}
@@ -44,7 +47,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  hero.classList.add('gc-modality-header')
  const personal=modality==='personal'
  if(coach)el('h3',personal?'Central de treino presencial':'Acompanhamento online',hero);else hero.hidden=true
- const types=await run(db.from('gc_attendance').select('athlete,modality'))
+ const types=await run(db.from('gc_attendance').select('athlete,modality')).catch(e=>{if(coach)throw e;return []})
  if(!s.isConnected)return
  const assigned=new Map(types.map(t=>[t.athlete,t.modality]))
  if(coach){
@@ -60,11 +63,13 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  if(!id)return
  }
  const mine=plans.filter(p=>p.athlete===id)
- const [history,events,evals,profile]=await Promise.all([
- run(db.from('gr6_sessions').select('*').eq('athlete',id).order('performed_at',{ascending:false})),
- run(db.from('gc_followup').select('*').eq('athlete',id).order('created_at',{ascending:false})),
- run(db.from('gr6_anamneses').select('created_at,answers').eq('athlete',id).order('created_at',{ascending:false})),
- run(db.from('profiles').select('name,avatar_url').eq('id',id).maybeSingle())])
+ const optional=(q,fallback)=>run(q).catch(e=>{if(coach)throw e;return fallback});
+ const [historyRead,events,evals,profile]=await Promise.all([
+ optional(db.from('gr6_sessions').select('*').eq('athlete',id).order('performed_at',{ascending:false}),null),
+ optional(db.from('gc_followup').select('*').eq('athlete',id).order('created_at',{ascending:false}),[]),
+ startPending?Promise.resolve([]):optional(db.from('gr6_anamneses').select('created_at,answers').eq('athlete',id).order('created_at',{ascending:false}),[]),
+ optional(db.from('profiles').select('name,avatar_url').eq('id',id).maybeSingle(),null)])
+ const history=historyRead||[]
  if(!s.isConnected)return
  const again=()=>open(id,plan,letter,month)
  const save=(kind,payload)=>run(db.from('gc_followup').insert({athlete:id,kind,payload}))
@@ -95,6 +100,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  await save('review',{forDay:now(),goal:goal.value});el('p','Objetivo disponível na próxima abertura pelo aluno.',start)
  })
  if(daily)el('p','Orientação do treinador · '+daily.goal,start)
+ if(startPending){startPending=false;if(id!==user.id||!currentPlans(mine,id,clubToday()).some(p=>p.id===plan?.id)||!currentItems(plan,clubToday()).some(x=>x.day===letter))throw Error('Treino não disponível nesta ficha.');return execute(plan,letter,{id,history,name,open:()=>show('Treinar'),media:parent=>media(parent),data:{mode,goal:goal.value,day:letter,check:check||null},historyAvailable:historyRead!==null})}
  const conversation=group(start,'Orientações e correções')
  if(coach){
  const feedback=field(conversation,'Feedback técnico')
