@@ -17,10 +17,10 @@ test('rest day still exposes workout A and B, without leaking future block',()=>
  assert.equal(scheduledLetter({...active,days:[{day:'B',week:Array(7).fill('B')}]},today),'B');
  assert.equal(scheduledLetter(older,today),null);
 });
-test('published prescription is direct, read-only for coach and starts from student tab',()=>{
+test('published prescription is direct, consultation for coach and direct student execution',()=>{
  const html=readFileSync('training/index.html','utf8'),workspace=readFileSync('training/workspace-v10.js','utf8'),perf=readFileSync('training/performance.js','utf8');
  assert.match(html,/Treino atual',\(\)=>show\('Aluno','Treinos',p.id\)/);
  assert.match(html,/renderCurrentWorkout\(s,\{el,btn,sel,plans,athlete:user.id/);
  assert.match(workspace,/renderCurrentWorkout\(currentTraining,\{[^}]+coach:true/);
- assert.match(perf,/id!==user.id\|\|!currentPlans/);
+ assert.match(perf,/id!==user.id\)\|\|!currentPlans/);
 });

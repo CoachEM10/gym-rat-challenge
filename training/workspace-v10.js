@@ -1,6 +1,6 @@
 /* Gym Club V135 — individual workspace and recurring appointments */
-import {studentCycle,renderCycle,profileTabs,dateLabel} from "./student-directory-v181.js?v=18800";
-import {currentPlans,renderCurrentWorkout,scheduledLetter} from './current-workout-v188.js?v=18800';
+import {studentCycle,renderCycle,profileTabs,dateLabel} from "./student-directory-v181.js?v=18900";
+import {currentPlans,renderCurrentWorkout,scheduledLetter} from './current-workout-v188.js?v=18900';
 import {clubToday} from './periodization-v110.js?v=15700';
 export const localDay=(d=new Date())=>d.toLocaleDateString('sv-SE');
 const dateTime=(v)=>new Date(v).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
@@ -137,7 +137,7 @@ export function workspace({db,run,el,btn,field,sel,sec,main,user,coach,ownModali
 
   const group=(parent,title,items)=>{const block=el('article',null,parent);el('h3',title,block);const grid=el('div',null,block);grid.className='gc1417-actions';items.forEach(item=>action(grid,item,true));return block};
   const currentTraining=el('div',null,panes.training);currentTraining.className='gc188-profile-training';
-  renderCurrentWorkout(currentTraining,{el,btn,sel,plans,athlete:id,today,catalog:ex,coach:true,hasVideo,showVideo});
+  renderCurrentWorkout(currentTraining,{el,btn,sel,plans,athlete:id,today,catalog:ex,coach:true,hasVideo,showVideo,onStart:(p,d)=>perf(id,p,d,people.find(x=>x.id===id)?.modality==='consultoria'?'consultoria':'personal',undefined,true)});
   if(!plan)btn(currentTraining,'Montar treino',()=>show('Prescrição','Todos',id));
   const trainingTools=detail(panes.training,'Outras opções de treino');
   group(trainingTools,'Prescrição e histórico',[quick[0],['Remontagem de treino','Prescrição','Remontagem'],['Histórico de cargas','Histórico'],['Periodização','Periodização']]);

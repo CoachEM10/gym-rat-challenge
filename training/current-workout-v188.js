@@ -1,6 +1,6 @@
 /* The published prescription is the primary read-only view, not an attendance or history report. */
-import {renderStudentWorkout,displayPlanTitle} from './student-workout-v187.js?v=18800';
-import {dateLabel} from './student-directory-v181.js?v=18800';
+import {renderStudentWorkout,displayPlanTitle} from './student-workout-v187.js?v=18900';
+import {dateLabel} from './student-directory-v181.js?v=18900';
 const validDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
 export function currentPlans(plans,athlete,today){
  if(!athlete||!validDate(today))return [];
@@ -38,7 +38,7 @@ export function renderCurrentWorkout(parent,{el,btn,sel,plans,athlete,today,cata
    return;
   }
   const existing=[...new Set(items.map(x=>x.day))].find(d=>hasDraft(selected,d));
-  renderStudentWorkout(area,{el,btn,sel,plan:selected,items,initialDay:preferredDay||existing,todayLetter:scheduled,catalog,hasVideo,showVideo,history:[],historyProvider,showHistory:!coach,hasDraft:d=>hasDraft(selected,d),onStart:onStart?d=>onStart(selected,d):null,onDayChange:d=>onChange?.(selected,d)});
+  renderStudentWorkout(area,{el,btn,sel,plan:selected,items,initialDay:preferredDay||existing,todayLetter:scheduled,catalog,hasVideo,showVideo,history:[],historyProvider,showHistory:!coach,hasDraft:d=>hasDraft(selected,d),onStart:onStart?d=>onStart(selected,d):null,startLabel:coach?'Registrar treino':'Iniciar treino',onDayChange:d=>onChange?.(selected,d)});
  }
  if(pick)pick.onchange=()=>{selected=active.find(p=>String(p.id)===pick.value)||active[0];draw(null)};
  draw(initialDay);

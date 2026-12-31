@@ -22,7 +22,7 @@ export function prescriptionLine(x){
 }
 export function displayPlanTitle(title){return /^EM Squad\s*·/i.test(String(title||''))?'Minha ficha de treino':String(title||'Minha ficha de treino')}
 let serial=0;
-export function renderStudentWorkout(parent,{el,btn,sel,plan,items,initialDay,todayLetter,history=[],catalog=[],hasDraft=()=>false,onStart,showVideo,hasVideo,showHistory=true,historyProvider,onDayChange}){
+export function renderStudentWorkout(parent,{el,btn,sel,plan,items,initialDay,todayLetter,history=[],catalog=[],hasDraft=()=>false,onStart,showVideo,hasVideo,showHistory=true,historyProvider,onDayChange,startLabel='Iniciar treino'}){
  const id='gc187-'+(++serial),root=el('div',null,parent);root.className='gc187-workout';
  const days=[...new Set(items.map(x=>x.day).filter(Boolean))];
  if(!days.length)return 0;
@@ -38,7 +38,7 @@ export function renderStudentWorkout(parent,{el,btn,sel,plan,items,initialDay,to
   el('h4','Treino '+d,header);const focus=xs.find(x=>x.dayFocus)?.dayFocus;if(focus)el('small',focus,header);
   el('small',xs.filter(x=>x.kind!=='cardio').length+' exercício(s)'+(xs.some(x=>x.kind==='cardio')?' · Cárdio incluso':''),header);
   if(todayLetter===d)el('small','Previsto para hoje',header).className='gc187-today-label';
-  if(onStart){const start=btn(panel,(hasDraft(d)?'Continuar treino ':'Iniciar treino ')+d,()=>onStart(d));start.className='gc187-start';}
+  if(onStart){const start=btn(panel,(hasDraft(d)?'Continuar treino ':startLabel+' ')+d,()=>onStart(d));start.className='gc187-start';}
   const general=generalNotesOf(plan.days);
   if(general){const box=el('details',null,panel);box.className='gc187-note';el('summary','Observações do treinador',box);el('p',general,box)}
   const list=el('div',null,panel);list.className='gc187-exercise-list';
