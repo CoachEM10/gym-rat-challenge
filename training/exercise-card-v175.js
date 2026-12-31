@@ -20,13 +20,14 @@ export function exerciseCard(row,{el,item,check,exercise,position}){
  const order=el('span',String(position).padStart(2,'0'),identity);order.className='gc175-position';order.setAttribute('aria-label','Exercício '+position+' na ordem do treino');
  const text=el('div',null,identity);text.className='gc175-exercise-title';
  el('h4',item.name||exercise?.name||'Exercício',text);
+ if(item.combinationId){const tag=el('small',(item.technique||'Combinação')+' · '+item.combinationOrder+'/'+item.combinationSize,text);tag.className='gc183-combination-tag';row.dataset.combination=item.combinationId}
  const chevron=el('span','⌄',head);chevron.className='gc182-chevron';chevron.setAttribute('aria-hidden','true');
  const body=el('div',null,fold);body.className='gc182-exercise-body';
  const info=[item.primaryMuscle||exercise?.muscle,item.technique||'Tradicional'].filter(Boolean).join(' · ');
  if(info)el('small',info,body);
  if(item.combinationId){const combination=el('small','Combinação · '+item.combinationOrder+'/'+item.combinationSize,body);combination.className='gc175-combination'}
  const move=el('div',null,body);move.className='gc175-order-actions';
- check.classList.add('gc175-select');check.title='Selecionar para edição em massa';move.append(check);
+ check.classList.add('gc183-select');check.title='Selecionar para edição em massa';
  const metrics=el('div',null,body);metrics.className='gc175-exercise-metrics';
  for(const [label,value] of [['Séries',summary.count],['Repetições',summary.reps],['Descanso',summary.rest],['RIR',summary.rir]]){
   const metric=el('div',null,metrics);metric.className='gc175-exercise-metric';

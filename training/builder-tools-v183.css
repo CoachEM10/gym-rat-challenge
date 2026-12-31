@@ -1,0 +1,43 @@
+#main .gc183-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;min-width:0}
+#main .gc183-workspace>*{min-width:0;max-width:100%}
+#main .gc183-library{border:1px solid var(--gc-border);border-radius:10px;padding:12px!important;margin:0!important;min-width:0}
+#main .gc183-library>summary{font-size:14px;font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center;justify-content:space-between}
+#main .gc183-library>summary:after{content:'⌄';color:#a75e70;font-size:20px}
+#main .gc183-library[open]>summary:after{transform:rotate(180deg)}
+#main .gc183-library-target{display:block;margin:0 0 8px}
+#main .gc183-library label{font-size:12px}
+#main .gc183-library-results{display:grid;gap:5px;max-height:420px;overflow:auto}
+#main .gc183-library-item{display:flex!important;align-items:center;justify-content:space-between;text-align:left;gap:8px;width:100%;margin:0!important;padding:8px!important;min-height:45px;border-radius:7px!important}
+#main .gc183-library-item span:first-child{min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+#main .gc183-library-item strong{font-size:12px;font-weight:650}
+#main .gc183-library-item small{font-size:10px;line-height:1.3}
+#main .gc183-library-item span:last-child{font-size:20px;color:#ce98a5}
+#main .gc183-bulk{padding:10px!important;border:1px solid var(--gc-border);border-radius:8px;margin:0 0 8px;min-width:0}
+#main .gc183-bulk-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#main .gc183-bulk-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#main .gc183-bulk-fields>div{min-width:0}
+#main .gc183-bulk-fields input{width:100%;min-width:0}
+#main .gc183-workspace [hidden],#main .gc183-bulk [hidden]{display:none!important}
+html[data-gc-theme][data-gc-role=coach] #main .gc182-builder .plan-list .gc175-exercise-card:has(.gc183-grip){display:grid!important;grid-template-columns:30px minmax(0,1fr);align-items:start}
+#main .gc183-grip{min-height:45px;display:grid;place-items:center;font-size:18px;cursor:grab;color:#a75e70;user-select:none}
+#main .gc183-grip:active{cursor:grabbing}
+#main .gc183-grip[hidden],#main .gc183-select[hidden]{display:none!important}
+html[data-gc-theme][data-gc-role=coach] #main .gc182-builder .plan-list .gc175-exercise-card:has(.gc183-select:not([hidden])){display:grid!important;grid-template-columns:38px minmax(0,1fr);align-items:start}
+#main .gc183-select{width:18px!important;height:18px!important;min-width:18px!important;margin:15px 8px!important;accent-color:#783f49}
+#main .gc183-inline-series{display:grid;gap:9px;border:1px solid var(--gc-border);border-radius:9px;padding:10px;min-width:0}
+#main .gc183-inline-series h4{font-size:14px;margin:0!important}
+#main .gc183-series-edit-row{border-bottom:1px solid var(--gc-border);padding:6px 0;min-width:0}
+#main .gc183-series-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 8px}
+#main .gc183-series-fields label{font-size:11px;grid-row:auto;margin:4px 0 0}
+#main .gc183-series-fields input,#main .gc183-series-fields select{min-width:0!important;width:100%!important;margin:0 0 3px!important;min-height:38px}
+#main .gc183-series-edit-row>details{margin:5px 0!important;padding:5px!important}
+#main .gc183-inline-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#main .gc183-inline-actions button{flex:1 1 120px;margin:0!important}
+#main .gc183-drag-over{outline:2px solid #b47a88;outline-offset:-2px}
+@media(min-width:1050px){#main .gc183-workspace{grid-template-columns:minmax(0,1fr) minmax(210px,28%)}#main .gc183-library{position:sticky;top:76px}}
+@media(max-width:1049px){#main .gc183-library{grid-row:1}#main .gc183-library-results{max-height:240px}}
+#main .gc183-series-fields>div{min-width:0}
+#main .gc183-series-fields label{display:block}
+#main .gc183-combination-tag{color:#a75e70;font-size:11px;font-weight:650}
+#main .gc175-exercise-card[data-combination]{border-inline-start:3px solid #a75e70!important}
+@media(min-width:1050px){#main .gc183-series-fields{grid-template-columns:repeat(4,minmax(0,1fr))}}
