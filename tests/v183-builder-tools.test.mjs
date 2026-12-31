@@ -26,3 +26,8 @@ test('shared editor includes library, inline series, opt-in bulk controls and mo
  const html=readFileSync(new URL('../training/index.html',import.meta.url),'utf8');
  assert.match(html,/renderExerciseLibrary\(workspace/);assert.match(html,/renderInlineSeries\(card.body/);assert.match(html,/bulkPanel.hidden=!bulkMode/);assert.match(html,/extras.hidden=!editor\|\|\(!remodeling&&smart\)/);assert.match(html,/copyDay\(draft,d,letter/);assert.match(html,/reorderDayExercises\(draft,from,to\)/);
 });
+
+test('V184 exposes one add flow, and attaches the full editor only to a selected exercise',()=>{
+ const html=readFileSync(new URL('../training/index.html',import.meta.url),'utf8');
+ assert.doesNotMatch(html,/Adicionar ou editar exercício/);assert.match(html,/manualHome=document.createDocumentFragment\(\)/);assert.match(html,/card.body.append\(manualPanel\)/);assert.match(html,/Use \+ Adicionar exercício no treino/);assert.match(html,/btn\(manual,'Cancelar edição'/);
+});

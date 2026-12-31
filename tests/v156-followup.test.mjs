@@ -83,7 +83,7 @@ test('query reads only scoped metadata and correctly treats a failed feedback so
 });
 test('new centre is coach-only, prepares but never sends, reuses existing navigation and finances',()=>{
  const html=read('training/index.html'),p=read('training/periodization-v110.js'),f=read('training/followup-v156.js');
- assert.match(html,/Gym Club V183 · Premium/);assert.match(html,/followup-v156\.js\?v=15600/);assert.match(html,/followup-v156\.css\?v=15600/);
+ assert.match(html,/Gym Club V184 · Premium/);assert.match(html,/followup-v156\.js\?v=15600/);assert.match(html,/followup-v156\.css\?v=15600/);
  assert.match(html,/\(tab==='Financeiro'\|\|tab==='Prioridades'\)&&coach/);assert.match(html,/financeOnly:true/);
  assert.match(f,/if\(!coach\|\|!user\?\.id\)/);assert.match(f,/show\('Feedbacks','Todos',r.id,null,false,\{feedback:/);
  assert.match(p,/type.value=initialFeedback/);assert.match(p,/Prepare|Preparar feedback com meus registros/);
