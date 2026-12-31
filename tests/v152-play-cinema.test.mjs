@@ -26,7 +26,7 @@ test('image covers use original GC monogram and self-contained WebP, and keep pr
  const b64=css.match(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/)[1];
  const bytes=Buffer.from(b64,'base64');assert.equal(bytes.subarray(0,4).toString(),'RIFF');assert.equal(bytes.subarray(8,12).toString(),'WEBP');
  assert.ok(bytes.length<200000);
- const html=read('training/index.html');assert.match(html,/play-covers-v152\.css\?v=15200/);assert.match(html,/play-v151\.js\?v=16700/);assert.match(html,/Gym Club V185 · Premium/);
+ const html=read('training/index.html');assert.match(html,/play-covers-v152\.css\?v=15200/);assert.match(html,/play-v151\.js\?v=16700/);assert.match(html,/Gym Club V186 · Premium/);
  assert.match(source,/club-monogram\.svg/);assert.match(source,/openLesson\(l\)/);assert.match(source,/editLesson/);
 });
 

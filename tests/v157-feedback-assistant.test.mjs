@@ -77,7 +77,7 @@ test('evidence renders accessible factual summary and flags partial data and rep
 });
 test('integration preserves message send path and prohibits silent overwrite and cross-student draft',()=>{
  const html=read('training/index.html'),p=read('training/periodization-v110.js'),f=read('training/feedback-v157.js');
- assert.match(html,/Gym Club V185 · Premium/);assert.match(html,/feedback-v157\.css\?v=15700/);assert.match(p,/feedback-v157\.js\?v=15700/);assert.match(p,/if\(!active\(\)\|\|!people.some/);assert.match(p,/if\(type.value!==requestedKind\|\|input.value!==original\)/);
+ assert.match(html,/Gym Club V186 · Premium/);assert.match(html,/feedback-v157\.css\?v=15700/);assert.match(p,/feedback-v157\.js\?v=15700/);assert.match(p,/if\(!active\(\)\|\|!people.some/);assert.match(p,/if\(type.value!==requestedKind\|\|input.value!==original\)/);
  assert.match(p,/validateFeedbackReview\(\{generated,kind:type\?\.value,generatedKind,approved:review\?\.checked,message\}\)/);
  assert.match(p,/input.addEventListener\('input',\(\)=>\{if\(generated\)review.checked=false/);assert.match(p,/db.from\('gc_messages'\).insert\(\{athlete:id,body\}\)/);
  assert.doesNotMatch(f,/\.insert\(|\.update\(|\.upsert\(|\.delete\(|\.invoke\(/);
