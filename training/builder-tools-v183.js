@@ -69,3 +69,14 @@ export function renderInlineSeries(parent,{el,btn,field,sel,item,onSave,onCancel
  btn(actions,'Cancelar edição de séries',onCancel);btn(actions,'Salvar séries',()=>onSave(saveInlineSeries(item,rows.map(r=>({seriesType:r.type.value,reps:r.reps.value,rest:r.rest.value,rir:r.rir.value,intensity:r.intensity.value,method:r.method.value,note:r.note.value})))));
  return box;
 }
+
+export function bindReorderHandle(handle,{row,root,index,canDrag,onMove}){
+ let active=null,target=null;
+ function mark(next){if(target!==next){target?.classList.remove('gc183-drag-over');target=next;target?.classList.add('gc183-drag-over')}}
+ function candidate(ev){const next=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-draft-index]');return next&&next!==row&&root.contains(next)?next:null}
+ function clear(){mark(null);row.classList.remove('gc183-dragging');active=null}
+ handle.addEventListener('pointerdown',ev=>{if(!ev.isPrimary||ev.button!==0||!canDrag())return;ev.preventDefault();active={id:ev.pointerId,x:ev.clientX,y:ev.clientY,moved:false};handle.setPointerCapture(ev.pointerId)});
+ handle.addEventListener('pointermove',ev=>{if(!active||active.id!==ev.pointerId)return;if(!active.moved&&Math.hypot(ev.clientX-active.x,ev.clientY-active.y)<5)return;active.moved=true;row.classList.add('gc183-dragging');mark(candidate(ev));ev.preventDefault()});
+ handle.addEventListener('pointerup',ev=>{if(!active||active.id!==ev.pointerId)return;const next=active.moved?candidate(ev):null;clear();if(handle.hasPointerCapture(ev.pointerId))handle.releasePointerCapture(ev.pointerId);if(next&&canDrag()){try{onMove(index,Number(next.dataset.draftIndex))}catch(err){alert(err.message)}}});
+ handle.addEventListener('pointercancel',clear);handle.addEventListener('lostpointercapture',clear);
+}

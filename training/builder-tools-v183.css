@@ -41,3 +41,5 @@ html[data-gc-theme][data-gc-role=coach] #main .gc182-builder .plan-list .gc175-e
 #main .gc183-combination-tag{color:#a75e70;font-size:11px;font-weight:650}
 #main .gc175-exercise-card[data-combination]{border-inline-start:3px solid #a75e70!important}
 @media(min-width:1050px){#main .gc183-series-fields{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#main .gc183-grip{touch-action:none}
+#main .gc183-dragging{opacity:.65}
