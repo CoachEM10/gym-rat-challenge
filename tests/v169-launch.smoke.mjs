@@ -17,6 +17,7 @@ const fixture={profiles:[{id:'test-student',name:'Aluna sintética',coach:false}
 const mock=`
 export function createClient(){
  const fixture=${JSON.stringify(fixture)},params=new URLSearchParams(location.search),coach=params.get('role')==='coach',guest=params.get('role')==='guest',id=coach?'test-coach':'test-student';
+ if(params.get('modality')==='personal')fixture.gc_attendance[0].modality='personal';if(!coach&&!guest&&params.get('studentPreview')==='1'){const p=fixture.gr6_plans[0];p.days.push({...p.days[0],day:'B',tempo:'3-0-1-0',seriesPlan:undefined,sets:4});p.days[0].generalNotes='Orientação geral sintética';}
  const current={id,user_metadata:{gc_welcome_v158_seen:{student:true,coach:true}}};
  window.launchWrites=[];window.launchReads=[];window.launchAuthRequests=[];
  class Q{
@@ -39,7 +40,7 @@ try{
   for(const role of ['coach','student']){
    const page=await browser.newPage({viewport,serviceWorkers:'block'}),errors=[],dialogs=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',async d=>{dialogs.push(d.message());await d.accept()});
    await page.route('**/*',async route=>{const u=route.request().url();if(u.startsWith('https://esm.sh/@supabase/supabase-js@2'))return route.fulfill({contentType:'text/javascript',body:mock});if(u.startsWith(origin+'/'))return route.continue();return route.abort()});
-   await page.goto(origin+'/training/?role='+role);await page.waitForFunction(()=>document.documentElement.dataset.gcCentralReady==='true');assert.equal(await page.locator('html').getAttribute('data-gc-role'),role);
+   await page.goto(origin+'/training/?role='+role+(role==='student'?'&studentPreview=1&modality='+(viewport.width===393?'personal':'consultoria'):''));await page.waitForFunction(()=>document.documentElement.dataset.gcCentralReady==='true');assert.equal(await page.locator('html').getAttribute('data-gc-role'),role);
    if(role==='coach'){
     const overview=page.locator('.gc174-overview');
     await overview.getByRole('button',{name:'Alunos cadastrados: 1',exact:true}).waitFor();
@@ -121,8 +122,22 @@ try{
     await page.getByText('Treinos guiados',{exact:true}).waitFor();await page.locator('.gc165-lesson').first().click();const dialog=page.locator('.gc165-dialog');await dialog.waitFor({state:'visible'});assert.match(await dialog.getByRole('link',{name:'Se não reproduzir, abrir no YouTube'}).getAttribute('href'),/^https:\/\/www\.youtube\.com\/watch\?v=/);await dialog.getByRole('button',{name:'Tentar carregar vídeo novamente',exact:true}).waitFor();await dialog.getByRole('button',{name:'Fechar',exact:true}).click();
     await page.locator('#nav button[data-tab="Central"]').click();await page.locator('[data-tour-target="Desafio"]').click();await page.getByRole('heading',{name:'Gym Rat Challenge',exact:true}).waitFor();await page.getByRole('button',{name:'Abrir desafio',exact:true}).waitFor();await page.locator('#nav button[data-tab="Central"]').click();await page.getByText('Minha semana',{exact:true}).waitFor();console.log('PASS Play and challenge links '+viewport.width+'px');
     await page.getByRole('button',{name:'Abrir minha ficha',exact:true}).click();await page.getByRole('heading',{name:'Ficha sintética',exact:true}).waitFor();assert.equal(await page.locator('.gc168-presets').count(),0);assert.equal(await page.locator('.gc168-renewal').count(),0);assert.deepEqual(await page.evaluate(()=>window.launchWrites),[]);
+    await page.getByRole('button',{name:'Treino A',exact:true}).click();const preview=page.locator('.gc187-workout');await preview.waitFor();
+    assert.equal(await preview.getByRole('tab').count(),2);await preview.getByRole('tab',{name:'Treino A',exact:true}).click();
+    assert.equal(await preview.locator('.gc187-preview-card').count(),2);assert.ok(await preview.getByText(/2 séries de trabalho × 10 reps/).isVisible());
+    assert.equal(await preview.locator('.gc241-tempo').count(),0);assert.equal(await preview.getByText(/Ainda não há séries de trabalho registradas/).isVisible(),false);
+    await preview.locator('.gc187-preview-card>summary').first().click();await preview.getByText('Séries prescritas',{exact:true}).waitFor();assert.equal(await preview.locator('.gc187-prescribed-row').count(),3);
+    await preview.getByText('Evolução deste exercício',{exact:true}).click();await preview.getByText(/Ainda não há séries de trabalho registradas/).waitFor();
+    await preview.getByRole('tab',{name:'Treino B',exact:true}).click();assert.ok(await preview.getByText(/4 séries de trabalho × 10 reps/).isVisible());await preview.locator('.gc187-preview-card>summary').click();await preview.getByText('Cadência prescrita: 3-0-1-0',{exact:true}).waitFor();
+    await preview.getByRole('tab',{name:'Treino A',exact:true}).click();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+    assert.deepEqual(await page.evaluate(()=>window.launchWrites),[]);
+    await preview.getByRole('button',{name:'Iniciar treino A',exact:true}).click();const session=page.locator('.gc187-session');await session.waitFor();await session.locator('.gc-focus-exercise:visible .live-set').first().waitFor();
+    assert.equal(await session.locator('.gc-focus-exercise:visible .live-set').count(),3);assert.equal(await session.locator('.gc241-tempo').count(),0);assert.ok(await session.getByText(/0\/2 séries de trabalho concluídas/).isVisible());
+    const workRow=session.locator('.gc-focus-exercise:visible .live-set').nth(1);await workRow.getByRole('spinbutton',{name:'Carga kg série 2'}).fill('20');await workRow.getByRole('spinbutton',{name:'Reps série 2'}).fill('10');await workRow.getByRole('checkbox').check();await session.getByText(/1\/2 séries de trabalho concluídas/).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));assert.ok((await page.evaluate(()=>window.launchWrites)).every(t=>t==='gc_session_drafts'));console.log('PASS compact student workout, historical empty state and actual work set '+viewport.width+'px');
+
    }
-   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow '+role+' '+viewport.width);assert.deepEqual(errors,[]);assert.ok(dialogs.every(x=>/rascunho|alterações|sair|descartar/i.test(x)),dialogs.join(' | '));console.log('PASS authenticated synthetic '+role+' '+viewport.width+'px');await page.close();
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow '+role+' '+viewport.width);assert.deepEqual(errors,[]);assert.ok(dialogs.every(x=>/rascunho|alterações|sair|descartar|iniciar sem registrar/i.test(x)),dialogs.join(' | '));console.log('PASS authenticated synthetic '+role+' '+viewport.width+'px');await page.close();
   }
  }
  // Root sign-in and recovery: synthetic endpoint, no email sent.

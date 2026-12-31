@@ -1,5 +1,6 @@
 import {sequencePreference,nextSequence} from './gc-upgrades-v150.js?v=15000';
-import {renderExerciseTrend,renderTempoGuide} from './personal-tempo-v241.js?v=2420';
+import {renderExerciseTrend,renderTempoGuide,parseTempo} from './personal-tempo-v241.js?v=18700';
+import {renderStudentWorkout} from './student-workout-v187.js?v=18700';
 import {watchDrafts,readLocal,draftKey} from './session-drafts.js?v=15000';
 import {seriesPlan} from './series-v12.js?v=1200';
 const day=t=>new Date(t).toLocaleDateString('sv-SE'), now=()=>day(Date.now())
@@ -30,7 +31,7 @@ function angle([a,b,c]){
  const u=Math.atan2(a.y-b.y,a.x-b.x),v=Math.atan2(c.y-b.y,c.x-b.x)
  return Math.round(Math.acos(Math.cos(u-v))*180/Math.PI)
 }
-export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach,user,plans,people,ex,execute,show,onRoute=()=>{}}){
+export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach,user,plans,people,ex,execute,show,showVideo,hasVideo,onRoute=()=>{}}){
  const bucket=db.storage.from('gc-private')
  const box=(p,c,t='',tag='div')=>{let n=el(tag,t,p);n.className=c;return n}
  const group=(p,t)=>{let n=el('details',null,p);el('summary',t,n);return n}
@@ -38,11 +39,11 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  const signed=async path=>(await run(bucket.createSignedUrl(path,1800))).signedUrl
  async function open(id=coach?'':user.id,plan,letter,month=now().slice(0,7)){
  onRoute({id,plan,letter,month});main.replaceChildren();window.scrollTo(0,0)
- const s=sec(coach?(modality==='personal'?'Personal':'Consultoria'):'Meu treino');s.className='gc gc-focused'
+ const s=sec(coach?(modality==='personal'?'Personal':'Consultoria'):'Meu treino');s.className='gc gc-focused';if(!coach)s.classList.add('gc187-student-preview')
  const hero=box(s,'lead')
  hero.classList.add('gc-modality-header')
  const personal=modality==='personal'
- el('h3',coach?(personal?'Central de treino presencial':'Acompanhamento online'):'Meu acompanhamento',hero)
+ if(coach)el('h3',personal?'Central de treino presencial':'Acompanhamento online',hero);else hero.hidden=true
  const types=await run(db.from('gc_attendance').select('athlete,modality'))
  if(!s.isConnected)return
  const assigned=new Map(types.map(t=>[t.athlete,t.modality]))
@@ -84,9 +85,9 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  let context=field(ch,'O que precisamos ajustar hoje?','text',check?.context||'')
  action(ch,'Salvar disposição',async()=>{if(scores.includes(0))throw Error('Avalie os cinco itens.');await save('check',{scores,context:context.value});return open(id,plan,letter,month)})
  if(check?.scores?.length===5)el('p',labels.map((l,i)=>l+' '+check.scores[i]+'/5').join(' · ')+' — '+(check.context||'')+(check.scores.some(v=>v<=2)?' Converse sobre os itens baixos antes de iniciar.':''),s)
- let start=box(s,'lead');start.classList.add('gc-today');el('h3','Treino do dia',start);s.insertBefore(start,ch)
+ let start=box(s,'lead');start.classList.add('gc-today');if(coach){el('h3','Treino do dia',start);s.insertBefore(start,ch)}else s.insertBefore(start,hero)
  const mode=assigned.get(id)==='personal'?'Presencial':assigned.get(id)==='consultoria'?'Online':'Sem modalidade'
- el('p','Atendimento · '+mode,start)
+ if(coach)el('p','Atendimento · '+mode,start)
  const daily=list('review').find(r=>r.payload.forDay===now())?.payload
  const goal=coach?field(start,'Objetivo do dia','text',daily?.goal||''):{value:daily?.goal||''}
  if(coach)btn(start,'Enviar objetivo do dia',async()=>{
@@ -103,10 +104,21 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  if(!coach&&!list('review').some(r=>r.payload.feedback))el('p','As orientações do treinador aparecerão aqui.',conversation)
 
  const available=plan?[plan]:mine.filter(p=>p.starts<=now()&&p.ends>=now())
- if(!plan&&available.length){let schedule=box(start,'weekly-session');let wp=available[0],today=new Date(),offset=(today.getDay()+6)%7;let monday=new Date(today);monday.setDate(today.getDate()-offset);let agenda=wp.days[0]?.week||[];for(let i=0;i<7;i++){let dateOf=new Date(monday);dateOf.setDate(monday.getDate()+i);let d=agenda[i];let b=btn(schedule,['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'][i]+' '+dateOf.getDate()+' · '+(d||'—'),()=>open(id,wp,d,month));if(!d||d==='Descanso')b.disabled=true;if(i===offset)b.setAttribute('aria-current','date')}}
+ if(coach&&!plan&&available.length){let schedule=box(start,'weekly-session');let wp=available[0],today=new Date(),offset=(today.getDay()+6)%7;let monday=new Date(today);monday.setDate(today.getDate()-offset);let agenda=wp.days[0]?.week||[];for(let i=0;i<7;i++){let dateOf=new Date(monday);dateOf.setDate(monday.getDate()+i);let d=agenda[i];let b=btn(schedule,['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'][i]+' '+dateOf.getDate()+' · '+(d||'—'),()=>open(id,wp,d,month));if(!d||d==='Descanso')b.disabled=true;if(i===offset)b.setAttribute('aria-current','date')}}
 
- const personalGuides=[];let count=0
- for(let p of available){
+ const personalGuides=[];let count=0;
+ if(!coach){
+  for(const p of available){
+   const items=p.days.filter(x=>!x.phaseStart||(x.phaseStart<=now()&&x.phaseEnd>=now()));
+   const scheduled=p.days.find(x=>Array.isArray(x.week))?.week?.[(new Date().getDay()+6)%7];
+   const todayLetter=sequencePreference(user.id)?nextSequence(p,history):scheduled;
+   count+=renderStudentWorkout(start,{el,btn,sel,plan:p,items,initialDay:letter,todayLetter,history,catalog:ex,hasDraft:d=>!!readLocal(draftKey(user.id,id,p.id,d)),showVideo,hasVideo,onStart:d=>{
+    if(!check&&!confirm('Iniciar sem registrar a disposição de hoje?'))return;
+    return execute(p,d,{id,history,name,open:()=>open(id,p,d,month),media:parent=>media(parent),data:{mode,goal:goal.value,day:d,check:check||null}})
+   }});
+  }
+  start.append(conversation);
+ }else for(let p of available){
  const items=p.days.filter(x=>!x.phaseStart||(x.phaseStart<=now()&&x.phaseEnd>=now()))
  const calendarLetter=p.days.find(x=>Array.isArray(x.week))?.week?.[(new Date().getDay()+6)%7];const todayLetter=!coach&&!letter&&sequencePreference(user.id)?nextSequence(p,history):calendarLetter;const ordered=[...new Set(items.map(x=>x.day))].sort((a,b)=>Number(b===todayLetter)-Number(a===todayLetter));if(personal&&!letter&&(!todayLetter||todayLetter==='Descanso'||!ordered.includes(todayLetter)))el('small','Sem treino previsto para hoje nesta ficha. Você pode consultar os outros treinos.',start);
  for(let d of ordered){
@@ -117,7 +129,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  if(previous){let report=group(a,'Treino anterior · '+date(previous.performed_at));report.className='previous-workout';report.open=!personal;el('p',fmt(total([previous]).volume)+' kg de volume válido',report);for(let x of previous.sets||[])el('small',x.name+' · '+(x.kind==='cardio'?Math.round(x.seconds/60)+' min':x.reps+' reps × '+x.kg+' kg'),box(report,'history-line'));}
 
  for(let x of items.filter(x=>x.day===d)){
- el('h3',x.name,a);el('small',x.kind==='cardio'?'Cardio':x.sets+' × '+x.reps+' · RIR '+(x.rir??'—')+' '+target(x,history),a);if(personal&&x.kind!=='cardio'){renderExerciseTrend(a,{el,btn,sel,history,exercise:x});let guide;guide=renderTempoGuide(a,{el,btn,field,sel,exercise:x,onStart:()=>{for(const other of personalGuides)if(other!==guide)other.pause()}});personalGuides.push(guide)}
+ el('h3',x.name,a);el('small',x.kind==='cardio'?'Cardio':x.sets+' × '+x.reps+' · RIR '+(x.rir??'—')+' '+target(x,history),a);if(personal&&x.kind!=='cardio'){renderExerciseTrend(a,{el,btn,sel,history,exercise:x});if(parseTempo(x.tempo)){let guide;guide=renderTempoGuide(a,{el,btn,field,sel,exercise:x,onStart:()=>{for(const other of personalGuides)if(other!==guide)other.pause()}});personalGuides.push(guide)}}
  }
  action(a,(readLocal(draftKey(user.id,id,p.id,d))?'Continuar treino ':'Iniciar treino ')+d,()=>{
  for(const guide of personalGuides)guide.pause();
@@ -215,7 +227,7 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  media(s)
  const recent=list('check').filter(e=>day(e.created_at).startsWith(month))
  if(recent.length){const hist=group(s,'Histórico de disposição · '+month);for(let e of recent)el('p',date(e.created_at)+' · '+labels.map((l,i)=>l+' '+e.payload.scores?.[i]).join(' / ')+' · '+(e.payload.context||''),hist)}
- const dash=box(s,'lead');box(dash,'eyebrow','04   /   EVOLUÇÃO MENSAL')
+ const reportHost=coach?s:group(s,'Acompanhamento e evolução');const dash=box(reportHost,'lead');if(coach)box(dash,'eyebrow','04   /   EVOLUÇÃO MENSAL')
  const pick=field(dash,'Mês de referência','month',month)
  pick.onchange=()=>{if(pick.value)open(id,undefined,undefined,pick.value).catch(e=>alert(e.message))}
  const first=month+'-01',end=new Date(first+'T12:00:00');end.setMonth(end.getMonth()+1)
@@ -271,18 +283,18 @@ export function performanceClub({modality,el,btn,field,sel,sec,run,db,main,coach
  }}
  const reviews=list('review').filter(e=>e.payload.month===month)
  const review=reviews[0]?.payload
- el('h3','Parecer e próximo ciclo',s)
+ el('h3','Parecer e próximo ciclo',reportHost)
  if(coach){
  const text=field(s,'Parecer do treinador','text',review?.text||''),next=field(s,'Próximas metas','text',review?.next||'')
  action(s,'Salvar e liberar para o aluno',async()=>{if(!text.value.trim()&&!next.value.trim())throw Error('Preencha o parecer ou a meta.');await save('review',{month,text:text.value,next:next.value});await again()})
  }
- for(let r of reviews)el('p',date(r.created_at)+' · '+r.payload.text+' · '+r.payload.next,s)
- if(!reviews.length)el('p','Parecer ainda não publicado.',s)
+ for(let r of reviews)el('p',date(r.created_at)+' · '+r.payload.text+' · '+r.payload.next,reportHost)
+ if(!reviews.length)el('p','Parecer ainda não publicado.',reportHost)
  lines.push('Parecer do treinador',review?.text||'Pendente','Próximo ciclo',review?.next||'A definir')
  const photos=list('photo').filter(e=>new Date(e.created_at)<end)
- const include=el('input',null,s);include.type='checkbox';include.id='photos';include.style.width='auto'
- el('label',' Incluir fotos privadas no PDF',s).htmlFor='photos'
- action(s,'Baixar relatório mensal em PDF',async()=>{
+ const include=el('input',null,reportHost);include.type='checkbox';include.id='photos';include.style.width='auto'
+ el('label',' Incluir fotos privadas no PDF',reportHost).htmlFor='photos'
+ action(reportHost,'Baixar relatório mensal em PDF',async()=>{
  const {jsPDF}=await import('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm')
  const pdf=new jsPDF();let y
  function header(){pdf.setFillColor(66,26,38);pdf.rect(0,0,210,29,'F');pdf.setTextColor(255,255,255);pdf.setFontSize(17);pdf.text('EM SQUAD    /    PERFORMANCE',14,13);pdf.setFontSize(10);pdf.text(name.slice(0,55)+'    |    '+month,14,22);pdf.setTextColor(45,28,33);y=41}

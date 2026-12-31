@@ -27,7 +27,7 @@ export function exerciseTrend(history,id){
 export function renderExerciseTrend(parent,{el,btn,sel,history,exercise}){
  const points=exerciseTrend(history,exercise.exercise_id);
  const details=el('details',null,parent);details.className='gc241-trend';el('summary','Evolução deste exercício',details);
- if(!points.length){el('small','Ainda não há séries válidas registradas para este exercício.',details);return details}
+ if(!points.length){el('small','Ainda não há séries de trabalho registradas no histórico deste exercício. As séries prescritas não foram alteradas. Registre e finalize o treino para acompanhar sua evolução.',details);return details}
  const latest=points.at(-1),first=points[0];const cards=el('div',null,details);cards.className='gc241-metrics';
  for(const [label,value] of [['Última carga',fmt(latest.kg)+' kg'],['Melhor carga · período',fmt(Math.max(...points.map(p=>p.kg)))+' kg'],['Reps na última carga',fmt(latest.reps)]]){const c=el('div',null,cards);el('small',label,c);el('strong',value,c)}
  const choose=sel(details,'Indicador',[['kg','Carga máxima por sessão (kg)'],['reps','Repetições na maior carga'],['volume','Carga × reps (kg)']]);const area=el('div',null,details);
@@ -44,7 +44,7 @@ export function renderExerciseTrend(parent,{el,btn,sel,history,exercise}){
  choose.onchange=draw;draw();return details
 }
 export function renderTempoGuide(parent,{el,btn,field,sel,exercise,onStart}){
- const details=el('details',null,parent);details.className='gc241-tempo';el('summary','Cadência guiada · EM Squad',details);
+ const details=el('details',null,parent);details.className='gc241-tempo';el('summary','Cadência guiada',details);
  const parsed=parseTempo(exercise.tempo);el('small',parsed?'Cadência prescrita: '+exercise.tempo+' (excêntrica – pausa em alongamento – concêntrica – pausa em contração).':'Sem cadência numérica prescrita. Exemplo ajustável de 3 s excêntrica e 1 s concêntrica; confirme com seu treinador.',details);
  const controls=el('div',null,details);controls.className='gc241-metrics';const defaults=parsed||{ecc:3,bottom:0,con:1,top:0};const fields={};
  for(const [k,label] of [['con','Concêntrica (s)'],['top','Pausa contraída (s)'],['ecc','Excêntrica (s)'],['bottom','Pausa alongada (s)']]){const group=el('div',null,controls);const f=field(group,label,'number',String(defaults[k]));f.min=['con','ecc'].includes(k)?.25:0;f.max=10;f.step='any';fields[k]=f}
