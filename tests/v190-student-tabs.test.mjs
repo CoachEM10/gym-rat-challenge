@@ -21,7 +21,7 @@ test('cardio directions follow the actual prescribed intervals and do not invent
  assert.ok(!validCardio({seq:[]}));assert.ok(!validCardio({seq:[-1]}));assert.deepEqual(cardioInstructions({seq:[60],guide:{}}),[]);
 });
 test('execution keeps original set and rest engine, separate cardio and trainer notes, light default',()=>{
- const html=read('training/index.html');assert.match(html,/renderStudentTabs\(s,\{el\}\)/);assert.match(html,/cardioRun\(cardioPanel,x,cardioRecords\)/);assert.match(html,/rest\(prescribed.rest\)/);assert.match(html,/generalNotesOf\(p.days\)/);assert.match(html,/renderGeneralNotes\(notesPanel,/);
+ const html=read('training/index.html');assert.match(html,/renderStudentTabs\(s,\{el\}\)/);assert.match(html,/cardioRun\(cardioPanel,x,cardioRecords\)/);assert.match(html,/rest\(resolveSeriesRest\(prescribed.rest,x.rest\)\)/);assert.match(html,/generalNotesOf\(p.days\)/);assert.match(html,/renderGeneralNotes\(notesPanel,/);
  assert.match(read('appearance.js'),/preference='light'/);assert.match(read('appearance.css'),/--gc-card:#fff/);
 });
 

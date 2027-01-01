@@ -1,4 +1,14 @@
 /* Shared online/offline workout flow. No changes to prescribed sets or rest. */
+// Legacy series may store an empty or zero override even while the exercise
+// prescribes a positive interval. Resolve it consistently online and offline.
+export function resolveSeriesRest(seriesRest,exerciseRest){
+ const seconds=v=>v==null||String(v).trim()===''?null:Number.isFinite(Number(v))&&Number(v)>=0?Math.ceil(Number(v)):null;
+ const perSeries=seconds(seriesRest),general=seconds(exerciseRest);
+ if(perSeries>0)return perSeries;
+ if(general>0)return general;
+ if(general===0||perSeries===0)return 0;
+ return 60;
+}
 export const restSeconds=(deadline,now=Date.now())=>Math.max(0,Math.ceil((deadline-now)/1000));
 export const restClock=seconds=>String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
 export function nextPendingSeries(records,completed,isDone=r=>r.done.checked){

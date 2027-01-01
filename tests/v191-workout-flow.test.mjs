@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {nextPendingSeries,restSeconds,restClock,createRestAlert} from '../training/workout-flow-v191.js';
+import {nextPendingSeries,restSeconds,restClock,createRestAlert,resolveSeriesRest} from '../training/workout-flow-v191.js';
 const read=p=>readFileSync(p,'utf8');
 const row=(exerciseIndex,series,checked=false)=>({exerciseIndex,series,done:{checked}});
 test('all divisions, exercise changes, gaps and extra series use the next actual incomplete row',()=>{
@@ -19,8 +19,17 @@ test('shared sound is two oscillator pulses and vibration if the device allows',
 });
 test('both execution paths mount fixed footer and only start rest after valid series; the offline cache retains the encrypted pack',()=>{
  const html=read('training/index.html'),offline=read('training/offline-screen-v14.js'),css=read('training/workout-flow-v191.css');
- assert.match(html,/restBar.hidden=true/);assert.match(html,/restSourceKey=r.key;rest\(prescribed.rest\)/);assert.match(html,/completeRest\(\{sound:true\}\)/);assert.match(html,/btn\(dock,'Finalizar treino'/);assert.match(html,/footer.attach\(\)/);
- assert.match(offline,/source=r;timer\(target.rest\)/);assert.match(offline,/btn\(dock,'Finalizar treino'/);assert.match(css,/position:fixed!important/);
+ assert.match(html,/restBar.hidden=true/);assert.match(html,/restSourceKey=r.key;rest\(resolveSeriesRest\(prescribed.rest,x.rest\)\)/);assert.match(html,/completeRest\(\{sound:true\}\)/);assert.match(html,/btn\(dock,'Finalizar treino'/);assert.match(html,/footer.attach\(\)/);
+ assert.match(offline,/source=r;timer\(resolveSeriesRest\(target.rest,x.rest\)\)/);assert.match(offline,/btn\(dock,'Finalizar treino'/);assert.match(css,/position:fixed!important/);
  assert.match(read('training/session-drafts.js'),/restSourceKey:v.restSourceKey/);
- for(const p of ['sw.js','training/offline-pack-v14.js'])assert.match(read(p),/workout-flow-v191.js\?v=19100/);assert.match(read('training/offline-pack-v14.js'),/PACK_KEY='gc.offline.pack.v14'/);
+ for(const p of ['sw.js','training/offline-pack-v14.js'])assert.match(read(p),/workout-flow-v191.js\?v=19600/);assert.match(read('training/offline-pack-v14.js'),/PACK_KEY='gc.offline.pack.v14'/);
+});
+
+test('first set rest resolves legacy empty and zero overrides against the exercise prescription',()=>{
+ for(const value of [0,'0','',null,undefined,'invalid',-1])assert.equal(resolveSeriesRest(value,90),90);
+ assert.equal(resolveSeriesRest(45,90),45);
+ assert.equal(resolveSeriesRest('30',90),30);
+ assert.equal(resolveSeriesRest(undefined,undefined),60);
+ assert.equal(resolveSeriesRest(0,0),0);
+ assert.equal(resolveSeriesRest(undefined,0),0);
 });

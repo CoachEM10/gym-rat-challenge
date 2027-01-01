@@ -10,7 +10,7 @@ test('student opens current exercise execution directly and can return to consul
 });
 test('explicit done control uses actual inputs, preserves valid-series distinction, starts rest and takes snapshot',()=>{
  const html=read('training/index.html');
- assert.match(html,/Marcar série como feita/);assert.match(html,/done.checked&&!valid\(r\)/);assert.match(html,/rest\(prescribed.rest\)/);
+ assert.match(html,/Marcar série como feita/);assert.match(html,/done.checked&&!valid\(r\)/);assert.match(html,/rest\(resolveSeriesRest\(prescribed.rest,x.rest\)\)/);
  assert.match(html,/r.prescribed.seriesType==='valid'/);assert.match(html,/pausedRest/);assert.match(read('training/session-drafts.js'),/pausedRest:v.pausedRest/);
 });
 test('coach can explicitly register current prescription independent of modality',()=>{

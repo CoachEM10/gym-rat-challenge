@@ -1,6 +1,6 @@
 /* Gym Club V135 — individual workspace and recurring appointments */
-import {studentCycle,renderCycle,profileTabs,dateLabel} from "./student-directory-v181.js?v=19500";
-import {currentPlans,renderCurrentWorkout,scheduledLetter} from './current-workout-v188.js?v=19500';
+import {studentCycle,renderCycle,profileTabs,dateLabel} from "./student-directory-v181.js?v=19600";
+import {currentPlans,renderCurrentWorkout,scheduledLetter} from './current-workout-v188.js?v=19600';
 import {clubToday} from './periodization-v110.js?v=15700';
 export const localDay=(d=new Date())=>d.toLocaleDateString('sv-SE');
 const dateTime=(v)=>new Date(v).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
