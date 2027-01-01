@@ -1,0 +1,14 @@
+/* The footer is independent of the scrolling sheet and of the open workout tab. */
+.gc191-dock{position:fixed!important;left:var(--gc191-left,8px)!important;bottom:var(--gc191-bottom,8px)!important;width:var(--gc191-width,calc(100% - 16px))!important;max-width:720px;z-index:990;display:grid;gap:6px;box-sizing:border-box;padding:8px;background:var(--gc-card,#fff);color:var(--gc-text,#272124);border:1px solid var(--gc-border,#ddc9cd);border-radius:14px;box-shadow:0 4px 24px #51232e22}
+.gc191-dock-spacer{height:76px;pointer-events:none}
+.gc191-dock .gc191-finish{position:static!important;bottom:auto!important;width:100%!important;min-height:48px;margin:0!important;display:block;color:#fff!important;background:#783f49!important;border:1px solid #783f49!important;border-radius:10px;font-weight:750;font-size:1rem}
+#main .gc191-dock .gc189-rest-bar,.gc191-dock .gc189-rest-bar{position:static!important;margin:0!important;display:flex;gap:6px;align-items:center;flex-wrap:wrap;border:1px solid var(--gc-border,#ddc9cd);border-radius:10px;padding:8px;background:var(--gc-selected,#f3e7e9);color:var(--gc-text,#272124)}
+.gc191-dock .gc189-rest-bar[hidden]{display:none!important}
+.gc191-dock .gc189-rest-bar>div{flex:1;min-width:76px}
+.gc191-dock .gc189-rest-bar .session-clock{font-size:clamp(1.6rem,6vw,2.2rem)!important;line-height:1.05;font-weight:800;margin:2px 0!important;font-variant-numeric:tabular-nums}
+.gc191-dock .gc189-rest-bar button{min-height:42px;margin:0!important;padding:7px 9px!important;background:#783f49!important;color:#fff!important}
+.gc191-dock .gc191-rest-status{font-size:.82rem;margin:0;line-height:1.35;overflow-wrap:anywhere}
+.gc191-dock .gc191-rest-status:empty{display:none}
+.gc191-next-series{outline:2px solid #a75e70;outline-offset:2px;scroll-margin:18px;border-radius:8px}
+@media(max-height:480px){.gc191-dock{padding:5px}.gc191-dock .gc191-finish,.gc191-dock .gc189-rest-bar button{min-height:36px}}
+@media print{.gc191-dock,.gc191-dock-spacer{display:none!important}}

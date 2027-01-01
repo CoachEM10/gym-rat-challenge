@@ -1,0 +1,34 @@
+/* Shared online/offline workout flow. No changes to prescribed sets or rest. */
+export const restSeconds=(deadline,now=Date.now())=>Math.max(0,Math.ceil((deadline-now)/1000));
+export const restClock=seconds=>String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+export function nextPendingSeries(records,completed,isDone=r=>r.done.checked){
+ const sorted=[...records].sort((a,b)=>a.exerciseIndex-b.exerciseIndex||a.series-b.series);
+ const i=sorted.indexOf(completed);
+ return sorted.slice(i+1).find(r=>!isDone(r))||sorted.slice(0,Math.max(0,i)).find(r=>!isDone(r))||null;
+}
+export function createRestAlert(){
+ let audio=null;
+ return {
+  unlock(){try{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){audio??=new Audio();audio.resume().catch(()=>{})}}catch{}},
+  signal(){try{navigator.vibrate?.([180,90,180])}catch{}try{if(audio?.state!=='running')return;const t=audio.currentTime;for(const [at,hz] of [[0,740],[.28,980]]){const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=hz;g.gain.setValueAtTime(.12,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+.22);o.connect(g);g.connect(audio.destination);o.start(t+at);o.stop(t+at+.23)}}catch{}},
+  close(){try{audio?.close().catch(()=>{})}catch{}audio=null}
+ };
+}
+export function mountWorkoutDock(parent,{el,nav=null}){
+ const spacer=el('div',null,parent);spacer.className='gc191-dock-spacer';spacer.setAttribute('aria-hidden','true');
+ const dock=el('div',null,parent);dock.className='gc191-dock';
+ let observer,mutation,disposed=false;
+ function layout(){
+  if(!dock.isConnected){dispose();return}
+  const rect=parent.getBoundingClientRect(),viewport=window.innerWidth;
+  const width=Math.max(0,Math.min(rect.width-16,720,viewport-12));
+  const left=Math.max(6,Math.min(viewport-width-6,rect.left+(rect.width-width)/2));
+  const n=nav?.getBoundingClientRect(),isBottom=n&&n.width>viewport*.55&&n.height>0&&n.bottom>=window.innerHeight-35;
+  const bottom=isBottom?Math.max(8,window.innerHeight-n.top+6):8;
+  dock.style.setProperty('--gc191-width',width+'px');dock.style.setProperty('--gc191-left',left+'px');dock.style.setProperty('--gc191-bottom',bottom+'px');
+  spacer.style.height=(dock.getBoundingClientRect().height+18)+'px';
+ }
+ function dispose(){if(disposed)return;disposed=true;observer?.disconnect();mutation?.disconnect();window.removeEventListener('resize',layout)}
+ function attach(){parent.append(spacer,dock);layout();if(typeof ResizeObserver!=='undefined'){observer=new ResizeObserver(layout);observer.observe(parent);observer.observe(dock);if(nav)observer.observe(nav)}mutation=new MutationObserver(()=>{if(!dock.isConnected)dispose()});mutation.observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',layout)}
+ return {dock,spacer,attach,layout,dispose};
+}

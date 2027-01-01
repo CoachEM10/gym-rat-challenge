@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {nextPendingSeries,restSeconds,restClock,createRestAlert} from '../training/workout-flow-v191.js';
+const read=p=>readFileSync(p,'utf8');
+const row=(exerciseIndex,series,checked=false)=>({exerciseIndex,series,done:{checked}});
+test('all divisions, exercise changes, gaps and extra series use the next actual incomplete row',()=>{
+ for(const letters of ['A','AB','ABC','ABCD','ABCDE','ABCDEF']){
+  for(const d of letters){const a=row(0,1,true),b=row(0,2),c=row(0,3),e=row(2,1),f=row(2,2),rs=[e,c,a,b,f];assert.equal(nextPendingSeries(rs,a),b,d);b.done.checked=true;assert.equal(nextPendingSeries(rs,b),c);c.done.checked=true;assert.equal(nextPendingSeries(rs,c),e);e.done.checked=true;assert.equal(nextPendingSeries(rs,e),f);f.done.checked=true;assert.equal(nextPendingSeries(rs,f),null);a.done.checked=false;assert.equal(nextPendingSeries(rs,f),a)}
+ }
+});
+test('countdown uses wall time and can reach zero after background time',()=>{
+ assert.equal(restSeconds(60000,0),60);assert.equal(restSeconds(60000,59999),1);assert.equal(restSeconds(60000,61000),0);assert.equal(restClock(65),'01:05');assert.equal(restClock(0),'00:00');
+});
+test('shared sound is two oscillator pulses and vibration if the device allows',()=>{
+ const old=globalThis.window,oldNav=Object.getOwnPropertyDescriptor(globalThis,'navigator');let starts=0,vibrates=0,closed=0;
+ class Audio{state='running';currentTime=0;destination={};resume(){return Promise.resolve()}close(){closed++;return Promise.resolve()}createOscillator(){return {frequency:{value:0},connect(){},start(){starts++},stop(){}}}createGain(){return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}}}}
+ try{globalThis.window={AudioContext:Audio};Object.defineProperty(globalThis,'navigator',{configurable:true,value:{vibrate(){vibrates++}}});const a=createRestAlert();a.unlock();a.signal();a.close();assert.equal(starts,2);assert.equal(vibrates,1);assert.equal(closed,1)}finally{if(old===undefined)delete globalThis.window;else globalThis.window=old;if(oldNav)Object.defineProperty(globalThis,'navigator',oldNav);else delete globalThis.navigator}
+});
+test('both execution paths mount fixed footer and only start rest after valid series; the offline cache retains the encrypted pack',()=>{
+ const html=read('training/index.html'),offline=read('training/offline-screen-v14.js'),css=read('training/workout-flow-v191.css');
+ assert.match(html,/restBar.hidden=true/);assert.match(html,/restSourceKey=r.key;rest\(prescribed.rest\)/);assert.match(html,/completeRest\(\{sound:true\}\)/);assert.match(html,/btn\(dock,'Finalizar treino'/);assert.match(html,/footer.attach\(\)/);
+ assert.match(offline,/source=r;timer\(target.rest\)/);assert.match(offline,/btn\(dock,'Finalizar treino'/);assert.match(css,/position:fixed!important/);
+ assert.match(read('training/session-drafts.js'),/restSourceKey:v.restSourceKey/);
+ for(const p of ['sw.js','training/offline-pack-v14.js'])assert.match(read(p),/workout-flow-v191.js\?v=19100/);assert.match(read('training/offline-pack-v14.js'),/PACK_KEY='gc.offline.pack.v14'/);
+});
