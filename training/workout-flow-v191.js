@@ -16,19 +16,19 @@ export function createRestAlert(){
 }
 export function mountWorkoutDock(parent,{el,nav=null}){
  const spacer=el('div',null,parent);spacer.className='gc191-dock-spacer';spacer.setAttribute('aria-hidden','true');
- const dock=el('div',null,parent);dock.className='gc191-dock';
+ const dock=el('div',null,document.body);dock.className='gc191-dock';dock.setAttribute('role','region');dock.setAttribute('aria-label','Controles do treino');
  let observer,mutation,disposed=false;
  function layout(){
-  if(!dock.isConnected){dispose();return}
+  if(!dock.isConnected||!parent.isConnected||!spacer.isConnected){dispose();return}
   const rect=parent.getBoundingClientRect(),viewport=window.innerWidth;
   const width=Math.max(0,Math.min(rect.width-16,720,viewport-12));
   const left=Math.max(6,Math.min(viewport-width-6,rect.left+(rect.width-width)/2));
   const n=nav?.getBoundingClientRect(),isBottom=n&&n.width>viewport*.55&&n.height>0&&n.bottom>=window.innerHeight-35;
-  const bottom=isBottom?Math.max(8,window.innerHeight-n.top+6):8;
+  const bottom=isBottom?Math.min(window.innerHeight*.4,Math.max(8,window.innerHeight-n.top+6)):8;
   dock.style.setProperty('--gc191-width',width+'px');dock.style.setProperty('--gc191-left',left+'px');dock.style.setProperty('--gc191-bottom',bottom+'px');
   spacer.style.height=(dock.getBoundingClientRect().height+18)+'px';
  }
- function dispose(){if(disposed)return;disposed=true;observer?.disconnect();mutation?.disconnect();window.removeEventListener('resize',layout)}
- function attach(){parent.append(spacer,dock);layout();if(typeof ResizeObserver!=='undefined'){observer=new ResizeObserver(layout);observer.observe(parent);observer.observe(dock);if(nav)observer.observe(nav)}mutation=new MutationObserver(()=>{if(!dock.isConnected)dispose()});mutation.observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',layout)}
+ function dispose(){if(disposed)return;disposed=true;observer?.disconnect();mutation?.disconnect();window.removeEventListener('resize',layout);dock.remove();spacer.remove()}
+ function attach(){parent.append(spacer);layout();if(typeof ResizeObserver!=='undefined'){observer=new ResizeObserver(layout);observer.observe(parent);observer.observe(dock);if(nav)observer.observe(nav)}mutation=new MutationObserver(()=>{if(!dock.isConnected||!spacer.isConnected||!parent.isConnected)dispose()});mutation.observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',layout)}
  return {dock,spacer,attach,layout,dispose};
 }
