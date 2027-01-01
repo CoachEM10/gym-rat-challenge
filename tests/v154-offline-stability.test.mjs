@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const source=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
-const SHELL='gym-club-offline-19200',PACK='gym-club-offline-1410',DIET='gym-club-diet-v25';
+const SHELL='gym-club-offline-19300',PACK='gym-club-offline-1410',DIET='gym-club-diet-v25';
 const origin='https://gym.example';
 function harness({initial={},network=async()=>new Response('network'),brokenCache=null}={}){
  const handlers=new Map(),stores=new Map(Object.entries(initial).map(([name,entries])=>[name,new Map(Object.entries(entries))]));
@@ -33,10 +33,10 @@ test('an update preserves manually prepared work and diet caches, removes only s
  await h.lifecycle('activate');assert.deepEqual(h.deleted,['gym-club-offline-2500']);assert.ok(h.stores.has(PACK));assert.ok(h.stores.has(DIET));assert.ok(h.stores.has('other-app-cache'));
 });
 test('serves exact known assets from current shell first, then prepared cache',async()=>{
- const path='/training/offline-screen-v14.js?v=19200';
- const h=harness({initial:{[SHELL]:{[path]:'current'},[PACK]:{[path]:'previous','/training/offline-pack-v14.js?v=19200':'prepared'},[DIET]:{'/training/nutrition-ui-v15.js?v=2500':'meal'}}});
+ const path='/training/offline-screen-v14.js?v=19300';
+ const h=harness({initial:{[SHELL]:{[path]:'current'},[PACK]:{[path]:'previous','/training/offline-pack-v14.js?v=19300':'prepared'},[DIET]:{'/training/nutrition-ui-v15.js?v=2500':'meal'}}});
  assert.equal(await h.request(path),'current');
- assert.equal(await h.request('/training/offline-pack-v14.js?v=19200'),'prepared');
+ assert.equal(await h.request('/training/offline-pack-v14.js?v=19300'),'prepared');
  assert.equal(await h.request('/training/nutrition-ui-v15.js?v=2500'),'meal');
  assert.equal(h.fetches(),0);
  const empty=harness();assert.equal(await (await empty.request(path)).text(),'network');

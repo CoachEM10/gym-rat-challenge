@@ -15,6 +15,24 @@ export function seriesText(x,i){
  const s=seriesPlan(x,i);
  return ['Série '+(i+1),s.reps+' reps','RIR '+(s.rir??'—'),s.rest+' s',intensities[s.intensity][0],s.intensity==='default'?'':intensities[s.intensity][1],s.method,s.note].filter(Boolean).join(' · ');
 }
+/* Read-only student instructions, derived from the actual per-series prescription. */
+export function studentSeriesGuide(x,i,{extra=false}={}){
+ const s=seriesPlan(x,extra?-1:i),kinds={
+  warmup:['Aquecimento','Prepare a musculatura e pratique o movimento com controle. Esta série não conta para o volume de trabalho.'],
+  prep:['Preparatória','Prepare-se para as séries de trabalho, seguindo a carga e o esforço prescritos. Esta série não conta para o volume de trabalho.'],
+  valid:['Trabalho','Série válida do treino. Execute conforme as repetições e o esforço prescritos.']
+ };
+ const [type,purpose]=extra?['Extra','Série adicional, fora da prescrição original.']:(kinds[s.seriesType]||['Série','Siga as orientações do treinador.']);
+ const target=[s.reps?'Repetições: '+s.reps:null,s.rest!=null?'Descanso: '+s.rest+' s':null,s.rir!=null?(Number(s.rir)===0?'Reserva: 0 repetições':'Reserva: '+s.rir+' '+(Number(s.rir)===1?'repetição':'repetições')):null].filter(Boolean).join(' · ');
+ const intensity=s.intensity==='default'?'':intensities[s.intensity][0]+': '+intensities[s.intensity][1].replace(/o RIR prescrito/g,'a reserva de repetições prescrita').replace(/o RIR/g,'a reserva de repetições');
+ return {title:'Série '+(i+1)+' · '+type,target,purpose,intensity,method:s.method,note:s.note};
+}
+export function renderStudentSeriesGuide(parent,x,i,{el,extra=false}){
+ const g=studentSeriesGuide(x,i,{extra}),row=el('div',null,parent);row.className='gc193-series-guide';
+ el('strong',g.title,row);if(g.target)el('small',g.target,row);el('p',g.purpose,row);
+ for(const detail of [g.intensity,g.method,g.note])if(detail)el('p',detail,row);
+ return row;
+}
 export function validCount(x){
  return Array.from({length:Math.max(0,Math.min(20,+x.sets||0))},(_,i)=>seriesPlan(x,i)).filter(s=>s.seriesType==='valid').length;
 }

@@ -37,3 +37,12 @@ html[data-gc-theme] #main .gc192-compact .gc192-series label.gc189-complete .set
 .gc192-circle{position:relative;display:grid!important;place-items:center;width:44px;height:44px;margin:0!important;cursor:pointer}
 @media(max-width:360px){html[data-gc-theme] #main .gc192-compact .gc-focus-exercise{padding:8px!important}.gc192-series-head,html[data-gc-theme] #main .gc192-compact .gc-focus-exercise .live-set.gc192-series,.gc192-offline .gc192-series{grid-template-columns:minmax(45px,.85fr) minmax(0,1fr) minmax(0,1fr) 40px!important;gap:3px!important}}
 #main .gc192-compact .gc192-series .gc189-set-message:empty{display:none!important}
+
+/* Prescrição por série: somente leitura, dentro de Orientações. */
+.gc193-series-guide{border-bottom:1px solid var(--gc-border,#e3d9da);padding:9px 0}
+.gc193-series-guide:last-child{border-bottom:0}
+.gc193-series-guide strong,.gc193-series-guide small{display:block;line-height:1.35}
+.gc193-series-guide strong{font-size:.85rem}
+.gc193-series-guide small{font-size:.77rem;margin:4px 0}
+.gc193-series-guide p{font-size:.8rem;line-height:1.4;margin:4px 0!important}
+#main .gc192-compact .gc192-series-options h4{font-size:.88rem;margin:0 0 4px}
