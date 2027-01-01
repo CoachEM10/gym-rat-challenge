@@ -46,3 +46,11 @@ html[data-gc-theme] #main .gc192-compact .gc192-series label.gc189-complete .set
 .gc193-series-guide small{font-size:.77rem;margin:4px 0}
 .gc193-series-guide p{font-size:.8rem;line-height:1.4;margin:4px 0!important}
 #main .gc192-compact .gc192-series-options h4{font-size:.88rem;margin:0 0 4px}
+
+.gc194-general-notes{padding:4px 2px;line-height:1.5}
+.gc194-general-notes h3{margin:10px 0 6px;font-size:1.03rem}
+.gc194-general-notes h4{margin:14px 0 5px;font-size:.92rem}
+.gc194-general-notes p,.gc194-general-notes li{font-size:.88rem;line-height:1.5}
+.gc194-general-notes ul{padding-left:18px;margin:8px 0 12px}
+.gc194-general-notes li{margin:6px 0}
+.gc194-contact{border-left:3px solid #783f49;padding:8px 10px;background:var(--gc-card,#fff);border-radius:3px;margin-top:12px}

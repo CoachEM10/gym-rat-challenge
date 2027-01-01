@@ -11,6 +11,19 @@ export function studentTabs(parent,{el,onChange}){
  for(const [i,[key]] of labels.entries())buttons[key].onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const k=labels[e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowRight'?1:2))%3][0];select(k);buttons[k].focus()};
  select('workout');return {root,panels,select};
 }
+/* Shared read-only orientation for the student, including the trainer's entire written prescription. */
+export function renderGeneralNotes(parent,{el,notes='',goal=''}){
+ const section=el('div',null,parent);section.className='gc194-general-notes';
+ el('h3','Bem-vinda ao programa!',section);
+ el('p','Vamos treinar com consistência e atenção à execução de cada exercício.',section);
+ el('h3','Orientações do treinador',section);
+ const list=el('ul',null,section);
+ for(const text of ['Siga a ordem dos exercícios e as orientações de cada série.','Respeite as repetições, as cargas indicadas e os intervalos de descanso.','Registre a carga e as repetições realizadas, marque cada série e finalize o treino ao concluir.','Siga a prescrição da aba Meu cárdio, quando houver.'])el('li',text,list);
+ if(String(notes||'').trim()){el('h4','Instruções específicas do programa',section);el('p',String(notes).trim(),section).className='gc190-notes'}
+ if(String(goal||'').trim()){el('h4','Orientação de hoje',section);el('p',String(goal).trim(),section).className='gc190-notes'}
+ el('p','Em caso de dúvida sobre qualquer exercício, carga ou orientação do programa, consulte seu professor antes de continuar.',section).className='gc194-contact';
+ return section;
+}
 export function validCardio(z){return !!z&&Array.isArray(z.seq)&&z.seq.length>0&&z.seq.every(n=>Number.isFinite(+n)&&+n>0)&&['warm','cool','rest'].every(k=>z[k]==null||Number.isFinite(+z[k])&&+z[k]>=0)}
 export function cardioInstructions(z){
  if(!validCardio(z))return [];

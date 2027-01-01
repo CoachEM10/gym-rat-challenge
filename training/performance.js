@@ -2,7 +2,7 @@ import {currentPlans,currentItems} from './current-workout-v188.js?v=18900';
 import {clubToday} from './periodization-v110.js?v=15700';
 import {sequencePreference,nextSequence} from './gc-upgrades-v150.js?v=15000';
 import {renderExerciseTrend,renderTempoGuide,parseTempo} from './personal-tempo-v241.js?v=18700';
-import {renderStudentWorkout} from './student-workout-v187.js?v=18900';
+import {renderStudentWorkout} from './student-workout-v187.js?v=19400';
 import {watchDrafts,readLocal,draftKey} from './session-drafts.js?v=18900';
 import {seriesPlan} from './series-v12.js?v=1200';
 const day=t=>new Date(t).toLocaleDateString('sv-SE'), now=()=>day(Date.now())
@@ -78,7 +78,7 @@ export function performanceClub({modality,startImmediately=false,el,btn,field,se
  const name=profile?.name||'Aluno'
  el('p',name+' · '+(history.length?'Última sessão em '+date(history[0].performed_at):'Primeira sessão por registrar'),hero)
  watchDrafts({db,athlete:id,author:user.id,parent:s,el})
- const ch=group(s,check?'Disposição · registrada':'Registrar disposição de hoje')
+ const ch=coach?group(s,check?'Disposição · registrada':'Registrar disposição de hoje'):document.createElement('details')
  ch.open=false
  const scores=labels.map((t,i)=>Number(check?.scores?.[i])||0)
  labels.forEach((t,i)=>{
@@ -89,7 +89,7 @@ export function performanceClub({modality,startImmediately=false,el,btn,field,se
  })
  let context=field(ch,'O que precisamos ajustar hoje?','text',check?.context||'')
  action(ch,'Salvar disposição',async()=>{if(scores.includes(0))throw Error('Avalie os cinco itens.');await save('check',{scores,context:context.value});return open(id,plan,letter,month)})
- if(check?.scores?.length===5)el('p',labels.map((l,i)=>l+' '+check.scores[i]+'/5').join(' · ')+' — '+(check.context||'')+(check.scores.some(v=>v<=2)?' Converse sobre os itens baixos antes de iniciar.':''),s)
+ if(coach&&check?.scores?.length===5)el('p',labels.map((l,i)=>l+' '+check.scores[i]+'/5').join(' · ')+' — '+(check.context||'')+(check.scores.some(v=>v<=2)?' Converse sobre os itens baixos antes de iniciar.':''),s)
  let start=box(s,'lead');start.classList.add('gc-today');if(coach){el('h3','Treino do dia',start);s.insertBefore(start,ch)}else s.insertBefore(start,hero)
  const resolvedMode=assigned.get(id)||(!coach?modality:undefined);const mode=resolvedMode==='personal'?'Presencial':resolvedMode==='consultoria'?'Online':'Sem modalidade'
  if(coach)el('p','Atendimento · '+mode,start)
@@ -119,7 +119,6 @@ export function performanceClub({modality,startImmediately=false,el,btn,field,se
    const scheduled=p.days.find(x=>Array.isArray(x.week))?.week?.[(new Date().getDay()+6)%7];
    const todayLetter=sequencePreference(user.id)?nextSequence(p,history):scheduled;
    count+=renderStudentWorkout(start,{el,btn,sel,plan:p,items,initialDay:letter,todayLetter,history,catalog:ex,hasDraft:d=>!!readLocal(draftKey(user.id,id,p.id,d)),showVideo,hasVideo,onStart:d=>{
-    if(!check&&!confirm('Iniciar sem registrar a disposição de hoje?'))return;
     return execute(p,d,{id,history,name,open:()=>open(id,p,d,month),media:parent=>media(parent),data:{mode,goal:goal.value,day:d,check:check||null}})
    }});
   }
@@ -232,7 +231,7 @@ export function performanceClub({modality,startImmediately=false,el,btn,field,se
  }
  media(s)
  const recent=list('check').filter(e=>day(e.created_at).startsWith(month))
- if(recent.length){const hist=group(s,'Histórico de disposição · '+month);for(let e of recent)el('p',date(e.created_at)+' · '+labels.map((l,i)=>l+' '+e.payload.scores?.[i]).join(' / ')+' · '+(e.payload.context||''),hist)}
+ if(coach&&recent.length){const hist=group(s,'Histórico de disposição · '+month);for(let e of recent)el('p',date(e.created_at)+' · '+labels.map((l,i)=>l+' '+e.payload.scores?.[i]).join(' / ')+' · '+(e.payload.context||''),hist)}
  const reportHost=coach?s:group(s,'Acompanhamento e evolução');const dash=box(reportHost,'lead');if(coach)box(dash,'eyebrow','04   /   EVOLUÇÃO MENSAL')
  const pick=field(dash,'Mês de referência','month',month)
  pick.onchange=()=>{if(pick.value)open(id,undefined,undefined,pick.value).catch(e=>alert(e.message))}

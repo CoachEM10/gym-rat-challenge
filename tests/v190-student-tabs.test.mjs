@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {studentTabs,validCardio,cardioInstructions,duration} from '../training/student-tabs-v190.js';
+import {studentTabs,validCardio,cardioInstructions,duration,renderGeneralNotes} from '../training/student-tabs-v190.js';
 const read=p=>readFileSync(p,'utf8');
 function el(tag,text,parent){const n={tag,text,children:[],attributes:{},hidden:false,setAttribute(k,v){this.attributes[k]=v},focus(){this.focused=true}};parent?.children.push(n);return n}
 test('three sections keep the same mounted nodes, keyboard navigation and selected state',()=>{
@@ -21,6 +21,8 @@ test('cardio directions follow the actual prescribed intervals and do not invent
  assert.ok(!validCardio({seq:[]}));assert.ok(!validCardio({seq:[-1]}));assert.deepEqual(cardioInstructions({seq:[60],guide:{}}),[]);
 });
 test('execution keeps original set and rest engine, separate cardio and trainer notes, light default',()=>{
- const html=read('training/index.html');assert.match(html,/renderStudentTabs\(s,\{el\}\)/);assert.match(html,/cardioRun\(cardioPanel,x,cardioRecords\)/);assert.match(html,/rest\(prescribed.rest\)/);assert.match(html,/generalNotesOf\(p.days\)/);assert.match(html,/notesPanel\)/);
+ const html=read('training/index.html');assert.match(html,/renderStudentTabs\(s,\{el\}\)/);assert.match(html,/cardioRun\(cardioPanel,x,cardioRecords\)/);assert.match(html,/rest\(prescribed.rest\)/);assert.match(html,/generalNotesOf\(p.days\)/);assert.match(html,/renderGeneralNotes\(notesPanel,/);
  assert.match(read('appearance.js'),/preference='light'/);assert.match(read('appearance.css'),/--gc-card:#fff/);
 });
+
+test('general notes welcome students, retain coach instructions and direct students to the professor',()=>{const parent=el('div');const section=renderGeneralNotes(parent,{el,notes:'Orientação individual do professor',goal:'Objetivo do dia'});const text=section.children.map(x=>x.text||'').join(' ');assert.match(text,/Bem-vinda ao programa/);assert.match(text,/Orientação individual do professor/);assert.match(text,/Objetivo do dia/);assert.match(text,/consulte seu professor/);assert.doesNotMatch(text,/sono|Mais opções/i);assert.equal(section.children.find(x=>x.tag==='ul').children.length,4)});

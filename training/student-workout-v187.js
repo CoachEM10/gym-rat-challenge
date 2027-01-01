@@ -1,7 +1,7 @@
 /* Student-facing workout overview; prescription and completed history are distinct. */
 import {seriesPlan,seriesText} from './series-v12.js?v=16500';
 import {generalNotesOf} from './builder-v176.js?v=17600';
-import {studentTabs,validCardio,cardioInstructions,duration} from './student-tabs-v190.js?v=19000';
+import {studentTabs,validCardio,cardioInstructions,duration,renderGeneralNotes} from './student-tabs-v190.js?v=19400';
 import {cardioStages,renderCardioGuide} from './cardio-protocols-v168.js?v=16800';
 import {renderExerciseTrend} from './personal-tempo-v241.js?v=18700';
 export const seriesLabel=s=>({valid:'Trabalho',warmup:'Aquecimento',prep:'Preparatória'})[s.seriesType]||'Série';
@@ -42,7 +42,7 @@ export function renderStudentWorkout(parent,{el,btn,sel,plan,items,initialDay,to
   if(todayLetter===d)el('small','Previsto para hoje',header).className='gc187-today-label';
   if(onStart){const start=btn(panel,(hasDraft(d)?'Continuar treino ':startLabel+' ')+d,()=>onStart(d));start.className='gc187-start';}
   const general=generalNotesOf(plan.days);
-  el('h3','Orientações do treinador',notes);el('p',general||'Nenhuma observação geral prescrita.',notes).className='gc190-notes';
+  renderGeneralNotes(notes,{el,notes:general});
   el('h3','Cárdio · Treino '+d,cardio);const prescribed=xs.filter(x=>x.kind==='cardio');if(!prescribed.length)el('p','Não há cárdio prescrito para este treino.',cardio);
   for(const x of prescribed){const c=x.cardio,box=el('article',null,cardio);el('h4',x.name,box);if(!validCardio(c)){el('p','Prescrição incompleta. Fale com seu treinador.',box);continue}const info=el('div',null,box);info.className='gc190-cardio-summary';el('strong',duration(cardioStages(c).reduce((n,v)=>n+Number(v[1]),0)),info);el('p',[c.equip,c.eff&&'Intensidade: '+c.eff,c.target].filter(Boolean).join(' · '),info);el('h4','Como fazer',box);renderCardioGuide(box,c,el);for(const [title,body] of cardioInstructions(c)){el('strong',title,box);el('p',body,box)}if(c.note)el('p',c.note,box)}
   if(onStart&&prescribed.length)btn(cardio,'Abrir execução do treino '+d,()=>onStart(d));

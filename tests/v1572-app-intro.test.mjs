@@ -44,6 +44,6 @@ test('backgrounding and an unresponsive recording have bounded playback',()=>{
 });
 test('settings allow the entrance sound to be re-enabled independently of Play',()=>{
  const settings=read('appearance.js');assert.match(settings,/Som da entrada do app/);assert.match(settings,/write\('gc-app-intro-sound',audioToggle.checked\?'1':'0'\)/);
- assert.match(html,/\/appearance\.js\?v=19300/);assert.match(read('training/index.html'),/\/appearance\.js\?v=19300/);
+ assert.match(html,/\/appearance\.js\?v=19400/);assert.match(read('training/index.html'),/\/appearance\.js\?v=19400/);
  assert.match(read('training/play-v151.js'),/gc-play-sound:/);assert.match(html,/Disciplina constrói lendas!/);
 });
