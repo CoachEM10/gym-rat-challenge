@@ -1,7 +1,8 @@
 /* Student-facing workout overview; prescription and completed history are distinct. */
 import {seriesPlan,seriesText} from './series-v12.js?v=16500';
 import {generalNotesOf} from './builder-v176.js?v=17600';
-import {cardioStages} from './cardio-protocols-v168.js?v=16800';
+import {studentTabs,validCardio,cardioInstructions,duration} from './student-tabs-v190.js?v=19000';
+import {cardioStages,renderCardioGuide} from './cardio-protocols-v168.js?v=16800';
 import {renderExerciseTrend} from './personal-tempo-v241.js?v=18700';
 export const seriesLabel=s=>({valid:'Trabalho',warmup:'Aquecimento',prep:'Preparatória'})[s.seriesType]||'Série';
 export function prescribedSeries(x){
@@ -26,12 +27,13 @@ export function renderStudentWorkout(parent,{el,btn,sel,plan,items,initialDay,to
  const id='gc187-'+(++serial),root=el('div',null,parent);root.className='gc187-workout';
  const days=[...new Set(items.map(x=>x.day).filter(Boolean))];
  if(!days.length)return 0;
- const heading=el('h3',displayPlanTitle(plan.title),root);heading.className='gc187-plan-title';
- const tabs=el('div',null,root);tabs.className='gc187-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Dias de treino');
- const panel=el('div',null,root);panel.id=id+'-panel';panel.setAttribute('role','tabpanel');
+ const views=studentTabs(root,{el}),{workout,cardio,notes}=views.panels;
+ const heading=el('h3',displayPlanTitle(plan.title),workout);heading.className='gc187-plan-title';
+ const tabs=el('div',null,workout);tabs.className='gc187-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Dias de treino');
+ const panel=el('div',null,workout);panel.id=id+'-panel';panel.setAttribute('role','tabpanel');
  const controls=new Map();
  function draw(d){
-  panel.replaceChildren();const xs=items.filter(x=>x.day===d),active=controls.get(d);
+  panel.replaceChildren();cardio.replaceChildren();notes.replaceChildren();const xs=items.filter(x=>x.day===d),active=controls.get(d);
   panel.setAttribute('aria-labelledby',active.id);
   for(const [day,b] of controls){b.setAttribute('aria-selected',String(day===d));b.tabIndex=day===d?0:-1}
   const header=el('div',null,panel);header.className='gc187-day-header';
@@ -40,15 +42,17 @@ export function renderStudentWorkout(parent,{el,btn,sel,plan,items,initialDay,to
   if(todayLetter===d)el('small','Previsto para hoje',header).className='gc187-today-label';
   if(onStart){const start=btn(panel,(hasDraft(d)?'Continuar treino ':startLabel+' ')+d,()=>onStart(d));start.className='gc187-start';}
   const general=generalNotesOf(plan.days);
-  if(general){const box=el('details',null,panel);box.className='gc187-note';el('summary','Observações do treinador',box);el('p',general,box)}
+  el('h3','Orientações do treinador',notes);el('p',general||'Nenhuma observação geral prescrita.',notes).className='gc190-notes';
+  el('h3','Cárdio · Treino '+d,cardio);const prescribed=xs.filter(x=>x.kind==='cardio');if(!prescribed.length)el('p','Não há cárdio prescrito para este treino.',cardio);
+  for(const x of prescribed){const c=x.cardio,box=el('article',null,cardio);el('h4',x.name,box);if(!validCardio(c)){el('p','Prescrição incompleta. Fale com seu treinador.',box);continue}const info=el('div',null,box);info.className='gc190-cardio-summary';el('strong',duration(cardioStages(c).reduce((n,v)=>n+Number(v[1]),0)),info);el('p',[c.equip,c.eff&&'Intensidade: '+c.eff,c.target].filter(Boolean).join(' · '),info);el('h4','Como fazer',box);renderCardioGuide(box,c,el);for(const [title,body] of cardioInstructions(c)){el('strong',title,box);el('p',body,box)}if(c.note)el('p',c.note,box)}
+  if(onStart&&prescribed.length)btn(cardio,'Abrir execução do treino '+d,()=>onStart(d));
   const list=el('div',null,panel);list.className='gc187-exercise-list';
-  for(const [i,x] of xs.entries()){
+  for(const [i,x] of xs.filter(x=>x.kind!=='cardio').entries()){
    const card=el('details',null,list);card.className='gc187-preview-card';
    const summary=el('summary',null,card);const index=el('span',String(i+1).padStart(2,'0'),summary);index.className='gc187-number';index.setAttribute('aria-hidden','true');
    const content=el('span',null,summary);el('strong',x.name,content);el('small',prescriptionLine(x),content);
    const chevron=el('span','⌄',summary);chevron.className='gc187-chevron';chevron.setAttribute('aria-hidden','true');
    const body=el('div',null,card);body.className='gc187-preview-details';
-   if(x.kind==='cardio'){const c=x.cardio||{};for(const [label,value] of [['Equipamento',c.equip],['Intensidade',c.eff],['Protocolo',c.guide?.title||c.model],['Orientações',c.note]])if(value)el('p',label+': '+value,body);continue}
    const exercise=catalog.find(e=>e.id===x.exercise_id);
    if(exercise&&hasVideo?.(exercise))btn(body,'Ver demonstração',()=>showVideo(body,exercise)).className='gc160-watch';
    if(exercise?.instructions)el('p',exercise.instructions,body);

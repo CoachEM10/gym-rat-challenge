@@ -1,0 +1,16 @@
+#main .gc190-student-tabs{min-width:0;margin:8px 0 14px}
+#main .gc190-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:0 0 9px;margin:0 0 12px;border-bottom:1px solid var(--gc-border)}
+#main .gc190-tabs button{width:100%;min-width:0;min-height:50px;margin:0;padding:7px 4px;white-space:normal;overflow-wrap:normal;font-size:.82rem;line-height:1.2;font-weight:700;border-radius:9px;background:var(--gc-card)!important;color:var(--gc-text)!important;border:1px solid var(--gc-border)!important}
+#main .gc190-tabs button[aria-selected=true]{background:var(--gc-wine)!important;color:#fff!important;border-color:var(--gc-wine)!important}
+#main .gc190-panel{min-width:0}
+#main .gc190-panel[hidden],#main .gc190-panel [hidden]{display:none!important}
+#main .gc190-cardio-summary{padding:12px;background:var(--gc-selected);color:var(--gc-text);border:1px solid var(--gc-border);border-radius:11px;margin:8px 0}
+#main .gc190-cardio-summary strong{display:block;font-size:1.4rem;margin:2px 0 4px}
+#main .gc190-cardio-guide{display:grid;gap:8px;margin:10px 0}
+#main .gc190-cardio-guide>div{padding:10px;border:1px solid var(--gc-border);border-radius:9px}
+#main .gc190-cardio-guide p{margin:4px 0;line-height:1.5}
+#main .gc190-notes{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+html[data-gc-theme=light] #main .gc189-rest-bar{background:#f6e9ec!important;color:#783f49!important;border-color:#dfbac3!important}
+html[data-gc-theme=light] #main .gc189-rest-bar small,html[data-gc-theme=light] #main .gc189-rest-bar .session-clock{color:#51232e!important;background:transparent!important}
+html[data-gc-theme=light] #main .gc189-rest-bar button{background:#783f49!important;color:white!important}
+html[data-gc-theme=light] #main .gc187-session .gc189-set-message{color:#783f49!important}
