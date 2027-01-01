@@ -6,7 +6,7 @@ const data=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
 const catalogURL=data(read('training/exercise-video-catalog-v159.js'));
 const {EXERCISE_VIDEO_CATALOG:catalog}=await import(catalogURL);
 const refURL=data(read('training/exercise-reference-v159.js').replace('./exercise-video-catalog-v159.js?v=17300',catalogURL));
-const {exerciseReference,exerciseVideoSource,hasExerciseVideo,hasOwnExerciseVideo,renderExerciseVideo,closeExerciseVideo}=await import(refURL);
+const {exerciseReference,exerciseVideoSource,hasExerciseVideo,hasOwnExerciseVideo,renderExerciseVideo,closeExerciseVideo,exerciseThumbnailURL}=await import(refURL);
 const {filterMediaExercises}=await import(data(read('training/media-library-v155.js').replace('./exercise-reference-v159.js?v=17300',refURL)));
 test('all 181 references are specific public video IDs with attribution and equipment',()=>{
  assert.equal(Object.keys(catalog).length,181);
@@ -61,7 +61,7 @@ test('owned upload uses the protected signed URL and does not introduce a third-
 });
 test('wired into professional library, prescription and student execution; uploads remain private',()=>{
  const html=read('training/index.html'),lib=read('training/media-library-v155.js');
- assert.match(html,/hasExerciseVideo\(exercise\)/);assert.match(html,/if\(hasExerciseVideo\(e\)\)btn\(compact\?tools:a,'Como fazer'/);
+ assert.match(html,/hasExerciseVideo\(exercise\)/);assert.match(html,/if\(!compact&&hasExerciseVideo\(e\)\)btn\(a,'Como fazer'/);
  assert.match(lib,/Enviar meu vídeo/);assert.match(lib,/if\(play\)play.hidden=!hasOwnExerciseVideo\(x\)/);
  assert.match(lib,/if\(hasOwnExerciseVideo\(x\)\)action\(coverBox,'Extrair imagem/);
  assert.match(lib,/closeExerciseVideo\(body\)/);
@@ -109,3 +109,5 @@ test('V165: student playback never exposes search and automatically tries the sp
  assert.ok(!panel.children.some(x=>x.textContent?.includes('Buscar outra demonstração')));
  closeExerciseVideo(host);
 });
+
+test('video thumbnails match the selected reference, never replace private uploads',()=>{const ref={name:'Cadeira extensora',equipment:'Máquina'};assert.equal(exerciseThumbnailURL(ref),'https://i.ytimg.com/vi/'+exerciseReference(ref).id+'/hqdefault.jpg');assert.equal(exerciseThumbnailURL({...ref,video_path:'coach/own.mp4'}),null);assert.equal(exerciseThumbnailURL({name:'Sem referência',equipment:'Nenhum'}),null);assert.match(read('training/index.html'),/mountExerciseCover\(host,/);});

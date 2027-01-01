@@ -23,7 +23,7 @@ test('all modalities and effort levels have warmup, positive duration and cooldo
 });
 test('integrates without replacing official data and limits student search to their workout',()=>{
  const html=read('training/index.html'),play=read('training/play-v151.js'),extension=read('training/play-extension-v165.js');
- assert.match(html,/if\(!coach&&tab==='Exercícios'\)tab='Treinar'/);assert.match(html,/allowSearch:coach/);assert.match(html,/btn\(compact\?tools:a,'Como fazer'/);assert.match(html,/mountExtras:mountPlayExtras/);assert.match(html,/accessCard\('Desafio'/);
+ assert.match(html,/if\(!coach&&tab==='Exercícios'\)tab='Treinar'/);assert.match(html,/allowSearch:coach/);assert.match(html,/mountExerciseCover\(host,/);assert.match(html,/mountExtras:mountPlayExtras/);assert.match(html,/accessCard\('Desafio'/);
  assert.match(play,/gc_play_progress/);assert.match(play,/gc_play_programs/);assert.match(extension,/'gc165:'\+user.id/);
  assert.ok(!extension.includes('db.from('));
 });

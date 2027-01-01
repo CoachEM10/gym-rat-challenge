@@ -12,6 +12,27 @@ export function exerciseReference(exercise){
 export function exerciseVideoSource(exercise){return hasOwnExerciseVideo(exercise)?'own':exerciseReference(exercise)?'reference':'none'}
 export const hasExerciseVideo=exercise=>exerciseVideoSource(exercise)!=='none';
 export const exerciseReviewKey=exercise=>hasOwnExerciseVideo(exercise)?'own:'+exercise.video_path:exerciseReference(exercise)?'reference:'+exerciseReference(exercise).id:null;
+/* The public thumbnail is only used when the matched reference is the actual
+ * video source. Private uploads keep their own covers and signed access. */
+export function exerciseThumbnailURL(exercise){
+ if(exerciseVideoSource(exercise)!=='reference')return null;
+ return 'https://i.ytimg.com/vi/'+exerciseReference(exercise).id+'/hqdefault.jpg';
+}
+export function mountExerciseCover(host,{exercise,el,btn,onPlay,loadCover,loadOwnFrame,doc=document}){
+ if(!hasExerciseVideo(exercise))return null;
+ const button=btn(host,'',onPlay);button.type='button';button.className='gc160-watch gc195-cover';
+ button.setAttribute('aria-label','Assistir vídeo de '+exercise.name);
+ const img=el('img',null,button);img.alt='';img.hidden=true;img.loading='eager';img.decoding='async';img.referrerPolicy='no-referrer';
+ const play=el('span','▶',button);play.className='gc195-play';play.setAttribute('aria-hidden','true');
+ const caption=el('span','Assistir vídeo',button);caption.className='gc195-cover-caption';
+ img.onload=()=>{img.hidden=false};img.onerror=()=>{img.hidden=true;img.removeAttribute('src')};
+ const show=src=>{if(src&&button.isConnected)img.src=src};
+ const load=async()=>{try{const stored=await loadCover?.(exercise.id);if(!button.isConnected)return;if(stored){show(stored);return}const thumbnail=exerciseThumbnailURL(exercise);if(thumbnail){show(thumbnail);return}if(hasOwnExerciseVideo(exercise)&&loadOwnFrame)show(await loadOwnFrame(exercise))}catch{/* the real play button is usable without a cover */}};
+ const Observer=doc.defaultView?.IntersectionObserver;
+ if(Observer){const observer=new Observer(entries=>{if(!entries.some(x=>x.isIntersecting))return;observer.disconnect();load()},{rootMargin:'180px'});observer.observe(button)}
+ else queueMicrotask(load);
+ return button;
+}
 export function exerciseSearchURL(exercise){
  const query=[exercise?.name,exercise?.equipment,'execução exercício português Brasil'].filter(Boolean).join(' ');
  return 'https://www.youtube.com/results?search_query='+encodeURIComponent(query);

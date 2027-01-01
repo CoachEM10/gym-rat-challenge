@@ -54,3 +54,12 @@ html[data-gc-theme] #main .gc192-compact .gc192-series label.gc189-complete .set
 .gc194-general-notes ul{padding-left:18px;margin:8px 0 12px}
 .gc194-general-notes li{margin:6px 0}
 .gc194-contact{border-left:3px solid #783f49;padding:8px 10px;background:var(--gc-card,#fff);border-radius:3px;margin-top:12px}
+
+/* One compact, clickable demonstration cover before the set rows. */
+#main .gc192-compact .gc195-media{margin:8px 0 10px}
+html[data-gc-theme] #main .gc192-compact button.gc195-cover{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;width:100%!important;max-width:360px;height:clamp(94px,30vw,140px)!important;min-height:94px!important;padding:0!important;margin:0!important;border:1px solid #ddcbd0!important;border-radius:10px!important;background:#f2e8eb!important;color:#51232e!important;isolation:isolate}
+#main .gc192-compact .gc195-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#eee4e6;z-index:-1}
+#main .gc192-compact .gc195-cover img[hidden]{display:none!important}
+#main .gc192-compact .gc195-play{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#783f49;color:white;font-size:18px;box-shadow:0 2px 9px #0004;padding-left:2px}
+#main .gc192-compact .gc195-cover-caption{position:absolute;bottom:6px;right:6px;background:#51232e;color:#fff;border-radius:5px;padding:4px 7px;font-size:.72rem;font-weight:650}
+#main .gc192-compact .gc195-media .gc159-video{margin:8px 0 0;max-width:560px}
