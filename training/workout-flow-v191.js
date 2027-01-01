@@ -42,3 +42,19 @@ export function mountWorkoutDock(parent,{el,nav=null}){
  function attach(){parent.append(spacer);layout();if(typeof ResizeObserver!=='undefined'){observer=new ResizeObserver(layout);observer.observe(parent);observer.observe(dock);if(nav)observer.observe(nav)}mutation=new MutationObserver(()=>{if(!dock.isConnected||!spacer.isConnected||!parent.isConnected)dispose()});mutation.observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',layout)}
  return {dock,spacer,attach,layout,dispose};
 }
+
+/* Keep the existing inputs and event listeners mounted while hiding details. */
+export function wrapExerciseDetails(card,name,{el,open=false,onClose=()=>{},onOpen=()=>{}}){
+ const contents=Array.from(card.childNodes);
+ const details=el('details',null,card);details.className='gc197-exercise';
+ const summary=el('summary',null,details);
+ el('strong',name,summary);
+ const arrow=el('span','',summary);arrow.className='gc197-chevron';arrow.setAttribute('aria-hidden','true');
+ const body=el('div',null,details);body.className='gc197-exercise-body';
+ // The old heading is replaced by the accessible native summary.
+ for(const node of contents){if(node===contents[0]&&node.nodeName==='H3')node.remove();else body.append(node)}
+ details.open=open;
+ details.addEventListener('toggle',()=>{if(details.open)onOpen();else onClose()});
+ return details;
+}
+export function openExerciseDetails(card){const details=card?.querySelector(':scope > .gc197-exercise');if(details)details.open=true;return details}

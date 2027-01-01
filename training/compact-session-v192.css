@@ -63,3 +63,17 @@ html[data-gc-theme] #main .gc192-compact button.gc195-cover{position:relative!im
 #main .gc192-compact .gc195-play{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#783f49;color:white;font-size:18px;box-shadow:0 2px 9px #0004;padding-left:2px}
 #main .gc192-compact .gc195-cover-caption{position:absolute;bottom:6px;right:6px;background:#51232e;color:#fff;border-radius:5px;padding:4px 7px;font-size:.72rem;font-weight:650}
 #main .gc192-compact .gc195-media .gc159-video{margin:8px 0 0;max-width:560px}
+
+/* V197: name-only accordion; expansion never recreates the form. */
+html[data-gc-theme] #main .gc192-compact .gc-focus-exercise:has(>.gc197-exercise),article:has(>.gc197-exercise){padding:0!important;margin:7px 0!important}
+#main .gc197-exercise,.gc197-exercise{min-width:0;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#main .gc197-exercise>summary,.gc197-exercise>summary{display:grid!important;grid-template-columns:minmax(0,1fr) 22px;gap:12px;align-items:center;min-height:52px;padding:12px 14px!important;list-style:none;cursor:pointer;color:inherit;border-radius:10px;overflow-wrap:anywhere}
+.gc197-exercise>summary::-webkit-details-marker{display:none}
+#main .gc197-exercise>summary::after,.gc197-exercise>summary::after{content:none!important}
+.gc197-exercise>summary strong{font-size:1rem;line-height:1.35;font-weight:650}
+.gc197-chevron{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);justify-self:center;margin-top:-4px;color:var(--gc-wine,#783f49)}
+.gc197-exercise[open]>summary .gc197-chevron{transform:rotate(225deg);margin-top:4px}
+.gc197-exercise-body{padding:10px 12px 12px;border-top:1px solid var(--gc-border,#e4d6d9);min-width:0}
+.gc197-exercise:not([open])>.gc197-exercise-body{display:none!important}
+.gc197-exercise>summary:focus-visible{outline:2px solid #976675;outline-offset:-3px}
+@media(max-width:360px){.gc197-exercise-body{padding:8px}}

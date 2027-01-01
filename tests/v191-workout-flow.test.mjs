@@ -22,7 +22,7 @@ test('both execution paths mount fixed footer and only start rest after valid se
  assert.match(html,/restBar.hidden=true/);assert.match(html,/restSourceKey=r.key;rest\(resolveSeriesRest\(prescribed.rest,x.rest\)\)/);assert.match(html,/completeRest\(\{sound:true\}\)/);assert.match(html,/btn\(dock,'Finalizar treino'/);assert.match(html,/footer.attach\(\)/);
  assert.match(offline,/source=r;timer\(resolveSeriesRest\(target.rest,x.rest\)\)/);assert.match(offline,/btn\(dock,'Finalizar treino'/);assert.match(css,/position:fixed!important/);
  assert.match(read('training/session-drafts.js'),/restSourceKey:v.restSourceKey/);
- for(const p of ['sw.js','training/offline-pack-v14.js'])assert.match(read(p),/workout-flow-v191.js\?v=19600/);assert.match(read('training/offline-pack-v14.js'),/PACK_KEY='gc.offline.pack.v14'/);
+ for(const p of ['sw.js','training/offline-pack-v14.js'])assert.match(read(p),/workout-flow-v191.js\?v=19700/);assert.match(read('training/offline-pack-v14.js'),/PACK_KEY='gc.offline.pack.v14'/);
 });
 
 test('first set rest resolves legacy empty and zero overrides against the exercise prescription',()=>{
@@ -32,4 +32,15 @@ test('first set rest resolves legacy empty and zero overrides against the exerci
  assert.equal(resolveSeriesRest(undefined,undefined),60);
  assert.equal(resolveSeriesRest(0,0),0);
  assert.equal(resolveSeriesRest(undefined,0),0);
+});
+
+test('exercise cards are collapsed by default and rest completion opens the next exercise without replacing inputs',()=>{
+ const flow=read('training/workout-flow-v191.js'),html=read('training/index.html'),offline=read('training/offline-screen-v14.js'),preview=read('training/student-workout-v187.js'),css=read('training/compact-session-v192.css');
+ assert.match(flow,/wrapExerciseDetails\(card,name,\{el,open=false/);
+ assert.match(flow,/else body.append\(node\)/);
+ assert.match(html,/openExerciseDetails\(exerciseCards\[focusIndex\]\)/);
+ assert.match(offline,/openExerciseDetails\(cards\[ix\]\)/);
+ assert.match(preview,/el\('strong',x.name,summary\)/);
+ assert.match(preview,/el\('p',prescriptionLine\(x\),body\)/);
+ assert.match(css,/\.gc197-exercise:not\(\[open\]\)>\.gc197-exercise-body\{display:none!important\}/);
 });

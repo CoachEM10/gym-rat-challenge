@@ -47,12 +47,11 @@ export function renderStudentWorkout(parent,{el,btn,sel,plan,items,initialDay,to
   for(const x of prescribed){const c=x.cardio,box=el('article',null,cardio);el('h4',x.name,box);if(!validCardio(c)){el('p','Prescrição incompleta. Fale com seu treinador.',box);continue}const info=el('div',null,box);info.className='gc190-cardio-summary';el('strong',duration(cardioStages(c).reduce((n,v)=>n+Number(v[1]),0)),info);el('p',[c.equip,c.eff&&'Intensidade: '+c.eff,c.target].filter(Boolean).join(' · '),info);el('h4','Como fazer',box);renderCardioGuide(box,c,el);for(const [title,body] of cardioInstructions(c)){el('strong',title,box);el('p',body,box)}if(c.note)el('p',c.note,box)}
   if(onStart&&prescribed.length)btn(cardio,'Abrir execução do treino '+d,()=>onStart(d));
   const list=el('div',null,panel);list.className='gc187-exercise-list';
-  for(const [i,x] of xs.filter(x=>x.kind!=='cardio').entries()){
+  for(const x of xs.filter(x=>x.kind!=='cardio')){
    const card=el('details',null,list);card.className='gc187-preview-card';
-   const summary=el('summary',null,card);const index=el('span',String(i+1).padStart(2,'0'),summary);index.className='gc187-number';index.setAttribute('aria-hidden','true');
-   const content=el('span',null,summary);el('strong',x.name,content);el('small',prescriptionLine(x),content);
+   const summary=el('summary',null,card);el('strong',x.name,summary);
    const chevron=el('span','⌄',summary);chevron.className='gc187-chevron';chevron.setAttribute('aria-hidden','true');
-   const body=el('div',null,card);body.className='gc187-preview-details';
+   const body=el('div',null,card);body.className='gc187-preview-details';el('p',prescriptionLine(x),body);
    const exercise=catalog.find(e=>e.id===x.exercise_id);
    if(exercise&&hasVideo?.(exercise))btn(body,'Ver demonstração',()=>showVideo(body,exercise)).className='gc160-watch';
    if(exercise?.instructions)el('p',exercise.instructions,body);

@@ -2,7 +2,7 @@ import {currentPlans,currentItems} from './current-workout-v188.js?v=18900';
 import {clubToday} from './periodization-v110.js?v=15700';
 import {sequencePreference,nextSequence} from './gc-upgrades-v150.js?v=15000';
 import {renderExerciseTrend,renderTempoGuide,parseTempo} from './personal-tempo-v241.js?v=18700';
-import {renderStudentWorkout} from './student-workout-v187.js?v=19400';
+import {renderStudentWorkout} from './student-workout-v187.js?v=19700';
 import {watchDrafts,readLocal,draftKey} from './session-drafts.js?v=18900';
 import {seriesPlan} from './series-v12.js?v=1200';
 const day=t=>new Date(t).toLocaleDateString('sv-SE'), now=()=>day(Date.now())

@@ -12,7 +12,7 @@
 #main .gc187-today-label{color:var(--gc-text,currentColor);font-weight:700}
 #main .gc187-exercise-list{display:grid;gap:6px;min-width:0}
 #main .gc187-preview-card{margin:0!important;padding:0!important;border-radius:10px;min-width:0}
-#main .gc187-preview-card>summary{display:grid;grid-template-columns:27px minmax(0,1fr) 15px;align-items:center;gap:8px;padding:12px;list-style:none;min-height:56px}
+#main .gc187-preview-card>summary{display:grid;grid-template-columns:minmax(0,1fr) 22px;align-items:center;gap:8px;padding:12px;list-style:none;min-height:56px}
 #main .gc187-preview-card>summary::-webkit-details-marker{display:none}
 #main .gc187-preview-card>summary::after{content:none!important}
 #main .gc187-preview-card>summary strong,#main .gc187-preview-card>summary small{display:block;line-height:1.35}
