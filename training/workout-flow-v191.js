@@ -16,12 +16,41 @@ export function nextPendingSeries(records,completed,isDone=r=>r.done.checked){
  const i=sorted.indexOf(completed);
  return sorted.slice(i+1).find(r=>!isDone(r))||sorted.slice(0,Math.max(0,i)).find(r=>!isDone(r))||null;
 }
+/* Original boxing-ring bell: two metallic strikes, each with inharmonic
+   resonances and a short mallet transient. Generated locally, even offline. */
+export function boxingGongSamples(sampleRate=44100){
+ const strikes=[0,.24],duration=1.85,output=new Float32Array(Math.ceil(sampleRate*duration));
+ const modes=[[435,.32,.62],[662,.24,.42],[1013,.30,.56],[1479,.18,.34],[2074,.13,.23],[2843,.085,.16],[3871,.05,.10],[5327,.025,.055]];
+ let seed=198,peak=0;
+ for(const start of strikes){
+  const offset=Math.round(start*sampleRate);
+  for(let i=offset;i<output.length;i++){
+   const t=(i-offset)/sampleRate;
+   const attack=Math.min(1,t/.0025);
+   const tail=Math.min(1,Math.max(0,(duration-i/sampleRate)/.09));
+   let value=0;
+   for(const [hz,gain,decay] of modes)if(hz<sampleRate*.45)value+=gain*Math.exp(-t/decay)*Math.sin(2*Math.PI*hz*t);
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   value+=.11*(seed/2147483648-1)*Math.exp(-t/.009);
+   output[i]+=value*attack*tail;
+  }
+ }
+ for(const value of output)peak=Math.max(peak,Math.abs(value));
+ if(peak>0)for(let i=0;i<output.length;i++)output[i]*=.65/peak;
+ return output;
+}
 export function createRestAlert(){
- let audio=null;
+ let audio=null,buffer=null,playing=null;
  return {
   unlock(){try{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){audio??=new Audio();audio.resume().catch(()=>{})}}catch{}},
-  signal(){try{navigator.vibrate?.([180,90,180])}catch{}try{if(audio?.state!=='running')return;const t=audio.currentTime;for(const [at,hz] of [[0,740],[.28,980]]){const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=hz;g.gain.setValueAtTime(.12,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+.22);o.connect(g);g.connect(audio.destination);o.start(t+at);o.stop(t+at+.23)}}catch{}},
-  close(){try{audio?.close().catch(()=>{})}catch{}audio=null}
+  signal(){try{navigator.vibrate?.([180,90,180])}catch{}try{
+   if(audio?.state!=='running')return;
+   if(!buffer){const samples=boxingGongSamples(audio.sampleRate);buffer=audio.createBuffer(1,samples.length,audio.sampleRate);buffer.getChannelData(0).set(samples)}
+   if(playing){try{playing.stop()}catch{}}
+   const source=audio.createBufferSource();source.buffer=buffer;source.connect(audio.destination);
+   playing=source;source.onended=()=>{if(playing===source)playing=null;try{source.disconnect()}catch{}};source.start();
+  }catch{}},
+  close(){try{playing?.stop()}catch{}playing=null;buffer=null;try{audio?.close().catch(()=>{})}catch{}audio=null}
  };
 }
 export function mountWorkoutDock(parent,{el,nav=null}){

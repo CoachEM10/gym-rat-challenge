@@ -1,5 +1,5 @@
-import {nextPendingSeries,createRestAlert,restSeconds,restClock,mountWorkoutDock,resolveSeriesRest,wrapExerciseDetails,openExerciseDetails} from './workout-flow-v191.js?v=19700';
-import {PACK_KEY,unseal,validSet,activePlans} from './offline-pack-v14.js?v=19700';
+import {nextPendingSeries,createRestAlert,restSeconds,restClock,mountWorkoutDock,resolveSeriesRest,wrapExerciseDetails,openExerciseDetails} from './workout-flow-v191.js?v=19800';
+import {PACK_KEY,unseal,validSet,activePlans} from './offline-pack-v14.js?v=19800';
 import {queueWorkout} from './offline-v12.js?v=1200';
 import {renderGeneralNotes} from './student-tabs-v190.js?v=19400';
 import {seriesPlan,renderStudentSeriesGuide} from './series-v12.js?v=19300';
