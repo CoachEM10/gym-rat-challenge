@@ -1,6 +1,6 @@
 /* The published prescription is the primary read-only view, not an attendance or history report. */
-import {renderStudentWorkout,displayPlanTitle} from './student-workout-v187.js?v=19100';
-import {dateLabel} from './student-directory-v181.js?v=19100';
+import {renderStudentWorkout,displayPlanTitle} from './student-workout-v187.js?v=19200';
+import {dateLabel} from './student-directory-v181.js?v=19200';
 const validDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
 export function currentPlans(plans,athlete,today){
  if(!athlete||!validDate(today))return [];

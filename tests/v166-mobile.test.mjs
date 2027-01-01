@@ -4,10 +4,10 @@ import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const html=read('training/index.html'),app=read('app.js'),root=read('index.html'),css=read('training/mobile-v166.css');
 test('V166 root and embedded training build are cache-busted together',()=>{
- assert.match(root,/name="gc-shell-version" content="19100"/);
- assert.match(root,/app\.js\?v=club-19100/);
- assert.match(app,/frame.src='\/training\/\?v=19100&desktop=14000&mode='/);
- assert.match(html,/name="gc-media-version" content="19100"/);
+ assert.match(root,/name="gc-shell-version" content="19200"/);
+ assert.match(root,/app\.js\?v=club-19200/);
+ assert.match(app,/frame.src='\/training\/\?v=19200&desktop=14000&mode='/);
+ assert.match(html,/name="gc-media-version" content="19200"/);
  assert.match(html,/mobile-v166\.css\?v=16600/);
  assert.match(html,/Gym Club V189 · Premium/);
 });

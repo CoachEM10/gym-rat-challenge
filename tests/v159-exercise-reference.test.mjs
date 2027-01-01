@@ -61,7 +61,7 @@ test('owned upload uses the protected signed URL and does not introduce a third-
 });
 test('wired into professional library, prescription and student execution; uploads remain private',()=>{
  const html=read('training/index.html'),lib=read('training/media-library-v155.js');
- assert.match(html,/hasExerciseVideo\(exercise\)/);assert.match(html,/if\(hasExerciseVideo\(e\)\)btn\(a,'Como fazer'/);
+ assert.match(html,/hasExerciseVideo\(exercise\)/);assert.match(html,/if\(hasExerciseVideo\(e\)\)btn\(compact\?tools:a,'Como fazer'/);
  assert.match(lib,/Enviar meu vídeo/);assert.match(lib,/if\(play\)play.hidden=!hasOwnExerciseVideo\(x\)/);
  assert.match(lib,/if\(hasOwnExerciseVideo\(x\)\)action\(coverBox,'Extrair imagem/);
  assert.match(lib,/closeExerciseVideo\(body\)/);
